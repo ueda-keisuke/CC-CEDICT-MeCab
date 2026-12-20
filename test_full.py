@@ -11,6 +11,7 @@ from unittest.mock import patch
 from pos import full, paired
 from pos.cache import Cache, pack
 from pos.expand import raw_answers, replay, scoped_answers
+from pos.lookup import display, lookup
 from pos.reconcile import checks
 from pos.source import Source
 
@@ -268,3 +269,17 @@ class FullRunTest(unittest.TestCase):
         self.assertEqual(len(scoped_answers(path, self.source, "available")), 3)
         with self.assertRaisesRegex(ValueError, "Unknown answer scope"):
             scoped_answers(path, self.source, "other")
+
+    def test_both_spellings_find_one_record_and_distinct_readings_survive(self):
+        path = self.base / "answers.jsonl"
+        rows = [pack({"id": k, "answer": one()}) for k in self.ids if k != self.ids[2]]
+        path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+        found = lookup(self.source, path, ["苹果", "蘋果", "行"])
+        self.assertEqual([r["id"] for r in found], [self.ids[3], *self.ids[:2]])
+        display(found[0])
+        self.assertIn("蘋果 | 苹果 [ping2 guo3]", self.out.getvalue())
+        self.assertEqual(lookup(self.source, path, ["行"], "xing2"), [found[-1]])
+        with self.assertRaisesRegex(ValueError, "No matching"):
+            lookup(self.source, path, ["行"], "Xing2")
+        with self.assertRaisesRegex(ValueError, "Missing answers"):
+            lookup(self.source, path, ["丁"])
