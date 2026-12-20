@@ -70,6 +70,10 @@ class SourceTests(unittest.TestCase):
         ans = {"1": [example()], "units": "北京 大學", "review": []}
         record = enrich.decode(self.s, k, ans)
         self.assertEqual(record["segmentation"]["cuts"], [2])
+        two = enrich.decode(self.s, k, {**ans, "1": [example(), example(zh="一所高校")]})
+        self.assertEqual(len(two["pos"]["analyses"]), 1)
+        self.assertEqual(len(two["generated"]), 2)
+        self.assertIn("same_pos_alternative", two["generated"][1]["issues"])
         alias = enrich.decode(self.s, self.ids[3])
         self.assertEqual(enrich.references(alias, {k: record})[0]["target"], k)
         self.assertEqual(alias["entry"]["pinyin"], "Bei3 Da4")
@@ -121,3 +125,44 @@ class SourceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay(saved, self.s, keys + [self.ids[8]])
             rpc.assert_called_once()
+
+
+class SlotTests(unittest.TestCase):
+    def test_one_slot_per_use_and_replay(self):
+        from pos import layered
+        s = Source(ROWS)
+        key = list(s.rows)[2]
+        data, schema = layered.request(s, key, {})
+        self.assertEqual(data["preferred"], "北京 大學")
+        self.assertEqual(schema["required"], ["units", "senses"])
+        self.assertNotIn("{{", layered.prompt())
+        record = example(example="他在~读书。", collocation="~校友", usage=["TW", "TW"])
+        answer = {"units": "北京 大學", "senses": {"1": [record], "review": ["USAGE", "USAGE"]}}
+        result = layered.decode(s, key, answer)
+        self.assertEqual(answer["senses"]["1"][0]["detail"]["example"], "他在~读书。")
+        self.assertEqual(result["generated"][0]["detail"]["example"], "他在北京大学读书。")
+        self.assertEqual(result["generated"][0]["detail"]["usage"], ["TW"])
+        self.assertEqual({x["issue"] for x in result["alignment_issues"]},
+                         {"duplicate_review", "duplicate_usage"})
+        self.assertEqual(result["pos"]["review"], ["USAGE"])
+        self.assertEqual(result["segmentation"]["rule_cuts"], [2])
+        for bad in ("他在大学读书。", "去~~", 4):
+            record["detail"]["example"] = bad
+            with self.assertRaises(ValueError):
+                layered.decode(s, key, answer)
+
+    def test_observations_only_flag_a_discrepancy(self):
+        from pos.reconcile import checks
+        s = Source(ROWS)
+        key = list(s.rows)[8]
+        answer = {"1": [example("NOUN.COMMON")], "3": [example("VERB.MAIN", frames=["NP"])],
+                  "review": []}
+        record = enrich.decode(s, key, answer)
+        data = {"gsd_upos": {"ADV": 3, "VERB": 20}, "gsd_complements": {"obj": 10, "xcomp": 2},
+                "gsd_classifiers": {"項": 2}, "teacher": {"NOUN.COMMON:WORD": 3}}
+        signals = {s["kind"]: s for s in checks(record, data)}
+        self.assertEqual(signals["gsd_pos"]["value"], "ADV")
+        self.assertEqual(signals["gsd_complement"]["value"], "VP")
+        self.assertNotIn("gsd_classifier", signals)
+        self.assertNotIn("teacher_pos", signals)
+        self.assertEqual(record["generated"][1]["detail"]["frames"], ["NP"])

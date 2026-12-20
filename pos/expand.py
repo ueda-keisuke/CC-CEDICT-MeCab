@@ -6,10 +6,11 @@ from pathlib import Path
 
 from corpus.prepare import sha256, write_rows
 from corpus.teacher import read_rows
-from . import by_part, enrich
+from . import by_part, enrich, layered
 from .annotation import as_entry
 from .cache import Cache, RequestChanged, arguments, digest
 from .pilot import cases, compare, contrast_coverage, unique_fields
+from .reconcile import checks
 from .source import Source
 
 # Test long records, valency, geography, spelling and links in addition to the POS pilot.
@@ -51,11 +52,11 @@ def observations(path):
     return data
 
 
-def process(source, keys, evidence, cache):
+def process(source, keys, evidence, cache, method=enrich):
     records, errors, answers = {}, [], []
     for key in keys:
         item = evidence.get(key, {})
-        plan = enrich.request(source, key, item)
+        plan = method.request(source, key, item)
         if plan is None:
             result = enrich.decode(source, key)
             cache.stats["fixed"] += 1
@@ -70,10 +71,10 @@ def process(source, keys, evidence, cache):
                 if "observed" in saved:
                     data["observed"] = saved["observed"]
                 # Preserve the field order from request() for the fingerprint.
-                if "units" in data:
-                    data["units"] = data.pop("units")
+                if data.keys() == saved.keys():
+                    data = {k: data[k] for k in saved}
             try:
-                result, error = cache.resolve(key, data, schema, lambda x: enrich.decode(source, key, x))
+                result, error = cache.resolve(key, data, schema, lambda x: method.decode(source, key, x))
             except RequestChanged as exc:
                 cache.stats["changed_request"] += 1
                 errors.append({"id": key, "error": str(exc)})
@@ -95,7 +96,8 @@ def replay(path, source, keys):
             if (not isinstance(row, dict) or set(row) != {"id", "answer"} or row["id"] not in expected
                     or row["id"] in records or row["answer"] is None):
                 raise ValueError("Invalid or duplicated prediction")
-            records[row["id"]] = enrich.decode(source, row["id"], row["answer"])
+            method = layered if isinstance(row["answer"], dict) and "senses" in row["answer"] else enrich
+            records[row["id"]] = method.decode(source, row["id"], row["answer"])
     for key in keys:
         if key not in records:
             if by_part.request(as_entry(source.rows[key])) is not None:
@@ -106,7 +108,8 @@ def replay(path, source, keys):
 
 def join(records, evidence):
     for key, record in records.items():
-        yield {**record, "observations": evidence.get(key, {}),
+        observations = evidence.get(key, {})
+        yield {**record, "observations": observations, "checks": checks(record, observations),
                "linked_proposals": enrich.references(record, records)}
 
 
@@ -118,9 +121,11 @@ def summarize(records, pilot=False):
         counts["pos_candidates"] += len(r["pos"]["analyses"])
         counts["unresolved_parts"] += len(r["pos"]["unresolved"])
         counts["flagged_entries"] += bool(r["pos"]["review"])
+        issues.update(issue["issue"] for issue in r.get("alignment_issues", []))
         if r.get("segmentation"):
             counts["unit_decisions"] += 1
             counts["split"] += bool(r["segmentation"]["cuts"]) and not r["segmentation"]["blocked"]
+            counts["rule_agreement"] += r["segmentation"]["rule_cuts"] == r["segmentation"]["cuts"]
         for item in r["generated"]:
             counts["generated_uses"] += 1
             for field in ("zh", "collocation", "example", "synonym", "antonym", "classifier", "frames"):
@@ -147,6 +152,7 @@ def main():
     run.add_argument("evidence", type=Path)
     run.add_argument("out", type=Path)
     run.add_argument("--scope", choices=("pilot", "observed", "all"), default="pilot")
+    run.add_argument("--layered", action="store_true", help="decide short units first and bind slots to each sense")
     score = sub.add_parser("score", help="validate and score a complete saved pilot offline")
     score.add_argument("answers", type=Path)
     args = parser.parse_args()
@@ -157,9 +163,10 @@ def main():
         evidence = observations(args.evidence)
         keys = select(source, evidence, args.scope)
         args.out.mkdir(parents=True, exist_ok=False)
-        system = enrich.prompt()
+        method = layered if args.layered else enrich
+        system = method.prompt()
         with Cache(args, "lexical", system, 4096) as cache:
-            records, errors, answers = process(source, keys, evidence, cache)
+            records, errors, answers = process(source, keys, evidence, cache, method)
             result = {**summarize(records, args.scope == "pilot"),
                       "usage": cache.stats, "model": cache.spec["model"],
                       "scope": args.scope, "selected": len(keys), "unavailable": len(errors),
@@ -167,6 +174,18 @@ def main():
         write_rows(args.out / "entries.jsonl", join(records, evidence))
         write_rows(args.out / "answers.jsonl", answers)
         write_rows(args.out / "unavailable.jsonl", errors)
+        flagged = Counter()
+        with (args.out / "review.jsonl").open("x", encoding="utf-8") as f:
+            for row in read_rows(args.out / "entries.jsonl"):
+                signals = row["checks"]
+                if signals or row["pos"]["review"]:
+                    flagged["entries"] += 1
+                    flagged.update(set(i["kind"] for i in signals))
+                    item = {"id": row["id"], "word": row["entry"]["traditional"],
+                            "pinyin": row["entry"]["pinyin"], "review": row["pos"]["review"],
+                            "checks": signals}
+                    print(json.dumps(item, ensure_ascii=False), file=f)
+        result["review_queue"] = flagged
         (args.out / "report.json").write_text(
             json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))

@@ -167,17 +167,26 @@ def decode(source, key, response=None):
         if not isinstance(items, list) or not 1 <= len(items) <= 4:
             raise ValueError("Expected one to four candidates per gloss")
         short[n] = []
-        for item in items:
+        for index, item in enumerate(items):
             if (not isinstance(item, dict) or not isinstance(item.get("tag"), str)
                     or not isinstance(item.get("form"), str)):
                 raise ValueError("Expected tag and form")
             tag, form = item["tag"], item["form"]
-            short[n].append({"tag": tag, "form": form})
+            candidate = {"tag": tag, "form": form}
             skip = tag in ("DEFER", "NOTE")
             if set(item) != ({"tag", "form"} if skip else {"tag", "form", "detail"}):
                 raise ValueError("Missing or extra candidate fields")
+            if item in items[:index]:
+                raise ValueError("Repeated identical candidate")
+            repeated = candidate in short[n]
+            if not repeated:
+                short[n].append(candidate)
             if not skip:
                 issues = check_detail(item["detail"], tag, form, row)
+                if repeated:
+                    # A single gloss can include multiple interpretations with
+                    # the same POS. Preserve both without duplicating its CSV row.
+                    issues.append("same_pos_alternative")
                 result["generated"].append({"part": int(n), **item, "issues": issues})
     result["pos"] = by_part.normalize(entry, short)
     if units:
