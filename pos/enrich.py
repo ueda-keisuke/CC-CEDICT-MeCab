@@ -130,6 +130,8 @@ def check_detail(detail, tag, form, row):
             issues.append("absent_headword_" + k)
     if not detail["zh"]:
         issues.append("missing_paraphrase")
+    elif any(marker in detail["zh"] for marker in ("～", "~", "例：", "例如：", "synonym:")):
+        issues.append("mixed_paraphrase")
     if "UNKNOWN" in detail["frames"] and len(detail["frames"]) > 1:
         issues.append("inconsistent_frames")
     if detail["classifier"] and not tag.startswith("NOUN."):

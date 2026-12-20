@@ -6,7 +6,7 @@ from pathlib import Path
 
 from corpus.prepare import sha256, write_rows
 from corpus.teacher import read_rows
-from . import by_part, enrich, layered
+from . import bound, by_part, enrich, layered
 from .annotation import as_entry
 from .cache import Cache, RequestChanged, arguments, digest
 from .pilot import cases, compare, contrast_coverage, unique_fields
@@ -56,13 +56,20 @@ def process(source, keys, evidence, cache, method=enrich):
     records, errors, answers = {}, [], []
     for key in keys:
         item = evidence.get(key, {})
+        saved = cache.original(key)
+        if saved is None and cache.stats["calls"] >= cache.args.limit:
+            parts = as_entry(source.rows[key])["parts"]
+            if not all(by_part.fixed(g) for g in parts.values()):
+                # Avoid building thousands of grammars simply to mark unsent entries.
+                cache.stats["pending"] += 1
+                errors.append({"id": key, "error": "pending"})
+                continue
         plan = method.request(source, key, item)
         if plan is None:
             result = enrich.decode(source, key)
             cache.stats["fixed"] += 1
         else:
             data, schema = plan
-            saved = cache.original(key)
             if saved:
                 # Only freeze contextual hints. Any change to the entry, contract
                 # or prompt still requires a distinct cache or source ID.
@@ -87,20 +94,29 @@ def process(source, keys, evidence, cache, method=enrich):
     return records, errors, answers
 
 
-def replay(path, source, keys):
+def replay(path, source, keys=None):
+    """Validate raw answers. With no subset, include all rule-only records."""
     records = {}
-    expected = set(keys)
+    expected = source.rows.keys() if keys is None else set(keys)
     with path.open(encoding="utf-8") as f:
         for line in f:
             row = json.loads(line, object_pairs_hook=unique_fields)
             if (not isinstance(row, dict) or set(row) != {"id", "answer"} or row["id"] not in expected
                     or row["id"] in records or row["answer"] is None):
                 raise ValueError("Invalid or duplicated prediction")
-            method = layered if isinstance(row["answer"], dict) and "senses" in row["answer"] else enrich
+            method = enrich
+            if isinstance(row["answer"], dict):
+                if "senses" in row["answer"]:
+                    method = layered
+                elif "profiles" in row["answer"]:
+                    method = bound
             records[row["id"]] = method.decode(source, row["id"], row["answer"])
-    for key in keys:
+    for key in source.rows if keys is None else keys:
         if key not in records:
-            if by_part.request(as_entry(source.rows[key])) is not None:
+            entry = as_entry(source.rows[key])
+            if not all(by_part.fixed(g) for g in entry["parts"].values()):
+                if keys is None:
+                    continue
                 raise ValueError(f"Missing answer for {key}")
             records[key] = enrich.decode(source, key)
     return records
@@ -152,18 +168,34 @@ def main():
     run.add_argument("evidence", type=Path)
     run.add_argument("out", type=Path)
     run.add_argument("--scope", choices=("pilot", "observed", "all"), default="pilot")
-    run.add_argument("--layered", action="store_true", help="decide short units first and bind slots to each sense")
+    modes = run.add_mutually_exclusive_group()
+    modes.add_argument("--layered", action="store_true", help="decide short units before generating senses")
+    modes.add_argument("--pos-first", action="store_true", help="bind a profile to each POS with GBNF")
     score = sub.add_parser("score", help="validate and score a complete saved pilot offline")
     score.add_argument("answers", type=Path)
+    project = sub.add_parser("project", help="build a tagged MeCab seed from saved responses")
+    project.add_argument("answers", type=Path)
+    project.add_argument("out", type=Path)
+    project.add_argument("--scope", choices=("available", "pilot", "all"), default="available",
+                         help="available preserves untagged rows, pilot and all require complete answers")
     args = parser.parse_args()
     source = Source.bundled()
     if args.action == "score":
         result = summarize(replay(args.answers, source, pilot_keys(source)), pilot=True)
+    elif args.action == "project":
+        from corpus.train import write_seed
+        keys = source.rows if args.scope == "all" else None
+        if args.scope == "pilot":
+            keys = pilot_keys(source)
+        records = replay(args.answers, source, keys)
+        args.out.mkdir(parents=True, exist_ok=False)
+        counts = write_seed(args.out, source, [], records)
+        result = {"entries": len(records), "csv": counts}
     else:
         evidence = observations(args.evidence)
         keys = select(source, evidence, args.scope)
         args.out.mkdir(parents=True, exist_ok=False)
-        method = layered if args.layered else enrich
+        method = bound if args.pos_first else layered if args.layered else enrich
         system = method.prompt()
         with Cache(args, "lexical", system, 4096) as cache:
             records, errors, answers = process(source, keys, evidence, cache, method)

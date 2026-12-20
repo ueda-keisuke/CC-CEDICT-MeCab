@@ -31,6 +31,9 @@ def candidates(sentences, records):
                 tags[t["entry"]].add(features(t["tag"], t["form"]))
     for key, record in records.items():
         for item in record["pos"]["analyses"]:
+            if (len(record["entry"]["traditional"]) < 2
+                    and item["form"] in ("SEP", "IDIOM", "PHRASE")):
+                continue
             tags[key].add(features(item["tag"], item["form"]))
     return tags, punctuation
 
@@ -150,12 +153,17 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--cost", type=float, default=1.0)
     p.add_argument("--answers", type=Path, help="also include all valid lexical pilot candidates")
+    p.add_argument("--scope", choices=("pilot", "available", "all"), default="pilot",
+                   help="which lexical answers to require when using --answers")
     args = p.parse_args()
     source = Source.bundled()
     records = {}
     if args.answers:
         from pos.expand import pilot_keys, replay
-        records = replay(args.answers, source, pilot_keys(source))
+        keys = source.rows if args.scope == "all" else None
+        if args.scope == "pilot":
+            keys = pilot_keys(source)
+        records = replay(args.answers, source, keys)
     stats = train(source, args.annotations, records, args.out, args.cost)
     if args.answers:
         stats["pilot_sha256"] = sha256(args.answers)

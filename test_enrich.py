@@ -166,3 +166,48 @@ class SlotTests(unittest.TestCase):
         self.assertNotIn("gsd_classifier", signals)
         self.assertNotIn("teacher_pos", signals)
         self.assertEqual(record["generated"][1]["detail"]["frames"], ["NP"])
+
+
+class BindingTests(unittest.TestCase):
+    def test_reverse_binding_preserves_multiple_uses_and_part_numbers(self):
+        from copy import deepcopy
+        from pos import bound
+        s = Source(ROWS)
+        k = list(s.rows)[8]
+        data, grammar = bound.request(s, k, {"gsd_complements": {"obj": 2}})
+        self.assertEqual(list(data["parts"]), ["1", "3"])
+        self.assertTrue(grammar.startswith("root ::="))
+        self.assertIn("next3 ::=", grammar)
+        self.assertNotIn("next2 ::=", grammar)
+        self.assertNotIn("{{", bound.prompt())
+        noun = {"tag": "NOUN.COMMON", "form": "WORD"}
+        verb = {"tag": "VERB.MAIN", "form": "WORD"}
+        def profile(n, item):
+            detail = example(example="他喜欢~。", collocation="~成果",
+                             frames=[] if item == noun else ["NP"])["detail"]
+            return {"part": n, **item, "detail": detail}
+        answer = {"1": [noun, verb], "3": [verb], "review": [],
+                  "profiles": [profile(3, verb), profile(1, verb), profile(1, noun)]}
+        record = bound.decode(s, k, answer)
+        self.assertEqual(record["pos"]["notes"], [2])
+        self.assertEqual([t["part"] for t in record["generated"]], [1, 1, 3])
+        self.assertEqual(record["pos"]["analyses"][1]["parts"], [1, 3])
+        for invalid in ([], answer["profiles"][1:], answer["profiles"][::-1],
+                        answer["profiles"] * 2):
+            with self.assertRaises(ValueError):
+                bound.decode(s, k, {**answer, "profiles": invalid})
+        wrong = deepcopy(answer)
+        wrong["profiles"][0]["part"] = 1
+        with self.assertRaises(ValueError):
+            bound.decode(s, k, wrong)
+
+    def test_partial_projection_keeps_only_existing_ids_and_rule_rows(self):
+        s = Source(ROWS)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "empty.jsonl"
+            path.touch()
+            records = replay(path, s)
+            self.assertIn(list(s.rows)[3], records)
+            self.assertNotIn(list(s.rows)[0], records)
+            with self.assertRaises(ValueError):
+                replay(path, s, list(s.rows))

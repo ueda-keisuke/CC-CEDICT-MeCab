@@ -1,0 +1,21 @@
+traditional	pinyin	part	required	example
+吃飯	chi1 fan4	1	INTR	我們去吃飯吧。
+睡覺	shui4 jiao4	2	INTR	小貓在睡覺。
+見面	jian4 mian4	1	INTR	兩位代表昨天見面了。
+遛彎	liu4 wan1	1	INTR	他吃過飯就去遛彎。
+掉	diao4	1	INTR	樹葉掉了。
+研究	yan2 jiu1	4	NP	這個團隊研究氣候變化。
+參加	can1 jia1	1	NP	她明天參加比賽。
+教授	jiao1 shou4	1	NP	他在學校教授數學。
+帶	dai4	11	NP	你帶護照了嗎？
+學習	xue2 xi2	1	NP	弟弟正在學習漢語。
+看見	kan4 jian4	1	NP	我看見一隻鳥。
+蒸餾	zheng1 liu2	1	NP	他們用這套設備蒸餾海水。
+發	fa1	1	NP	請給我們發一封郵件。
+過	guo4	1	NP	我們一起過橋。
+相信	xiang1 xin4	1	NP	我相信你的解釋。
+相信	xiang1 xin4	1	CLAUSE	我相信他會來。
+給	gei3	4	DOUBLE	她給弟弟一本書。
+給	gei3	5	OBJECT_VP	老師不給我們出去。
+打算	da3 suan4	1	SUBJECT_VP	我打算搬家。
+打算	da3 suan4	2	SUBJECT_VP	她打算下個月辭職。
