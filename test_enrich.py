@@ -127,6 +127,53 @@ class SourceTests(unittest.TestCase):
                 replay(saved, self.s, keys + [self.ids[8]])
             rpc.assert_called_once()
 
+    def test_offline_import_persists_and_only_new_entries_use_the_limit(self):
+        k = self.ids[2]
+        answer = {"1": [example()], "units": "北京 大學", "review": []}
+        with tempfile.TemporaryDirectory() as tmp, patch("pos.cache.ask") as rpc:
+            path = Path(tmp) / "saved.jsonl"
+            args = argparse.Namespace(cache=Path(tmp) / "lex.sqlite", limit=0, socket=None,
+                                      model="debug", retry_failed=False)
+            path.write_text(json.dumps({"id": k, "answer": answer}) + "\n", encoding="utf-8")
+            keys = [self.ids[0], k, self.ids[3]]
+            with Cache(args, "lexical", enrich.prompt(), 4096, initialize=True) as cache:
+                got, pending, answers = process(self.s, keys, {}, cache, imports=[path, path])
+                self.assertEqual(list(got), keys[1:])
+                self.assertEqual(pending, [{"id": keys[0], "error": "pending"}])
+                self.assertEqual(answers, [{"id": k, "answer": answer}])
+                self.assertEqual(cache.stats["imported"], 1)
+                self.assertIsNone(cache.original(k))
+            rpc.assert_not_called()
+            args.socket, args.limit = "mock", 1
+            rpc.return_value = json.dumps({"1": [example()], "review": []}), "stop", {
+                "prompt_tokens": 10, "completion_tokens": 5}
+            with Cache(args, "lexical", enrich.prompt(), 4096) as cache:
+                got, pending, answers = process(self.s, keys, {}, cache)
+                self.assertFalse(pending)
+                self.assertEqual(list(got), keys)
+                self.assertEqual(cache.stats["from_export"], 1)
+                self.assertEqual(cache.stats["calls"], 1)
+                self.assertEqual(len(answers), 2)
+                answer["review"] = ["USAGE"]
+                path.write_text(json.dumps({"id": k, "answer": answer}) + "\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Conflicting imported"):
+                    process(self.s, keys, {}, cache, imports=[path])
+            rpc.assert_called_once()
+
+    def test_import_rejects_broken_exports_before_any_new_request(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("pos.cache.ask") as rpc:
+            path = Path(tmp) / "saved.jsonl"
+            args = argparse.Namespace(cache=Path(tmp) / "lex.sqlite", limit=3, socket="mock",
+                                      model="debug", retry_failed=False)
+            good = {"id": self.ids[0], "answer": {"1": [example()], "review": []}}
+            with Cache(args, "lexical", enrich.prompt(), 4096) as cache:
+                for bad in (good, {"id": self.ids[1], "answer": {}}, {"id": [], "answer": {}}):
+                    path.write_text(json.dumps(good) + "\n" + json.dumps(bad), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        process(self.s, self.ids, {}, cache, imports=[path])
+                    self.assertEqual(cache.db.execute("SELECT COUNT(*) FROM imported").fetchone()[0], 0)
+            rpc.assert_not_called()
+
 
 class SlotTests(unittest.TestCase):
     def test_one_slot_per_use_and_replay(self):

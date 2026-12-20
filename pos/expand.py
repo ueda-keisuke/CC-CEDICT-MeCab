@@ -60,9 +60,68 @@ def observations(path):
     return data
 
 
-def process(source, keys, evidence, cache, method=enrich):
+def raw_answers(path):
+    seen = set()
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            row = json.loads(line, object_pairs_hook=unique_fields)
+            if (not isinstance(row, dict) or set(row) != {"id", "answer"}
+                    or not isinstance(row["id"], str) or len(row["id"]) != 24
+                    or any(c not in "0123456789abcdef" for c in row["id"]) or row["id"] in seen
+                    or not isinstance(row["answer"], dict)):
+                raise ValueError("Invalid or duplicated prediction")
+            seen.add(row["id"])
+            yield row["id"], row["answer"]
+
+
+def import_answers(cache, source, method, paths):
+    """Keep exported responses separate from locally issued requests.
+
+    An export does not include the original observations, prompt or token usage.
+    Never invent that provenance or overwrite an existing attempt.
+    """
+    db = cache.db
+    with db:
+        db.execute("""CREATE TABLE IF NOT EXISTS imported(
+            id TEXT PRIMARY KEY, answer TEXT NOT NULL, source_sha256 TEXT NOT NULL)""")
+        for path in paths:
+            checksum = sha256(path)
+            for key, answer in raw_answers(path):
+                if key not in source.rows:
+                    cache.stats["retired"] += 1
+                    continue
+                method.decode(source, key, answer)
+                attempt = db.execute("SELECT finish,raw FROM attempts WHERE id=? ORDER BY attempt DESC LIMIT 1",
+                                     (key,)).fetchone()
+                if attempt:
+                    if attempt[0] != "stop" or json.loads(attempt[1], object_pairs_hook=unique_fields) != answer:
+                        raise ValueError(f"Conflicting local attempt for {key}")
+                    continue
+                old = db.execute("SELECT answer FROM imported WHERE id=?", (key,)).fetchone()
+                if old:
+                    if json.loads(old[0]) != answer:
+                        raise ValueError(f"Conflicting imported answer for {key}")
+                    continue
+                db.execute("INSERT INTO imported VALUES (?,?,?)", (key, pack(answer), checksum))
+                cache.stats["imported"] += 1
+    return dict(db.execute("SELECT id,source_sha256 FROM imported"))
+
+
+def process(source, keys, evidence, cache, method=enrich, *, imports=()):
     records, errors, answers = {}, [], []
+    carried = import_answers(cache, source, method, imports)
     for key in keys:
+        if key in carried:
+            raw, = cache.db.execute("SELECT answer FROM imported WHERE id=?", (key,)).fetchone()
+            answer = json.loads(raw, object_pairs_hook=unique_fields)
+            try:
+                records[key] = method.decode(source, key, answer)
+            except ValueError as exc:
+                errors.append({"id": key, "error": str(exc)})
+                continue
+            answers.append({"id": key, "answer": answer})
+            cache.stats["from_export"] += 1
+            continue
         item = evidence.get(key, {})
         saved = cache.original(key)
         if saved is None and cache.stats["calls"] >= cache.args.limit:
@@ -107,20 +166,11 @@ def replay(path, source, keys=None):
     records = {}
     order = source.rows if keys is None else list(keys)
     expected = source.rows.keys() if keys is None else set(order)
-    with path.open(encoding="utf-8") as f:
-        for line in f:
-            row = json.loads(line, object_pairs_hook=unique_fields)
-            if (not isinstance(row, dict) or set(row) != {"id", "answer"}
-                    or not isinstance(row["id"], str) or row["id"] not in expected
-                    or row["id"] in records or row["answer"] is None):
-                raise ValueError("Invalid or duplicated prediction")
-            method = enrich
-            if isinstance(row["answer"], dict):
-                if "senses" in row["answer"]:
-                    method = layered
-                elif "profiles" in row["answer"]:
-                    method = bound
-            records[row["id"]] = method.decode(source, row["id"], row["answer"])
+    for key, answer in raw_answers(path):
+        if key not in expected:
+            raise ValueError(f"Unexpected entry {key}")
+        method = layered if "senses" in answer else bound if "profiles" in answer else enrich
+        records[key] = method.decode(source, key, answer)
     for key in order:
         if key not in records:
             entry = as_entry(source.rows[key])
@@ -199,6 +249,8 @@ def main():
     run.add_argument("evidence", type=Path)
     run.add_argument("out", type=Path)
     run.add_argument("--scope", choices=("pilot", "sample", "observed", "all"), default="pilot")
+    run.add_argument("--reuse-answers", type=Path, action="append", default=[],
+                     help="import validated answers from this JSONL once, without re-querying those IDs")
     modes = run.add_mutually_exclusive_group()
     modes.add_argument("--layered", action="store_true", help="decide short units before generating senses")
     modes.add_argument("--pos-first", action="store_true", help="bind a profile to each POS with GBNF")
@@ -241,10 +293,13 @@ def main():
         args.out.mkdir(parents=True, exist_ok=False)
         method = bound if args.pos_first else layered if args.layered else enrich
         system = method.prompt()
-        with Cache(args, "lexical", system, 4096) as cache:
-            records, errors, answers = process(source, keys, evidence, cache, method)
+        with Cache(args, "lexical", system, 4096, initialize=bool(args.reuse_answers)) as cache:
+            records, errors, answers = process(source, keys, evidence, cache, method,
+                                              imports=args.reuse_answers)
+            origins = dict(cache.db.execute("SELECT source_sha256,count(*) FROM imported GROUP BY source_sha256"))
             result = {**summarize(records, args.scope == "pilot"),
                       "usage": cache.stats, "model": cache.spec["model"],
+                      "cache_imports": origins,
                       "scope": args.scope, "selected": len(keys), "unavailable": len(errors),
                       "config_digest": digest(cache.spec), "evidence_sha256": sha256(args.evidence)}
         write_rows(args.out / "answers.jsonl", answers)

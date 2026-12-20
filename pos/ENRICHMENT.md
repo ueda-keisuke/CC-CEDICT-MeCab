@@ -115,7 +115,35 @@ echo '研究' | mecab -r /dev/null -d work/tagged -Oinspect -a
 品詞つき295行に展開し、203,563行はそのまま残す。「研究」の名詞と動詞が両方見える。
 学習した候補との結合と検証は[コーパスの手順](../corpus/README.md#heldout)を参照。
 
-### 新規の問い合わせ
+### 別の環境で前回の回答を引き継ぐ
+
+公開した回答を使う場合、手元に以前の SQLite がなくても処理を続けられる。
+モデルの識別子はこれから送る分にだけ適用する。過去の回答の出所は JSONL の SHA-256 別に
+`cache_imports` に記録し、ローカルで行った推論の履歴とは区別する。
+入力の集計は[コーパスの手順](../corpus/README.md)で用意する。
+
+```sh
+model='Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/12288'
+python3 -m pos.expand run work/lex.sqlite work/final-evidence.jsonl work/plan \
+  --scope all --pos-first --model "$model" \
+  --reuse-answers pos/results/expanded.jsonl --reuse-answers pos/results/sample.jsonl
+```
+
+上のコマンドは通信しない。今回の原本125,603件では、規則だけで扱う8,544件と、
+引き継いだ366件が `entries.jsonl` に入り、残り116,693件が `pending` になる。
+前者には参照先の確認を待つ行も含む。取り込んだ回答は次回以降も自動的に再検査する。
+同じ ID の別の回答と衝突すると、取り込み全体を取り消し、送信前に停止する。
+更新で消えた ID を `retired` として数える。現在の ID に変わったものには古い回答を移さない。
+
+サーバーが使える状態で、例えば観測の多い順に最大10件だけ新しい問い合わせを行う。
+出力ディレクトリには毎回別の名前を使う。
+
+```sh
+python3 -m pos.expand run work/lex.sqlite work/final-evidence.jsonl work/next \
+  --scope observed --pos-first --model "$model" --socket "$PWD/work/q4.sock" --limit 10
+```
+
+### 初期実験を新規に実行する
 
 [文の注釈、原本による検査、集計](../corpus/README.md)が終わり、同じローカルサーバーを利用できる状態で実行する。
 下の `model` はその手順で定義した重みと実行条件の識別子。結果は新しい出力ディレクトリへ書く。

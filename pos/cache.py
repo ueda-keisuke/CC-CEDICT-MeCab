@@ -32,7 +32,7 @@ def arguments(parser):
 
 
 class Cache:
-    def __init__(self, args, task, system, max_tokens):
+    def __init__(self, args, task, system, max_tokens, *, initialize=False):
         if args.limit < 0 or (args.limit and not (args.socket and args.model)):
             raise ValueError("A positive --limit requires --socket and --model")
         self.args = args
@@ -40,7 +40,9 @@ class Cache:
         self.system = system
         self.max_tokens = max_tokens
         new = not args.cache.exists()
-        if new and not args.limit:
+        if new and initialize and not args.model:
+            raise ValueError("Specify --model for future requests when initializing a cache")
+        if new and not args.limit and not initialize:
             raise FileNotFoundError(f"No inference cache at {args.cache}")
         self.db = sqlite3.connect(args.cache, timeout=30)
         try:
