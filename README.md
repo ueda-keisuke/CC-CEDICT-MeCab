@@ -40,11 +40,12 @@ Only MeCab and the compiled dictionary with `dicrc` are needed at runtime.
 
 ```text
 $ echo '武汉市' | mecab -d .
-武汉市	,,,,Wu3 han4 Shi4,武漢市,武汉市,Wuhan, sub-provincial city and capital of Hubei Province 湖北省[Hu2 bei3 Sheng3]/
+武汉	,,,,Wu3 han4,武漢,武汉,see 武漢市|武汉市[Wu3 han4 Shi4]/
+市	,,,,shi4,市,市,market/city/municipality (administrative unit)/(literary) to trade; to buy and sell goods/
 EOS
 
 $ echo '武汉市解除离汉离鄂通道管控措施' | mecab -d . -Otraditional
-武漢市 解除 離 漢 離 鄂 通道 管控 措施
+武漢 市 解除 離 漢 離 鄂 通道 管控 措施
 
 $ echo '近期自煮防疫已成了最新飲食觀' | mecab -d . -Osimplified
 近期 自 煮 防疫 已 成了 最新 饮食 观
@@ -61,11 +62,16 @@ pinyin, traditional spelling, simplified spelling and English definition.
 Use a CSV parser for the file. The default MeCab display uses unescaped
 commas, including commas within definitions.
 
-Word costs use `max(-32768, int(-400 * len(traditional) ** 1.5))`.
-For example, 日本人 costs -2078 and 日本 + 人 costs -1531, so MeCab
-prefers the longer word. Earlier entries sharing a spelling receive a
-one-point penalty to retain the previous converter's preference for the
-last entry. All connection costs are zero and POS fields are unset.
+The default dictionary favors [short lexical units](pos/SHORT.md).
+It prefers 北京 / 大学 and 研究 / 生命, while retaining 研究生 on its own
+and protecting marked idioms such as 守株待兔. All original entries,
+including long candidates, are still accessible with `mecab -a`.
+Run `python3 cedict_to_csv.py --legacy-costs` to restore the old
+length-only costs. Rebuild the binaries after changing the CSV.
+
+Earlier entries sharing a spelling receive a one-point penalty to
+retain the previous converter's preference for the last entry.
+All connection costs are zero and POS fields are unset in the base CSV.
 Readings and character conversions can therefore be incorrect in context.
 
 ## Experimental lexical annotation
