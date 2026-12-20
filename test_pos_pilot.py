@@ -1,5 +1,6 @@
 import csv
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -7,8 +8,11 @@ import subprocess
 import tempfile
 import unittest
 from collections import Counter, defaultdict
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
+from pos import by_part, local
 from pos.annotation import HERE, entry_id, parse_entry, system_prompt
 from pos.pilot import cases, compare, export, predictions, preview
 
@@ -63,6 +67,72 @@ class PilotTest(unittest.TestCase):
             self.assertEqual(row["input"], parse_entry(self.samples[row["id"]]["source"]))
         self.assertNotIn("{{inventory}}", (directory / "system.txt").read_text(encoding="utf-8"))
         self.assertEqual(json.loads((directory / "schema.json").read_text())["type"], "object")
+
+    def test_keyed_export_and_reassembly(self):
+        directory = self.root / "parts"
+        self.assertEqual(export(self.samples, directory, keyed=True), 93)
+        self.assertEqual((directory / "system.txt").read_text(encoding="utf-8"),
+                         system_prompt("by_part.md"))
+        path = self.root / "answers.jsonl"
+        with (directory / "inputs.jsonl").open(encoding="utf-8") as requests, path.open(
+            "w", encoding="utf-8"
+        ) as out:
+            for line in requests:
+                row = json.loads(line)
+                expected = self.samples[row["id"]]["expected"]
+                numbers = row["input"]["parts"]
+                self.assertEqual(row["schema"]["required"], [*numbers, "review"])
+                answer = {"review": [r for r in expected["review"] if r != "REFERENCE"]}
+                for n in numbers:
+                    answer[n] = [{"tag": a["tag"], "form": a["form"]}
+                                 for a in expected["analyses"] if int(n) in a["parts"]]
+                    if int(n) in expected["unresolved"]:
+                        answer[n] = [{"tag": "DEFER", "form": "WORD"}]
+                print(json.dumps({"id": row["id"], "answer": answer}), file=out)
+        answers = predictions(self.samples, path, keyed=True)
+        self.assertEqual(compare(self.samples, answers)["differences"], [])
+
+    def test_keyed_rules_and_evidence(self):
+        entry = parse_entry("例 例 [li4] /example/CL:個|个[ge4]/also written 例如/")
+        self.assertEqual(list(by_part.request(entry)[0]["parts"]), ["1", "3"])
+        noun = {"tag": "NOUN.COMMON", "form": "WORD"}
+        note = {"tag": "NOTE", "form": "WORD"}
+        response = {"1": [noun], "3": [note], "review": []}
+        self.assertEqual(by_part.normalize(entry, response)["notes"], [2, 3])
+        for invalid in [dict(response, **{"2": [noun]}), {"review": []},
+                        dict(response, **{"1": [note]}), dict(response, **{"1": []}),
+                        dict(response, **{"1": [noun, noun]}),
+                        dict(response, **{"3": [noun, note]}),
+                        dict(response, review=["REFERENCE"])]:
+            with self.assertRaises(ValueError):
+                by_part.normalize(entry, invalid)
+        for gloss in ("also written as", "see you next time", "used in old names"):
+            self.assertIsNotNone(by_part.request(parse_entry(f"例 例 [li4] /{gloss}/")))
+        for gloss in ("classifier for animals", "(idiom) an example", "(bound form) narrow"):
+            with self.assertRaises(ValueError):
+                by_part.normalize(parse_entry(f"例 例 [li4] /{gloss}/"),
+                                  {"1": [noun], "review": []})
+
+    @patch("pos.local.ask")
+    def test_local_runner_counts_rejections(self, ask):
+        items = {key: c for key, c in self.samples.items()
+                 if c["source"].startswith(("觀 观 [Guan4]", "北京 ", "研究 ", "銀行 "))}
+        answer = '{"1":[{"tag":"PROPN.NAME.PLACE","form":"WORD"}],"review":[]}'
+        tokens = {"prompt_tokens": 10, "completion_tokens": 5}
+        ask.side_effect = [("{}", "stop", tokens), (answer, "stop", tokens),
+                           ("{}", "length", tokens)]
+        with redirect_stdout(io.StringIO()):
+            report = local.run(items, self.root / "unused.sock", self.root / "run", True)
+        self.assertEqual(report["total"], 4)
+        self.assertEqual(report["valid"], 2)
+        self.assertEqual(len(report["errors"]), 2)
+        self.assertEqual(report["usage"]["rule_only"], 1)
+        self.assertEqual(report["usage"]["calls"], 3)
+        self.assertEqual(report["usage"]["completion_tokens"], 15)
+        self.assertEqual(report["scores_on_valid_calls"]["candidate"]["exact"], 1)
+        self.assertEqual(report["comparison_of_valid"]["scores"]["candidate"]["exact"], 2)
+        for call in ask.call_args_list:
+            self.assertEqual(set(call.args[2]), {"traditional", "simplified", "pinyin", "parts"})
 
     def test_batch_integrity_and_scoring(self):
         path = self.root / "results.jsonl"

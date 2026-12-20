@@ -10,6 +10,7 @@ from pathlib import Path
 
 from cedict_to_csv import ENTRY, convert
 
+from . import by_part
 from .annotation import HERE, INVENTORY, entry_id, features, parse_entry, schema, system_prompt, validate
 
 
@@ -27,14 +28,25 @@ def cases():
     return result
 
 
-def export(samples, directory):
+def export(samples, directory, keyed=False):
     directory.mkdir(parents=True, exist_ok=False)
-    (directory / "system.txt").write_text(system_prompt(), encoding="utf-8")
-    (directory / "schema.json").write_text(json.dumps(schema(), indent=2) + "\n", encoding="utf-8")
+    prompt = system_prompt("by_part.md") if keyed else system_prompt()
+    (directory / "system.txt").write_text(prompt, encoding="utf-8")
+    if not keyed:
+        (directory / "schema.json").write_text(json.dumps(schema(), indent=2) + "\n", encoding="utf-8")
+    sent = 0
     with (directory / "inputs.jsonl").open("w", encoding="utf-8") as out:
         for key, case in samples.items():
-            request = {"id": key, "input": parse_entry(case["source"])}
+            entry = parse_entry(case["source"])
+            request = {"id": key, "input": entry}
+            if keyed:
+                plan = by_part.request(entry)
+                if plan is None:
+                    continue
+                request["input"], request["schema"] = plan
             print(json.dumps(request, ensure_ascii=False), file=out)
+            sent += 1
+    return sent
 
 
 def preview(samples, directory):
@@ -72,8 +84,13 @@ def unique_fields(pairs):
     return result
 
 
-def predictions(samples, path):
+def predictions(samples, path, keyed=False):
     result = {}
+    if keyed:
+        for key, case in samples.items():
+            entry = parse_entry(case["source"])
+            if by_part.request(entry) is None:
+                result[key] = by_part.normalize(entry)
     with path.open(encoding="utf-8") as stream:
         for n, line in enumerate(stream, 1):
             try:
@@ -83,8 +100,12 @@ def predictions(samples, path):
                 key = row["id"]
                 if not isinstance(key, str) or key not in samples or key in result:
                     raise ValueError(f"Unknown or duplicate ID: {key}")
-                validate(parse_entry(samples[key]["source"]), row["answer"])
-                result[key] = row["answer"]
+                entry = parse_entry(samples[key]["source"])
+                if keyed:
+                    result[key] = by_part.normalize(entry, row["answer"])
+                else:
+                    validate(entry, row["answer"])
+                    result[key] = row["answer"]
             except ValueError as exc:
                 raise ValueError(f"{path}:{n}: {exc}") from exc
     missing = samples.keys() - result.keys()
@@ -141,15 +162,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["export", "preview", "score"])
     parser.add_argument("path", type=Path, help="new directory, or predictions JSONL for score")
+    parser.add_argument("--by-part", action="store_true",
+                        help="use a separate required output field per gloss for export/score")
     args = parser.parse_args()
     try:
         samples = cases()
         if args.action == "score":
-            result = compare(samples, predictions(samples, args.path))
+            result = compare(samples, predictions(samples, args.path, args.by_part))
             print(json.dumps(result, ensure_ascii=False, indent=2))
+        elif args.action == "export":
+            sent = export(samples, args.path, args.by_part)
+            print(f"{INVENTORY['version']}: {sent} requests, {len(samples) - sent} rule-only")
         else:
-            action = export if args.action == "export" else preview
-            action(samples, args.path)
+            if args.by_part:
+                parser.error("--by-part applies only to export and score")
+            preview(samples, args.path)
             print(f"{INVENTORY['version']}: {len(samples)} entries -> {args.path}")
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

@@ -38,13 +38,13 @@ def entry_id(entry):
     return hashlib.sha256(canonical.encode()).hexdigest()[:24]
 
 
-def system_prompt():
+def system_prompt(template="prompt.md"):
     sections = []
     for key in ("tags", "forms", "review"):
         lines = [f"{name}: {desc}" for name, desc in INVENTORY[key].items()]
         sections.append(key + "\n" + "\n".join(lines))
-    template = (HERE / "prompt.md").read_text(encoding="utf-8")
-    return template.replace("{{inventory}}", "\n\n".join(sections))
+    text = (HERE / template).read_text(encoding="utf-8")
+    return text.replace("{{inventory}}", "\n\n".join(sections))
 
 
 def schema():

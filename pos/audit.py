@@ -6,12 +6,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .annotation import HERE, OPAQUE, REFERENCE, entry_id, parse_entry
+from .by_part import normalize, request
 
 
 def audit(source, conllu=None):
     spellings = Counter()
     ids = set()
     rows = Counter()
+    sizes = Counter()
     with source.open(encoding="utf-8") as stream:
         for line in stream:
             if line.startswith("#") or not line.strip():
@@ -29,8 +31,16 @@ def audit(source, conllu=None):
             rows["(bound form)"] += any("(bound form)" in p for p in parts)
             rows["used in + single target"] += any(OPAQUE.fullmatch(p) for p in parts)
             rows["references only"] += all(REFERENCE.fullmatch(p) for p in parts)
+            plan = request(entry)
+            if plan is None:
+                normalize(entry)
+                sizes[0] += 1
+            else:
+                sizes[len(plan[0]["parts"])] += 1
     print(dict(rows))
     print("distinct spellings", len(spellings))
+    print("model parts per entry", dict(sorted(sizes.items())))
+    print("model requests", len(ids) - sizes[0], "rule-only", sizes[0])
     if not conllu:
         return
 
