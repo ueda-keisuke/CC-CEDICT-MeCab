@@ -148,6 +148,33 @@ class PairedTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 full.source_payload(self.source, k, {}, {**original, **altered})
 
+    def test_sparse_named_relations_keep_their_own_roles(self):
+        k = self.keys[4]
+        old = one()
+        old["details"][0][-2] = "个"
+        use = paired.decode(self.source, k, old)["generated"][0]
+        self.assertEqual(use["pending_relations"], {"antonym": "个"})
+        self.assertIn("positional_relations", use["issues"])
+        self.assertEqual(use["detail"]["antonym"], "")
+        raw = one()
+        raw["details"][0][-3:] = [{"量词": "个"}]
+        actual = paired.decode(self.source, k, raw)["generated"][0]["detail"]
+        self.assertEqual((actual["synonym"], actual["antonym"], actual["classifier"]), ("", "", "个"))
+        raw["details"][0][-1] = {"近义词": "林檎", "量词": "个"}
+        actual = paired.decode(self.source, k, raw)["generated"][0]["detail"]
+        self.assertEqual((actual["synonym"], actual["antonym"], actual["classifier"]), ("林檎", "", "个"))
+        raw["details"][0][8:] = ["~recipe", {"反义词": "个"}]
+        issues = checks(paired.decode(self.source, k, raw), {})
+        self.assertEqual({i["kind"] for i in issues}, {"possible_classifier_in_antonym", "latin_collocation"})
+        for invalid in ({"other": "个"}, {"量词": ""}, {"量词": 1}, ["个"]):
+            raw["details"][0][-1] = invalid
+            with self.assertRaisesRegex(ValueError, "named relations"):
+                paired.decode(self.source, k, raw)
+        verb = one("VERB.MAIN")
+        verb["details"][0][-3:] = [{"量词": "个"}]
+        with self.assertRaisesRegex(ValueError, "named relations"):
+            paired.decode(self.source, self.keys[2], verb)
+
 
 class FullRunTest(unittest.TestCase):
     def setUp(self):

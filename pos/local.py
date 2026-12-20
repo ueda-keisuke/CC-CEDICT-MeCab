@@ -13,8 +13,8 @@ from .pilot import cases, compare, contrast_coverage, unique_fields
 
 
 class LocalConnection(http.client.HTTPConnection):
-    def __init__(self, path):
-        super().__init__("localhost", timeout=300)
+    def __init__(self, path, *, timeout=300):
+        super().__init__("localhost", timeout=timeout)
         self.path = path
 
     def connect(self):
@@ -38,7 +38,9 @@ def ask(path, system, entry, contract, *, max_tokens=1024):
         payload["response_format"] = {"type": "json_schema", "json_schema": {
             "name": "annotation", "strict": True, "schema": contract,
         }}
-    conn = LocalConnection(path)
+    # A multi-sense entry may generate thousands of tokens. With many independent
+    # requests in flight, allow for a per-slot decode rate down to 2 tokens/s.
+    conn = LocalConnection(path, timeout=max(300, max_tokens // 2))
     try:
         conn.request("POST", "/v1/chat/completions", json.dumps(payload).encode(),
                      {"Content-Type": "application/json"})

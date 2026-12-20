@@ -1,7 +1,7 @@
 """Review signals from independent sources, computed without another model pass."""
 
+import re
 from collections import Counter
-
 
 
 def checks(record, evidence):
@@ -65,6 +65,14 @@ def checks(record, evidence):
         if item["form"] == "SEP" and set(detail["frames"]) & {"SUBJECT_VP", "CLAUSE", "DOUBLE"}:
             flags.append({"kind": "separable_frame", "part": n})
         entry = record["entry"]
+        # Flag possible leaked column names such as "~recipe" or "colloc2~".
+        # A Latin term can also be legitimate. Do not erase it automatically.
+        collocation = detail["collocation"].replace(entry["simplified"], "~", 1)
+        if (re.fullmatch(r"(?:[A-Za-z0-9]+~|~[A-Za-z0-9]+)", collocation)
+                and re.search(r"[A-Za-z]", collocation)):
+            flags.append({"kind": "latin_collocation", "part": n})
+        if detail["antonym"] in ("个", "种", "匹", "场", "条", "枚", "瓶", "度"):
+            flags.append({"kind": "possible_classifier_in_antonym", "part": n})
         if detail["zh"] in (entry["traditional"], entry["simplified"], "~"):
             flags.append({"kind": "circular_paraphrase", "part": n})
         if item["issues"]:

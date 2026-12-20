@@ -1,6 +1,7 @@
 """One Mandarin reading and its two source spellings per independent Qwen request."""
 
 from functools import lru_cache
+from itertools import combinations
 
 from corpus.evidence import hints
 from short_units import boundaries
@@ -9,6 +10,8 @@ from .annotation import INVENTORY, allowed_forms, as_entry, system_prompt
 from .cache import pack
 
 FIELDS = ("semantic", "frames", "usage", "domain", *enrich.STRINGS)
+RELATIONS = {"近义词": "synonym", "反义词": "antonym", "量词": "classifier"}
+BASE_FIELDS = FIELDS[:-len(RELATIONS)]
 KINDS = {
     "VARIANT": None, "SHORT": None, "SEE": "", "UNSURE": "", "META": "",
     "BOUND": "X.MORPH/BOUND", "SURNAME": "PROPN.NAME.SURNAME",
@@ -64,6 +67,18 @@ def grammar(data):
                     len(data["traditional"]) == 1)
 
 
+def relations(classifier):
+    """Name the sparse relation fields so a missing synonym cannot shift a classifier."""
+    names = list(RELATIONS) if classifier else list(RELATIONS)[:-1]
+    choices = [pack("{}")]
+    for count in range(1, len(names) + 1):
+        for group in combinations(names, count):
+            fields = [pack(("," if i else "{") + pack(key) + ":") + " " + RELATIONS[key]
+                      for i, key in enumerate(group)]
+            choices.append(" ".join(fields + [pack("}")]))
+    return " | ".join(choices)
+
+
 @lru_cache(maxsize=128)
 def _grammar(parts, check, units, single):
     definitions = bound.definitions()
@@ -91,9 +106,14 @@ def _grammar(parts, check, units, single):
     else:
         rules["root"] = pack("{" + pack(parts[0][0]) + ":[") + " p" + parts[0][0] + " " + pack("]}")
         rules.update((k, v) for k, v in definitions.items() if k not in ("verb", "other"))
-        for verb in (False, True):
-            fields = ["semantic", "frames" if verb else pack("[]"), "usages", "domain", *enrich.STRINGS]
-            rules["verb" if verb else "other"] = (f" {pack(',')} ").join(fields)
+        for field in RELATIONS.values():
+            rules[field] = rules[field].replace("word{0,", "word{1,")
+        rules["relations"] = relations(False)
+        rules["nominal"] = relations(True)
+        for kind in ("verb", "noun", "other"):
+            fields = ["semantic", "frames" if kind == "verb" else pack("[]"), "usages",
+                      "domain", "zh", "example", "collocation", "nominal" if kind == "noun" else "relations"]
+            rules[kind] = (f" {pack(',')} ").join(fields)
     ids = {}
     for i, (n, tags, forms) in enumerate(parts):
         branches, special = [], []
@@ -105,8 +125,9 @@ def _grammar(parts, check, units, single):
                 text = label(tag, form)
                 ident = ids.setdefault(text, len(ids))
                 rules[f"open{ident}"] = pack(pack(text))
+                kind = "verb" if tag == "VERB.MAIN" else "noun" if tag.startswith("NOUN.COMMON") else "other"
                 close = pack(pack(text) + "]") if skip else " ".join(
-                    [pack(pack(text) + ","), "verb" if tag == "VERB.MAIN" else "other", pack("]")])
+                    [pack(pack(text) + ","), kind, pack("]")])
                 rules[f"close{ident}"] = close
                 if skip:
                     special.append(f"open{ident} last{n} close{ident}")
@@ -218,6 +239,7 @@ def decode(source, key, raw):
     if units:
         normalized["units"] = raw["units"]
     stack = list(raw["details"])
+    ambiguous_columns = []
     for n, gloss in parts.items():
         group = raw[n]
         if not isinstance(group, list) or not 1 <= len(group) <= 4:
@@ -238,9 +260,20 @@ def decode(source, key, raw):
                     raise ValueError("Unexpected profile for a deferral")
             else:
                 form = form or "WORD"
-                if len(profile) != 2 + len(FIELDS):
+                if len(profile) == 3 + len(BASE_FIELDS):
+                    extra = profile[-1]
+                    if (not isinstance(extra, dict) or set(extra) - RELATIONS.keys()
+                            or not all(isinstance(t, str) and t for t in extra.values())
+                            or ("量词" in extra and not tag.startswith("NOUN.COMMON"))):
+                        raise ValueError("Invalid named relations")
+                    detail = dict(zip(BASE_FIELDS, profile[2:-1], strict=True))
+                    detail.update((field, extra.get(zh, "")) for zh, field in RELATIONS.items())
+                elif len(profile) == 2 + len(FIELDS):
+                    # The first 160 answers used three positional relation fields.
+                    detail = dict(zip(FIELDS, profile[2:], strict=True))
+                else:
                     raise ValueError("Incomplete profile")
-                detail = dict(zip(FIELDS, profile[2:], strict=True))
+                ambiguous_columns.append(len(profile) == 2 + len(FIELDS) and bool(detail["antonym"]))
             if item != label(tag, form):
                 raise ValueError("Invalid label encoding")
             candidate = {"tag": tag, "form": form}
@@ -251,6 +284,14 @@ def decode(source, key, raw):
     normalized["profiles"].reverse()
     if parts:
         record = bound.decode(source, key, normalized)
+        for use, ambiguous in zip(record["generated"], ambiguous_columns, strict=True):
+            if ambiguous:
+                # An apparent antonym in the pilot was often the noun's classifier.
+                # Keep all three original values available without guessing the order.
+                detail = use["detail"]
+                use["pending_relations"] = {k: detail[k] for k in RELATIONS.values() if detail[k]}
+                detail.update(dict.fromkeys(RELATIONS.values(), ""))
+                use["issues"].append("positional_relations")
     else:
         record = enrich.decode(source, key)
         pos = record["pos"]

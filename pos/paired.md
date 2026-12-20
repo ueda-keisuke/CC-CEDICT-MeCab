@@ -16,15 +16,22 @@ If check is present, examine each separately numbered editorial item in it. Give
 review is [] unless USAGE (additional conventional usage inferred) or UNCERTAIN (doubt about classification) applies. If units is present, choose one exact string. Favor meaningful short units and transparent combinations such as 復旦 大學 and 雲南 省. Preserve fixed idioms, indivisible names and phonetic loans. A unit decision is independent of the POS of the whole entry.
 
 Each POS decision in parts requires a detail row in REVERSE order. The grammar repeats the original part number and POS. Complete that row using only the corresponding sense. Each row has these columns in THIS order:
-[part,tag,semantic,frames,usage,domain,zh,example,collocation,synonym,antonym,classifier]
+[part,tag,semantic,frames,usage,domain,zh,example,collocation,relations]
 - semantic from {{semantic}}. Use UNKNOWN if unsure.
 - frames only for VERB.MAIN. INTR no external object, including ordinary separable verbs. NP nominal object. DOUBLE two objects (送他一份禮物). CLAUSE embedded subject (認為她會來). SUBJECT_VP a predicate sharing its subject (決定離開). OBJECT_VP a predicate controlled by its object (要求她離開). PP requires a specific preposition. UNKNOWN if unsure. Adjuncts, time, degree, and recoverable omitted objects are not extra frames. gsd_complements uses obj, iobj, ccomp, xcomp.
 - usage from {{usage}}. Default []. (Tw) means TW on that sense. A Taiwan pronunciation note alone does not imply regional usage. domain from {{domain}}.
-- zh 写简短的中文释义，不重复词头，不写例句。example 为自然的简体中文短句，用一个 ~ 代替完整的简体词头，不要再写词头。collocation 为另一个常见搭配，同样用 ~。同义词、反义词、名词量词各至多一个，不得与词头相同。量词只用于能计数的普通名词，写“本”，不写“一本”。不要编造反义词、量词或例句，专名通常不需要这些资料。没有合适的内容就用空字符串。遵守每列的用途。
+- zh 写简短的中文释义，不重复词头，不写例句。example 为自然的简体中文短句，用一个 ~ 代替完整的简体词头，不要再写词头。collocation 为另一个常见搭配，同样用 ~。不宜单独使用或缺少合适语境时例句或搭配留空字符串。
+- relations 是对象。只写确有把握的“近义词”“反义词”“量词”，每种最多一个，不能是词头本身。反义词必须是相反的意思，不是相关词。量词只用于能计数的普通名词，写“本”，不写“一本”。专名通常不用这些资料。没有就写 {}，不要编造。
 Examples of the complete format:
 選擇 选择 [xuan3 ze2] parts 1. to select 2. choice
-{"1":["VERB.MAIN"],"2":["NOUN.COMMON"],"review":[],"details":[[2,"NOUN.COMMON","ABSTRACT",[],[],"GENERAL","根据情况作出的决定","这是我自己的~。","明智的~","抉择","",""],[1,"VERB.MAIN","ACTION",["NP"],[],"GENERAL","从若干对象中挑选","你可以~靠窗的座位。","~颜色","挑选","",""]]}
+{"1":["VERB.MAIN"],"2":["NOUN.COMMON"],"review":[],"details":[[2,"NOUN.COMMON","ABSTRACT",[],[],"GENERAL","根据情况作出的决定","这是我自己的~。","明智的~",{"近义词":"抉择"}],[1,"VERB.MAIN","ACTION",["NP"],[],"GENERAL","从若干对象中挑选","你可以~靠窗的座位。","~颜色",{"近义词":"挑选"}]]}
 見面 见面 [jian4 mian4] parts 1. to meet
-{"1":["VERB.MAIN/SEP"],"review":[],"details":[[1,"VERB.MAIN/SEP","ACTION",["INTR"],[],"GENERAL","彼此相见","我们明天~吧。","初次~","相见","",""]]}
+{"1":["VERB.MAIN/SEP"],"review":[],"details":[[1,"VERB.MAIN/SEP","ACTION",["INTR"],[],"GENERAL","彼此相见","我们明天~吧。","初次~",{}]]}
+書本 书本 [shu1 ben3] parts 1. book
+{"1":["NOUN.COMMON"],"review":[],"details":[[1,"NOUN.COMMON","OBJECT",[],[],"EDUCATION","装订成册的读物","桌上放着~。","~知识",{"近义词":"书籍","量词":"本"}]]}
+帳號 帐号 [zhang4 hao4] check 1. variant of 賬號|账号[zhang4 hao4]
+{"check":{"1":["VARIANT","NOUN.COMMON"]},"review":[],"details":[]}
+宜蘭 宜兰 [Yi2 lan2] check 1. see 宜蘭縣|宜兰县[Yi2 lan2 Xian4]
+{"check":{"1":["SHORT","PROPN.NAME.PLACE"]},"review":[],"details":[]}
 丁 丁 [Ding1] check 1. surname Ding
 {"check":{"1":["SURNAME","PROPN.NAME.SURNAME"]},"review":[],"details":[]}
