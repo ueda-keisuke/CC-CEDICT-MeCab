@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pos import by_part, local
-from pos.annotation import HERE, entry_id, parse_entry, system_prompt
+from pos.annotation import HERE, INVENTORY, entry_id, features, parse_entry, system_prompt
 from pos.pilot import cases, compare, contrast_coverage, export, predictions, preview
 
 
@@ -123,6 +123,23 @@ class PilotTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             by_part.normalize(parse_entry("隘 隘 [ai4] /(bound form) narrow/"),
                               {"1": [{"tag": "X.MORPH", "form": "BOUND"}], "review": []})
+
+    def test_decoder_options_match_local_constraints(self):
+        schema = by_part.candidate_schema("test", False)
+        options = {(tag, form) for branch in schema["anyOf"]
+                   for tag in branch["properties"]["tag"]["enum"]
+                   for form in branch["properties"]["form"]["enum"]}
+        for tag in INVENTORY["tags"]:
+            for form in INVENTORY["forms"]:
+                try:
+                    features(tag, form)
+                    permitted = True
+                except ValueError:
+                    permitted = False
+                self.assertEqual((tag, form) in options, permitted, (tag, form))
+        self.assertNotIn(("NOUN.COMMON.ORG", "SUFFIX"), options)
+        self.assertIn(("X.AFFIX", "SUFFIX"), options)
+        self.assertNotIn(("X.FIXED", "BOUND"), options)
 
     @patch("pos.local.ask")
     def test_local_runner_counts_rejections(self, ask):

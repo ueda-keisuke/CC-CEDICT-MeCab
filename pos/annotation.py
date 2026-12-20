@@ -65,14 +65,21 @@ def schema():
                   review=array(choices("review")))
 
 
+def allowed_forms(tag):
+    if tag == "X.AFFIX":
+        return ("PREFIX", "SUFFIX")
+    if tag == "X.MORPH":
+        return ("BOUND",)
+    if tag == "X.FIXED":
+        return ("IDIOM", "PHRASE")
+    if tag == "VERB.MAIN":
+        return ("WORD", "SEP", "BOUND", "IDIOM", "PHRASE")
+    return ("WORD", "BOUND", "IDIOM", "PHRASE")
+
+
 def features(tag, form):
     """Return f[0:4]. No changes to reading, spellings or definition."""
-    if tag not in INVENTORY["tags"] or form not in INVENTORY["forms"]:
-        raise ValueError(f"Unknown tag/form: {tag}/{form}")
-    if ((form == "SEP" and tag != "VERB.MAIN")
-            or (form in ("PREFIX", "SUFFIX")) != (tag == "X.AFFIX")
-            or (tag == "X.MORPH" and form != "BOUND")
-            or (tag == "X.FIXED" and form not in ("PHRASE", "IDIOM"))):
+    if tag not in INVENTORY["tags"] or form not in allowed_forms(tag):
         raise ValueError(f"Incompatible tag/form: {tag}/{form}")
     fields = tag.split(".")
     return tuple(fields + ["*"] * (3 - len(fields)) + [form])

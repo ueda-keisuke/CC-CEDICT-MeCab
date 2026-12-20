@@ -3,7 +3,7 @@
 import re
 from collections import defaultdict
 
-from .annotation import ALIAS, INVENTORY, METADATA, OPAQUE, REFERENCE, validate
+from .annotation import ALIAS, INVENTORY, METADATA, OPAQUE, REFERENCE, allowed_forms, validate
 
 
 def fixed(gloss):
@@ -22,7 +22,10 @@ def fixed(gloss):
 def options(gloss, multiple):
     tags = list(INVENTORY["tags"])
     forms = list(INVENTORY["forms"])
-    if "(bound form)" in gloss:
+    if gloss.startswith(("(prefix)", "(suffix)")):
+        tags = ["X.AFFIX"]
+        forms = ["PREFIX" if gloss.startswith("(prefix)") else "SUFFIX"]
+    elif "(bound form)" in gloss:
         forms = ["BOUND"]
         # The editor explicitly supplies a meaning, not just a compound name.
         if "used in " not in gloss:
@@ -36,6 +39,27 @@ def options(gloss, multiple):
     return tags + ["DEFER"], forms
 
 
+def candidate_schema(gloss, multiple):
+    """Group tags by their permitted forms so the decoder cannot cross-pair them."""
+    tags, forms = options(gloss, multiple)
+    groups = defaultdict(list)
+    for tag in tags:
+        if tag in ("NOTE", "DEFER"):
+            compatible = (forms[0],)
+        else:
+            compatible = tuple(f for f in allowed_forms(tag) if f in forms)
+        if compatible:
+            groups[compatible].append(tag)
+    choices = [{
+        "type": "object", "required": ["tag", "form"], "additionalProperties": False,
+        "properties": {
+            "tag": {"type": "string", "enum": names},
+            "form": {"type": "string", "enum": list(allowed)},
+        },
+    } for allowed, names in groups.items()]
+    return choices[0] if len(choices) == 1 else {"anyOf": choices}
+
+
 def request(entry):
     """Return (input, schema) or None when every part has a fixed disposition."""
     parts, fields = {}, {}
@@ -43,16 +67,9 @@ def request(entry):
         if fixed(gloss) is not None:
             continue
         parts[number] = gloss
-        tags, forms = options(gloss, len(entry["parts"]) > 1)
         fields[number] = {
             "type": "array", "minItems": 1,
-            "items": {
-                "type": "object", "required": ["tag", "form"], "additionalProperties": False,
-                "properties": {
-                    "tag": {"type": "string", "enum": tags},
-                    "form": {"type": "string", "enum": forms},
-                },
-            },
+            "items": candidate_schema(gloss, len(entry["parts"]) > 1),
         }
     if not parts:
         return None
@@ -102,7 +119,7 @@ def normalize(entry, response=None):
                         or item["tag"] not in tags or item["form"] not in forms):
                     raise ValueError(f"Invalid candidate for part {i}")
                 if item["tag"] in ("DEFER", "NOTE"):
-                    if len(items) != 1:
+                    if len(items) != 1 or item["form"] != forms[0]:
                         raise ValueError(f"Conflicting dispositions for part {i}")
                     if item["tag"] == "NOTE":
                         notes.append(i)
