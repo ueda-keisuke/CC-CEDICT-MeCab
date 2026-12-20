@@ -1,0 +1,118 @@
+import io
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from cedict_to_csv import convert
+from corpus.correct import (
+    DATA, changes, check, disjoint, load, spellings, train, training_examples, weighted,
+)
+from corpus.prepare import script_tools
+from pos.segments import ROOT, decode
+from word_context import contexts, read, save
+
+TOOLS = ["mecab", "mecab-dict-index", "mecab-cost-train", "mecab-dict-gen"]
+SOURCE = """#! entries=5
+請 请 [qing3] /please/
+把 把 [ba3] /object marker/
+門 门 [men2] /door/
+把門 把门 [ba3 men2] /to guard the entrance/
+打開 打开 [da3 kai1] /to open/
+"""
+
+
+class Corrections(unittest.TestCase):
+    def test_surface_groups_do_not_transfer_ambiguous_variants(self):
+        vocab = [("門", "门"), ("門", "门"), ("發", "发"), ("髮", "发"), ("票", "票")]
+        groups = spellings(vocab)
+        self.assertEqual(groups["門"], groups["门"])
+        for w in "发發髮票":
+            self.assertEqual(groups[w], (w,))
+        _, family = script_tools([(a, b, "", "") for a, b in vocab])
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            check([["門", "票"], ["门", "票"]], groups, set(), family)
+        with self.assertRaisesRegex(ValueError, "absent"):
+            check([["門票"]], groups, set(), family)
+
+    def test_correction_file_accepts_trailing_punctuation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "edits.txt"
+            path.write_text("# context\n\n請 把 門 打開。\n他 今天 去 嗎 ？\n", encoding="utf-8")
+            self.assertEqual(load(path), [["請", "把", "門", "打開"], ["他", "今天", "去", "嗎"]])
+            for text in ("", "我 你， 他", "。"):
+                path.write_text(text, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load(path)
+
+    def test_local_correction_replaces_the_same_family_and_excludes_evaluation_copies(self):
+        from cedict_to_csv import read_entries
+        vocab = read_entries(io.StringIO(SOURCE)) + [("開", "开", "kai1", "open/")]
+        groups = spellings(vocab)
+        _, family = script_tools(vocab)
+        initial = [["请", "把门"], ["打开"]]
+        extra = [["請", "把", "門"]]
+        merged, used, n = training_examples(initial, extra, groups, family)
+        self.assertEqual(merged, [["打开"], ["請", "把", "門"]])
+        self.assertEqual(n, 1)
+        self.assertEqual(disjoint([["请", "把", "门"], ["打開"], ["門"]], used, family), [["門"]])
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            training_examples(initial, extra + [["请", "把门"]], groups, family)
+
+    def test_lost_correct_spans_count_even_if_other_sentences_improve(self):
+        ref = [["请", "把", "门"], ["把门"], ["打开"]]
+        before = [["请", "把门"], ["把门"], ["打开"]]
+        after = [["请", "把", "门"], ["把", "门"], ["打开"]]
+        self.assertEqual(changes(ref, before, after), dict(changed=2, with_losses=1, gained=2, lost=1))
+
+    def test_directional_sparse_costs_round_trip_and_invalid_rows(self):
+        pairs = {(("把",), ("門", "门")): -600, (("門", "门"), ("把",)): 110}
+        self.assertEqual(weighted(pairs, 0), {})
+        self.assertEqual(weighted(pairs, 1000)[("把",), ("門", "门")], -32768)
+        ids, matrix = contexts(pairs)
+        self.assertEqual(ids["门"], ids["門"])
+        self.assertIn(f'{ids["把"]} {ids["门"]} -600\n', matrix)
+        self.assertIn(f'{ids["門"]} {ids["把"]} 110\n', matrix)
+        self.assertEqual(contexts({}), ({}, "1 1\n0 0 0\n"))
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "pairs.tsv"
+            save(model, pairs)
+            self.assertEqual(read(model), pairs)
+            data = model.read_text(encoding="utf-8")
+            for extra in ("把\t門|门\t-1\n", "门\t請\t-2\n", "壹\t甲\t33000\n", "乙\t甲\t0\n"):
+                model.write_text(data + extra, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    read(model)
+
+    @unittest.skipUnless(all(shutil.which(t) for t in TOOLS), "needs MeCab training tools")
+    def test_train_sparse_connections_and_transfer_to_the_other_spelling(self):
+        from cedict_to_csv import read_entries
+        groups = spellings(read_entries(io.StringIO(SOURCE)))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            links = train(root / "train", [["请", "把", "门", "打开"]], groups, cost=5)
+            self.assertLess(links[groups["把"], groups["门"]], 0)
+            for name, pairs in (("before", {}), ("after", weighted(links, 1.5))):
+                path = root / name
+                path.mkdir()
+                ids, text = contexts(pairs)
+                (path / "matrix.def").write_text(text, encoding="utf-8")
+                for f in ("dicrc", "unk.def", "char.def"):
+                    shutil.copyfile(ROOT / f, path / f)
+                with (path / "words.csv").open("w", encoding="utf-8") as out:
+                    convert(io.StringIO(SOURCE), out, context_ids=ids)
+                subprocess.run(["mecab-dict-index", "-f", "utf-8", "-t", "utf-8"],
+                               cwd=path, capture_output=True, check=True)
+                result = subprocess.run(["mecab", "-r", os.devnull, "-d", str(path), "-Owakati"],
+                                        input="請把門打開\n", encoding="utf-8", capture_output=True, check=True)
+                self.assertEqual(result.stdout.split(), ["請", "把門", "打開"] if name == "before"
+                                 else ["請", "把", "門", "打開"])
+
+    @unittest.skipUnless(all(shutil.which(t) for t in TOOLS[:2]), "needs the MeCab compiler")
+    def test_bundled_dictionary_in_both_contexts(self):
+        ref = load(DATA / "dev.txt") + load(DATA / "test.txt") + load(ROOT / "pos" / "short.txt")
+        ref.extend([["請", "把", "門", "打開"], ["他", "從", "馬", "上", "跳", "下來"],
+                    ["他", "馬上", "回來"], ["門", "上", "的", "把手", "壞", "了"]])
+        self.assertEqual(decode(ref, True, bundled=True), ref)

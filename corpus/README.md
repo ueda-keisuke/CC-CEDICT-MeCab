@@ -6,10 +6,14 @@
 4. その結果を使って辞書の原本1行ずつの検討に進む。最後に MeCab 用に投影し、学習する。
 
 以下の初回実験は `12ad745` 時点の短単位辞書で実施した。
-現在の配布用 CSV は[一字の読みの優先順位](POLYPHONES.md)も改善している。
+現在の配布用 CSV には[一字の読みの優先順位](POLYPHONES.md)と
+[分割の修正例から学習した接続コスト](corrections/README.md)が含まれる。
+Qwen4 に渡す原文を4倍に増やした比較は[別の計測](SCALE.md)にまとめた。
 当時の測定を再現するには、[CPP の比較用ビルド](POLYPHONES.md#再現手順)を実行して
 第4・5節の `corpus.train` に `--base-csv work/polyphones/source_order/cedict.csv` を追加する。
-指定を省略するとリポジトリ直下の CSV を使う。
+指定を省略するとリポジトリ直下の CSV の単語コストを使う。
+学習中は分割修正用の接続 ID をいったん外す。学習済みの品詞 ID と組み合わせるには
+`corpus.correct apply` を使う。
 
 ## 1. 原文と利用条件
 

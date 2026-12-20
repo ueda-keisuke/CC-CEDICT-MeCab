@@ -75,8 +75,9 @@ def preview(samples, directory, answers=None):
             for item in analyses:
                 row[4:8] = features(item["tag"], item["form"])
                 writer.writerow(row)
-    for name in ("char.def", "unk.def", "matrix.def", "dicrc"):
+    for name in ("char.def", "unk.def", "dicrc"):
         shutil.copyfile(HERE.parent / name, directory / name)
+    (directory / "matrix.def").write_text("1 1\n0 0 0\n", encoding="utf-8")
     shutil.copyfile(HERE / "pos-id.def", directory / "pos-id.def")
     with (directory / "dicrc").open("a", encoding="utf-8") as stream:
         stream.write("\nnode-format-lex = %m\\t%h\\t%H\\n\nunk-format-lex = %m\\t%h\\t%H\\n\n"

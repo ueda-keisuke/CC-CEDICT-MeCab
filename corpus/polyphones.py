@@ -46,8 +46,9 @@ def build(directory, out):
     for mode in MODES:
         path = out / mode
         path.mkdir()
-        for name in ("char.def", "matrix.def", "unk.def", "dicrc"):
+        for name in ("char.def", "unk.def", "dicrc"):
             shutil.copyfile(ROOT / name, path / name)
+        (path / "matrix.def").write_text("1 1\n0 0 0\n", encoding="utf-8")
         with (ROOT / "cedict_ts.u8").open(encoding="utf-8") as f, (
                 path / "cedict.csv").open("x", encoding="utf-8", newline="") as g:
             convert(f, g, source_order=mode == "source_order",
@@ -131,7 +132,7 @@ def spelling_scores(source, reference, predicted):
     return result
 
 
-def scripts(directory, models):
+def scripts(directory, models, candidate=None):
     from .parallel import paired_gold
     gold, hashes = paired_gold(directory, "dev")
     texts = {k: ["".join(words) for words in view] for k, view in gold.items()}
@@ -140,16 +141,19 @@ def scripts(directory, models):
     result = {"sha256": hashes}
     for fmt, start, end in (("traditional", "hans", "hant"), ("simplified", "hant", "hans")):
         result[fmt] = {}
-        for mode in MODES:
+        dictionaries = {mode: models / mode for mode in MODES}
+        if candidate:
+            dictionaries["candidate"] = candidate
+        for mode, dictionary in dictionaries.items():
             text = "\n".join(texts[start]) + "\n"
-            raw = subprocess.run(["mecab", "-r", os.devnull, "-d", str(models / mode), "-O" + fmt],
+            raw = subprocess.run(["mecab", "-r", os.devnull, "-d", str(dictionary), "-O" + fmt],
                                  input=text, encoding="utf-8", capture_output=True, check=True).stdout
             predictions = [line.replace(" ", "") for line in raw.splitlines()]
             result[fmt][mode] = spelling_scores(texts[start], texts[end], predictions)
     return result
 
 
-def evaluate(directory, models, split):
+def evaluate(directory, models, split, candidate=None):
     config = json.loads((models / "setup.json").read_text(encoding="utf-8"))
     if config["train"] != hashes(directory, "train"):
         raise ValueError("Training set changed after compilation")
@@ -159,13 +163,18 @@ def evaluate(directory, models, split):
     keep = [i for i, row in enumerate(rows) if family(row[0]) not in used]
     result = {"setup": config, "split": split, "sha256": hashes(directory, split),
               "excluded_from_disjoint": len(rows) - len(keep), "full": {}, "disjoint": {}}
-    for mode in MODES:
-        if sha256(models / mode / "cedict.csv") != config["csv"][mode]:
+    dictionaries = {mode: models / mode for mode in MODES}
+    if candidate:
+        dictionaries["candidate"] = candidate
+    for mode, dictionary in dictionaries.items():
+        if mode in MODES and sha256(dictionary / "cedict.csv") != config["csv"][mode]:
             raise ValueError("Dictionary changed after compilation")
-        guesses, spans = zip(*predict(models / mode, rows))
+        guesses, spans = zip(*predict(dictionary, rows))
         if mode == "source_order":
             baseline, reference = guesses, spans
-        if spans != reference:
+        if mode == "candidate":
+            result["changed_spans"] = sum(x != y for x, y in zip(spans, reference, strict=True))
+        elif spans != reference:
             raise ValueError("Reading priorities changed segmentation")
         result["full"][mode] = score(rows, guesses, baseline)
         result["disjoint"][mode] = score([rows[i] for i in keep], [guesses[i] for i in keep],
@@ -178,11 +187,12 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("build", "dev", "test", "scripts"))
     parser.add_argument("directory", type=Path, help="CPP folder or paired UD dev folder for scripts")
     parser.add_argument("models", type=Path, help="isolated build directory")
+    parser.add_argument("--candidate", type=Path, help="also measure a separately compiled dictionary")
     args = parser.parse_args()
     if args.action == "build":
         report = build(args.directory, args.models)
     elif args.action == "scripts":
-        report = scripts(args.directory, args.models)
+        report = scripts(args.directory, args.models, args.candidate)
     else:
-        report = evaluate(args.directory, args.models, args.action)
+        report = evaluate(args.directory, args.models, args.action, args.candidate)
     print(json.dumps(report, indent=2))

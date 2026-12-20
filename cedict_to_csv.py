@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
 from short_units import reading_preferences, unit_plan, word_cost
+from word_context import MODEL, contexts, read
 
 URL = "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz"
 ENTRY = re.compile(r"(\S+) (\S+) \[([^\]]+)\] /(.+/)")
@@ -33,11 +34,13 @@ def read_entries(source):
     return entries
 
 
-def convert(source, output, *, short=True, overrides=None, source_order=False, observed=None):
+def convert(source, output, *, short=True, overrides=None, source_order=False, observed=None,
+            context_ids=None):
     writer = csv.writer(output, lineterminator="\n")
     entries = read_entries(source)
     selected, support = unit_plan(entries, overrides) if short else (None, {})
     winners = reading_preferences(entries, observed) if short and not source_order else {}
+    context_ids = context_ids or {}
     rows = 0
     preferred = {}
     for traditional, simplified, pinyin, definition in entries:
@@ -56,8 +59,9 @@ def convert(source, output, *, short=True, overrides=None, source_order=False, o
             adjusted = max(-32768, cost - support.get(surface, 0).bit_length())
             if surface in winners and winners[surface] != key:
                 adjusted += 1
+            context = context_ids.get(surface, 0)
             preferred[surface] = [
-                surface, 0, 0, adjusted, "*", "*", "*", "*",
+                surface, context, context, adjusted, "*", "*", "*", "*",
                 pinyin, traditional, simplified, definition,
             ]
             rows += 1
@@ -66,7 +70,7 @@ def convert(source, output, *, short=True, overrides=None, source_order=False, o
     return len(entries), rows
 
 
-def build(directory, update=False, *, short=True, source_order=False):
+def build(directory, update=False, *, short=True, source_order=False, model=MODEL):
     source = directory / "cedict_ts.u8"
     target = directory / "cedict.csv"
     with TemporaryDirectory(dir=directory) as tmp:
@@ -76,15 +80,19 @@ def build(directory, update=False, *, short=True, source_order=False):
             with urlopen(URL, timeout=60) as response:
                 candidate.write_bytes(gzip.decompress(response.read()))
 
+        ids, matrix = contexts(read(model) if short and not source_order and model else {})
         staged = Path(tmp) / target.name
+        table = Path(tmp) / "matrix.def"
+        table.write_text(matrix, encoding="utf-8")
         with candidate.open(encoding="utf-8") as src, staged.open(
             "w", encoding="utf-8", newline=""
         ) as dst:
-            counts = convert(src, dst, short=short, source_order=source_order)
+            counts = convert(src, dst, short=short, source_order=source_order, context_ids=ids)
 
         if update:
             candidate.replace(source)
         staged.replace(target)
+        table.replace(directory / "matrix.def")
         return counts
 
 
@@ -96,7 +104,12 @@ if __name__ == "__main__":
                         help="restore the previous length-only costs")
     parser.add_argument("--source-order", action="store_true",
                         help="disable reading preferences and favor the last entry on ties")
+    correction = parser.add_mutually_exclusive_group()
+    correction.add_argument("--model", type=Path, default=MODEL, help="learned word-pair TSV")
+    correction.add_argument("--no-corrections", action="store_true",
+                            help="use the short-unit dictionary before correction training")
     args = parser.parse_args()
     entries, rows = build(Path(__file__).resolve().parent, args.update,
-                          short=not args.legacy_costs, source_order=args.source_order)
+                          short=not args.legacy_costs, source_order=args.source_order,
+                          model=None if args.no_corrections else args.model)
     print(f"{entries} CC-CEDICT entries -> {rows} MeCab rows")

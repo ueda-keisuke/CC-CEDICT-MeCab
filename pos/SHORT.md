@@ -1,6 +1,7 @@
 # 短単位を優先する辞書
 
-配布する `cedict.csv` の既定値。MeCab の最小コスト経路で短い語を優先する。
+配布する `cedict.csv` の単語コスト。MeCab の最小コスト経路で短い語を優先する。
+標準辞書ではこれに[分割の修正例で学習した接続コスト](../corpus/corrections/README.md)を加える。
 元の長い候補も残してあるので、検索・語釈の参照には `mecab -a` を使える。
 [王らの短単位基準](https://www.anlp.jp/proceedings/annual_meeting/2010/pdf_dir/A1-1.pdf)
 と[英語版の議論](https://aclanthology.org/www.mt-archive.info/LREC-2010-Wang.pdf)を参考にした。
@@ -25,8 +26,8 @@
 
 ## 再現
 
-MeCab と mecab-dict-index を PATH 上に置く。いずれも一時ディレクトリに
-元の長さ優先版と短単位版をコンパイルし、同じ入力の第一候補を比較する。
+MeCab と mecab-dict-index を PATH 上に置く。一時ディレクトリに
+元の長さ優先版、短単位版、配布版をコンパイルし、同じ入力の第一候補を比較する。
 
 ```sh
 python3 -m pos.segments --diff
@@ -43,7 +44,9 @@ python3 -m pos.segments --conllu /tmp/zh-dev.conllu
 |---|---:|---:|---:|---:|
 | 文字数優先 | .7831 | .7755 | .7793 | 34 |
 | 短単位優先 | .8101 | .8205 | .8153 | 52 |
+| さらに分割修正例を学習（配布版） | .8136 | .8265 | .8200 | 57 |
 
 GSD と本辞書の分割規約には差がある。開発用データは調整にも参照した。
-ここまでの調整にテスト用データは使っていない。
-固定した後の[繁簡500文対での評価](../corpus/README.md#heldout)を別に掲載した。
+分割修正で41文の予測が変わり、正しい区間が80個増え、4個失われた。
+[初期版の繁簡500文対での評価](../corpus/README.md#heldout)と、
+[修正を含む配布版の独立評価](../corpus/SCALE.md)も参照。

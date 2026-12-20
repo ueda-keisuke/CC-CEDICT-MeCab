@@ -1,0 +1,868 @@
+{
+  "first": {
+    "inputs": {
+      "train.txt": "d974053412a0a6ce4238005e938be416fd18f11d23755215ec91c2f21499395f",
+      "dev.txt": "e4fe767440f0f78dbab2a11aeb38c5958886714ec6b2924b10254e41ed2db1d5",
+      "test.txt": "953a8a63ca70cb14c0e5374c777f4d4f421fa33412c7289399e9b516f1df64ed",
+      "short.txt": "d396e9197455e5db00d943dc944d75b7d4202e7cacfb05f8d0bf5a2209f5c4bd",
+      "cedict_ts.u8": "c76b542996d67876a86f8632346db8f2841d2463b605cf8870fc4f8fbe9595c5",
+      "zh_gsd-ud-dev.conllu": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68"
+    },
+    "cost": 5.0,
+    "factor": 1.5,
+    "model_sha256": "2c97d5ef952af5323b597e14171452e801dcdeb2ab3967584ffd2d37b04d53ea",
+    "excluded": {
+      "short": 0,
+      "gsd": 0
+    },
+    "replaced": 0,
+    "baseline": "short",
+    "changes": {
+      "train": {
+        "changed": 41,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 84
+      },
+      "dev": {
+        "changed": 10,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 23
+      },
+      "test": {
+        "changed": 13,
+        "with_losses": 2,
+        "lost": 2,
+        "gained": 22
+      },
+      "short": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "gsd": {
+        "changed": 20,
+        "with_losses": 4,
+        "lost": 5,
+        "gained": 32
+      }
+    },
+    "before": {
+      "setup": {
+        "total": 203749,
+        "pairs": 0,
+        "surfaces": 0,
+        "contexts": 1
+      },
+      "metrics": {
+        "train": {
+          "sentences": 63,
+          "exact": 22,
+          "reference": 335,
+          "predicted": 316,
+          "correct": 251,
+          "precision": 0.7943037974683544,
+          "recall": 0.7492537313432835,
+          "f1": 0.7711213517665131
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 7,
+          "reference": 80,
+          "predicted": 74,
+          "correct": 57,
+          "precision": 0.7702702702702703,
+          "recall": 0.7125,
+          "f1": 0.7402597402597403
+        },
+        "test": {
+          "sentences": 20,
+          "exact": 6,
+          "reference": 111,
+          "predicted": 104,
+          "correct": 82,
+          "precision": 0.7884615384615384,
+          "recall": 0.7387387387387387,
+          "f1": 0.7627906976744186
+        },
+        "short": {
+          "sentences": 40,
+          "exact": 40,
+          "reference": 85,
+          "predicted": 85,
+          "correct": 85,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 52,
+          "reference": 12665,
+          "predicted": 12828,
+          "correct": 10392,
+          "precision": 0.8101028999064547,
+          "recall": 0.8205290169759178,
+          "f1": 0.8152826266033814
+        }
+      }
+    },
+    "after": {
+      "setup": {
+        "total": 203749,
+        "pairs": 520,
+        "surfaces": 349,
+        "contexts": 250
+      },
+      "metrics": {
+        "train": {
+          "sentences": 63,
+          "exact": 63,
+          "reference": 335,
+          "predicted": 335,
+          "correct": 335,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 17,
+          "reference": 80,
+          "predicted": 80,
+          "correct": 80,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "test": {
+          "sentences": 20,
+          "exact": 14,
+          "reference": 111,
+          "predicted": 111,
+          "correct": 102,
+          "precision": 0.918918918918919,
+          "recall": 0.918918918918919,
+          "f1": 0.918918918918919,
+          "misses": [
+            {
+              "expected": "明天 由 我 把门",
+              "actual": "明天 由 我 把 门"
+            },
+            {
+              "expected": "他 赶快 把 手 抽 回来",
+              "actual": "他 赶快 把手 抽 回来"
+            },
+            {
+              "expected": "请 抓 住 车门 的 把手",
+              "actual": "请 抓住 车门 的 把手"
+            },
+            {
+              "expected": "大家 都 支持 学生会",
+              "actual": "大家 都 支持 学生 会"
+            },
+            {
+              "expected": "这里 的 学生 会 做饭",
+              "actual": "这里 的 学生 会 做 饭"
+            },
+            {
+              "expected": "爸爸 在 家 里 写 字",
+              "actual": "爸爸 在 家 里 写字"
+            }
+          ]
+        },
+        "short": {
+          "sentences": 40,
+          "exact": 40,
+          "reference": 85,
+          "predicted": 85,
+          "correct": 85,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 53,
+          "reference": 12665,
+          "predicted": 12846,
+          "correct": 10419,
+          "precision": 0.8110695936478282,
+          "recall": 0.8226608764311094,
+          "f1": 0.8168241150876092
+        }
+      }
+    }
+  },
+  "second": {
+    "inputs": {
+      "train.txt": "d974053412a0a6ce4238005e938be416fd18f11d23755215ec91c2f21499395f",
+      "more.txt": "fab8c0490dc4f292eff18bc358798dd6f7bc976950ee030d793d783dee4e213e",
+      "dev.txt": "e4fe767440f0f78dbab2a11aeb38c5958886714ec6b2924b10254e41ed2db1d5",
+      "test.txt": "953a8a63ca70cb14c0e5374c777f4d4f421fa33412c7289399e9b516f1df64ed",
+      "check.txt": "cf0b6d5e3ce6853e0063ab48b053163526acce32c7df81b9a6b4ed70c462157f",
+      "short.txt": "d396e9197455e5db00d943dc944d75b7d4202e7cacfb05f8d0bf5a2209f5c4bd",
+      "cedict_ts.u8": "c76b542996d67876a86f8632346db8f2841d2463b605cf8870fc4f8fbe9595c5",
+      "zh_gsd-ud-dev.conllu": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68"
+    },
+    "cost": 5.0,
+    "factor": 1.5,
+    "model_sha256": "48d0c9d4c3ad7783df0a2570ef48034d2c5c38fd5a749362ea0814f2740d6494",
+    "excluded": {
+      "short": 0,
+      "gsd": 0
+    },
+    "replaced": 0,
+    "baseline": "short",
+    "changes": {
+      "train": {
+        "changed": 74,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 160
+      },
+      "dev": {
+        "changed": 10,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 23
+      },
+      "test": {
+        "changed": 14,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 29
+      },
+      "check": {
+        "changed": 21,
+        "with_losses": 1,
+        "lost": 1,
+        "gained": 45
+      },
+      "short": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "gsd": {
+        "changed": 53,
+        "with_losses": 8,
+        "lost": 10,
+        "gained": 98
+      }
+    },
+    "before": {
+      "setup": {
+        "total": 203749,
+        "pairs": 0,
+        "surfaces": 0,
+        "contexts": 1
+      },
+      "metrics": {
+        "train": {
+          "sentences": 110,
+          "exact": 36,
+          "reference": 599,
+          "predicted": 554,
+          "correct": 439,
+          "precision": 0.7924187725631769,
+          "recall": 0.7328881469115192,
+          "f1": 0.7614917606244579
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 7,
+          "reference": 80,
+          "predicted": 74,
+          "correct": 57,
+          "precision": 0.7702702702702703,
+          "recall": 0.7125,
+          "f1": 0.7402597402597403
+        },
+        "test": {
+          "sentences": 20,
+          "exact": 6,
+          "reference": 111,
+          "predicted": 104,
+          "correct": 82,
+          "precision": 0.7884615384615384,
+          "recall": 0.7387387387387387,
+          "f1": 0.7627906976744186
+        },
+        "check": {
+          "sentences": 32,
+          "exact": 9,
+          "reference": 170,
+          "predicted": 156,
+          "correct": 118,
+          "precision": 0.7564102564102564,
+          "recall": 0.6941176470588235,
+          "f1": 0.7239263803680982
+        },
+        "short": {
+          "sentences": 40,
+          "exact": 40,
+          "reference": 85,
+          "predicted": 85,
+          "correct": 85,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 52,
+          "reference": 12665,
+          "predicted": 12828,
+          "correct": 10392,
+          "precision": 0.8101028999064547,
+          "recall": 0.8205290169759178,
+          "f1": 0.8152826266033814
+        }
+      }
+    },
+    "after": {
+      "setup": {
+        "total": 203749,
+        "pairs": 848,
+        "surfaces": 518,
+        "contexts": 373
+      },
+      "metrics": {
+        "train": {
+          "sentences": 110,
+          "exact": 110,
+          "reference": 599,
+          "predicted": 599,
+          "correct": 599,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 17,
+          "reference": 80,
+          "predicted": 80,
+          "correct": 80,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "test": {
+          "sentences": 20,
+          "exact": 20,
+          "reference": 111,
+          "predicted": 111,
+          "correct": 111,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "check": {
+          "sentences": 32,
+          "exact": 28,
+          "reference": 170,
+          "predicted": 170,
+          "correct": 162,
+          "precision": 0.9529411764705882,
+          "recall": 0.9529411764705882,
+          "f1": 0.9529411764705882,
+          "misses": [
+            {
+              "expected": "她 在 家 里 喝 茶",
+              "actual": "她 在 家 里 喝茶"
+            },
+            {
+              "expected": "我 想 加入 学生会",
+              "actual": "我 想 加入 学生 会"
+            },
+            {
+              "expected": "我 用 力 拉 了 一下 把手",
+              "actual": "我 用力 拉 了 一 下 把手"
+            },
+            {
+              "expected": "學校 開始 拍賣 舊 家具",
+              "actual": "學校 開始 拍賣 舊家 具"
+            }
+          ]
+        },
+        "short": {
+          "sentences": 40,
+          "exact": 40,
+          "reference": 85,
+          "predicted": 85,
+          "correct": 85,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 57,
+          "reference": 12665,
+          "predicted": 12882,
+          "correct": 10480,
+          "precision": 0.8135382704548983,
+          "recall": 0.8274772996446901,
+          "f1": 0.8204485849610522
+        }
+      }
+    }
+  },
+  "final": {
+    "inputs": {
+      "train.txt": "d974053412a0a6ce4238005e938be416fd18f11d23755215ec91c2f21499395f",
+      "more.txt": "fab8c0490dc4f292eff18bc358798dd6f7bc976950ee030d793d783dee4e213e",
+      "contrast.txt": "1da746419f6a60d49a22dd4c82070be6774e46dd43f877c63f2c4e3789fdbaac",
+      "dev.txt": "e4fe767440f0f78dbab2a11aeb38c5958886714ec6b2924b10254e41ed2db1d5",
+      "test.txt": "953a8a63ca70cb14c0e5374c777f4d4f421fa33412c7289399e9b516f1df64ed",
+      "check.txt": "cf0b6d5e3ce6853e0063ab48b053163526acce32c7df81b9a6b4ed70c462157f",
+      "short.txt": "d396e9197455e5db00d943dc944d75b7d4202e7cacfb05f8d0bf5a2209f5c4bd",
+      "cedict_ts.u8": "c76b542996d67876a86f8632346db8f2841d2463b605cf8870fc4f8fbe9595c5",
+      "zh_gsd-ud-dev.conllu": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68"
+    },
+    "cost": 5.0,
+    "factor": 1.5,
+    "model_sha256": "94dc9daa0be94c5d1a479dc9d9bc9125cb52d3fc2f3e2b4efbeabeac5eec38ec",
+    "excluded": {
+      "short": 0,
+      "gsd": 0
+    },
+    "replaced": 0,
+    "baseline": "short",
+    "changes": {
+      "train": {
+        "changed": 89,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 189
+      },
+      "dev": {
+        "changed": 10,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 23
+      },
+      "test": {
+        "changed": 14,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 29
+      },
+      "check": {
+        "changed": 22,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 50
+      },
+      "short": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "gsd": {
+        "changed": 41,
+        "with_losses": 2,
+        "lost": 4,
+        "gained": 80
+      }
+    },
+    "before": {
+      "setup": {
+        "total": 203749,
+        "pairs": 0,
+        "surfaces": 0,
+        "contexts": 1
+      },
+      "metrics": {
+        "train": {
+          "sentences": 150,
+          "exact": 61,
+          "reference": 820,
+          "predicted": 767,
+          "correct": 631,
+          "precision": 0.8226857887874837,
+          "recall": 0.7695121951219512,
+          "f1": 0.7952110901071203
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 7,
+          "reference": 80,
+          "predicted": 74,
+          "correct": 57,
+          "precision": 0.7702702702702703,
+          "recall": 0.7125,
+          "f1": 0.7402597402597403
+        },
+        "test": {
+          "sentences": 20,
+          "exact": 6,
+          "reference": 111,
+          "predicted": 104,
+          "correct": 82,
+          "precision": 0.7884615384615384,
+          "recall": 0.7387387387387387,
+          "f1": 0.7627906976744186
+        },
+        "check": {
+          "sentences": 32,
+          "exact": 9,
+          "reference": 170,
+          "predicted": 156,
+          "correct": 118,
+          "precision": 0.7564102564102564,
+          "recall": 0.6941176470588235,
+          "f1": 0.7239263803680982
+        },
+        "short": {
+          "sentences": 40,
+          "exact": 40,
+          "reference": 85,
+          "predicted": 85,
+          "correct": 85,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 52,
+          "reference": 12665,
+          "predicted": 12828,
+          "correct": 10392,
+          "precision": 0.8101028999064547,
+          "recall": 0.8205290169759178,
+          "f1": 0.8152826266033814
+        }
+      }
+    },
+    "after": {
+      "setup": {
+        "total": 203749,
+        "pairs": 1172,
+        "surfaces": 651,
+        "contexts": 474
+      },
+      "metrics": {
+        "train": {
+          "sentences": 150,
+          "exact": 150,
+          "reference": 820,
+          "predicted": 820,
+          "correct": 820,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 17,
+          "reference": 80,
+          "predicted": 80,
+          "correct": 80,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "test": {
+          "sentences": 20,
+          "exact": 20,
+          "reference": 111,
+          "predicted": 111,
+          "correct": 111,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "check": {
+          "sentences": 32,
+          "exact": 31,
+          "reference": 170,
+          "predicted": 169,
+          "correct": 168,
+          "precision": 0.9940828402366864,
+          "recall": 0.9882352941176471,
+          "f1": 0.9911504424778761,
+          "misses": [
+            {
+              "expected": "我 用 力 拉 了 一下 把手",
+              "actual": "我 用力 拉 了 一下 把手"
+            }
+          ]
+        },
+        "short": {
+          "sentences": 40,
+          "exact": 40,
+          "reference": 85,
+          "predicted": 85,
+          "correct": 85,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 57,
+          "reference": 12665,
+          "predicted": 12866,
+          "correct": 10468,
+          "precision": 0.8136172858697341,
+          "recall": 0.8265298065534938,
+          "f1": 0.8200227174807098
+        }
+      }
+    }
+  },
+  "example": {
+    "inputs": {
+      "train.txt": "d974053412a0a6ce4238005e938be416fd18f11d23755215ec91c2f21499395f",
+      "more.txt": "fab8c0490dc4f292eff18bc358798dd6f7bc976950ee030d793d783dee4e213e",
+      "contrast.txt": "1da746419f6a60d49a22dd4c82070be6774e46dd43f877c63f2c4e3789fdbaac",
+      "extra.example": "a223b8671f230115df5c3cc044047ff2e95e72e98e86175c2678848b3a4789e7",
+      "dev.txt": "e4fe767440f0f78dbab2a11aeb38c5958886714ec6b2924b10254e41ed2db1d5",
+      "test.txt": "953a8a63ca70cb14c0e5374c777f4d4f421fa33412c7289399e9b516f1df64ed",
+      "check.txt": "cf0b6d5e3ce6853e0063ab48b053163526acce32c7df81b9a6b4ed70c462157f",
+      "short.txt": "d396e9197455e5db00d943dc944d75b7d4202e7cacfb05f8d0bf5a2209f5c4bd",
+      "cedict_ts.u8": "c76b542996d67876a86f8632346db8f2841d2463b605cf8870fc4f8fbe9595c5",
+      "model.tsv": "94dc9daa0be94c5d1a479dc9d9bc9125cb52d3fc2f3e2b4efbeabeac5eec38ec",
+      "zh_gsd-ud-dev.conllu": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68"
+    },
+    "cost": 5.0,
+    "factor": 1.5,
+    "model_sha256": "e54405ad06346d69c128f99df40193d0a2ff82c632e847fbb1fbf538e0c76fce",
+    "excluded": {
+      "short": 0,
+      "gsd": 0
+    },
+    "replaced": 0,
+    "baseline": "bundled",
+    "changes": {
+      "train": {
+        "changed": 6,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 14
+      },
+      "added": {
+        "changed": 6,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 14
+      },
+      "dev": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "test": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "check": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "short": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "gsd": {
+        "changed": 1,
+        "with_losses": 1,
+        "lost": 1,
+        "gained": 0
+      }
+    },
+    "before": {
+      "setup": {
+        "total": 203749,
+        "pairs": 1172,
+        "surfaces": 651,
+        "contexts": 474
+      },
+      "metrics": {
+        "train": {
+          "sentences": 158,
+          "exact": 152,
+          "reference": 862,
+          "predicted": 861,
+          "correct": 848,
+          "precision": 0.9849012775842044,
+          "recall": 0.9837587006960556,
+          "f1": 0.9843296575739988
+        },
+        "added": {
+          "sentences": 8,
+          "exact": 2,
+          "reference": 42,
+          "predicted": 41,
+          "correct": 28,
+          "precision": 0.6829268292682927,
+          "recall": 0.6666666666666666,
+          "f1": 0.6746987951807228
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 17,
+          "reference": 80,
+          "predicted": 80,
+          "correct": 80,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "test": {
+          "sentences": 20,
+          "exact": 20,
+          "reference": 111,
+          "predicted": 111,
+          "correct": 111,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "check": {
+          "sentences": 32,
+          "exact": 31,
+          "reference": 170,
+          "predicted": 169,
+          "correct": 168,
+          "precision": 0.9940828402366864,
+          "recall": 0.9882352941176471,
+          "f1": 0.9911504424778761
+        },
+        "short": {
+          "sentences": 40,
+          "exact": 40,
+          "reference": 85,
+          "predicted": 85,
+          "correct": 85,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 57,
+          "reference": 12665,
+          "predicted": 12866,
+          "correct": 10468,
+          "precision": 0.8136172858697341,
+          "recall": 0.8265298065534938,
+          "f1": 0.8200227174807098
+        }
+      }
+    },
+    "after": {
+      "setup": {
+        "total": 203749,
+        "pairs": 1244,
+        "surfaces": 686,
+        "contexts": 499
+      },
+      "metrics": {
+        "train": {
+          "sentences": 158,
+          "exact": 158,
+          "reference": 862,
+          "predicted": 862,
+          "correct": 862,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "added": {
+          "sentences": 8,
+          "exact": 8,
+          "reference": 42,
+          "predicted": 42,
+          "correct": 42,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 17,
+          "reference": 80,
+          "predicted": 80,
+          "correct": 80,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "test": {
+          "sentences": 20,
+          "exact": 20,
+          "reference": 111,
+          "predicted": 111,
+          "correct": 111,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "check": {
+          "sentences": 32,
+          "exact": 31,
+          "reference": 170,
+          "predicted": 169,
+          "correct": 168,
+          "precision": 0.9940828402366864,
+          "recall": 0.9882352941176471,
+          "f1": 0.9911504424778761,
+          "misses": [
+            {
+              "expected": "我 用 力 拉 了 一下 把手",
+              "actual": "我 用力 拉 了 一下 把手"
+            }
+          ]
+        },
+        "short": {
+          "sentences": 40,
+          "exact": 40,
+          "reference": 85,
+          "predicted": 85,
+          "correct": 85,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "misses": []
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 57,
+          "reference": 12665,
+          "predicted": 12867,
+          "correct": 10467,
+          "precision": 0.813476334809979,
+          "recall": 0.8264508487958941,
+          "f1": 0.8199122669591101
+        }
+      }
+    }
+  }
+}

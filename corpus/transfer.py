@@ -2,11 +2,14 @@
 
 import argparse
 import json
+import tempfile
 from collections import Counter
 from pathlib import Path
 
 from pos.annotation import HERE
 from pos.segments import analyze, decode, scores
+from word_context import MODEL, read
+from .correct import DATA, load, project
 from .heldout import oov
 from .parallel import paired_interval
 from .polyphones import examples
@@ -55,6 +58,8 @@ def independent(directory, annotations, source):
         if f.endswith(".tsv"):
             lines = lines[1:]
         used.update(family(line.split("\t")[column]) for line in lines)
+    for path in DATA.glob("*.txt"):
+        used.update(family("".join(words)) for words in load(path))
 
     pud = ud(directory / "zh_pud-ud-test.conllu")
     if not pud or not all(k.startswith(("pud/n", "pud/w")) for k in pud):
@@ -71,7 +76,8 @@ def compare(directory, small, large, annotations):
     rows, excluded = independent(directory, annotations, source)
     tokens = list(rows.values())
     gold = [[t[0] for t in line] for line in tokens]
-    predictions = {"legacy": decode(gold, False), "short": decode(gold, True)}
+    predictions = {"legacy": decode(gold, False), "short": decode(gold, True),
+                   "bundled": decode(gold, True, bundled=True)}
     setups = {}
     for label, trial, path_input in (("small", small, annotations[0]), ("large", large, annotations[1])):
         for which in ("fixed", "selected"):
@@ -83,6 +89,10 @@ def compare(directory, small, large, annotations):
                          "selected": report["selected"], "fixed": report["fixed"],
                          "answers": report["answers_sha256"], "weight": report["weight"],
                          "training": report["training"]["1.0"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            combined = Path(tmp) / "combined"
+            project(trial / "selected", combined, read())
+            predictions[label + "_combined"] = analyze(combined, gold)
     for key in ("fixed", "answers", "weight"):
         if setups["small"][key] != setups["large"][key]:
             raise ValueError("Mismatched settings across training volumes")
@@ -91,7 +101,9 @@ def compare(directory, small, large, annotations):
     metrics = {name: {**scores(gold, pred), "oov": oov(tokens, pred, vocabulary)}
                for name, pred in predictions.items()}
     comparisons = {}
-    for a, b in (("legacy", "short"), ("short", "small_selected"), ("short", "large_selected"),
+    for a, b in (("legacy", "short"), ("short", "bundled"), ("legacy", "bundled"),
+                 ("bundled", "large_combined"), ("small_combined", "large_combined"),
+                 ("short", "small_selected"), ("short", "large_selected"),
                  ("small_fixed", "large_fixed"), ("small_selected", "large_selected")):
         x, y = predictions[a], predictions[b]
         comparisons[f"{b}_minus_{a}"] = {
@@ -99,6 +111,7 @@ def compare(directory, small, large, annotations):
             "delta": metrics[b]["f1"] - metrics[a]["f1"],
             "interval": paired_interval(gold, x, y)}
     return {"pud_sha256": sha256(directory / "zh_pud-ud-test.conllu"), "excluded": excluded,
+            "model_sha256": sha256(MODEL), "matrix_sha256": sha256(ROOT / "matrix.def"),
             "domains": Counter("news" if key.startswith("pud/n") else "wiki" for key in rows),
             "setup": setups, "results": metrics, "paired": comparisons}
 

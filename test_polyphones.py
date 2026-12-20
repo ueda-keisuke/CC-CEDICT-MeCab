@@ -160,7 +160,16 @@ class CPPTests(unittest.TestCase):
         report = json.loads((ROOT / "corpus/results/polyphones.json").read_text(encoding="utf-8"))
         if sha256(ROOT / "cedict_ts.u8") != report["setup"]["source"]:
             self.skipTest("Published measurements are for an earlier CC-CEDICT snapshot")
-        self.assertEqual(sha256(ROOT / "cedict.csv"), report["setup"]["csv"]["lexicon"])
+        # The CPP experiment isolates reading priorities before training
+        # segmentation corrections. Remove the latter's two context IDs.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "plain.csv"
+            with (ROOT / "cedict.csv").open(encoding="utf-8", newline="") as f, (
+                    path.open("w", encoding="utf-8", newline="")) as out:
+                writer = csv.writer(out, lineterminator="\n")
+                for row in csv.reader(f):
+                    writer.writerow([row[0], 0, 0, *row[3:]])
+            self.assertEqual(sha256(path), report["setup"]["csv"]["lexicon"])
         for split in ("dev", "test"):
             for group in ("full", "disjoint"):
                 modes = report[split][group]

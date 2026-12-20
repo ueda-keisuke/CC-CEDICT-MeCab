@@ -12,6 +12,7 @@ from pathlib import Path
 
 from pos.annotation import HERE, features
 from pos.source import Source
+from word_context import contexts, read
 from .evidence import complete_sentences
 from .prepare import sha256
 from .teacher import read_rows, write_corpus
@@ -38,17 +39,24 @@ def candidates(sentences, records):
     return tags, punctuation
 
 
-def write_seed(path, source, sentences, records, base_csv=None):
+def write_seed(path, source, sentences, records, base_csv=None, *, keep_connections=False):
     tags, punctuation = candidates(sentences, records)
     counts = Counter()
     seen = set()
+    model = ROOT / "corpus/corrections/model.tsv"
+    ids = contexts(read(model))[0] if base_csv is None and model.is_file() else {}
     with (base_csv or ROOT / "cedict.csv").open(encoding="utf-8", newline="") as f, (
             path / "cedict.csv").open("x", encoding="utf-8", newline="") as out:
         writer = csv.writer(out, lineterminator="\n")
         for row in csv.reader(f):
-            if (len(row) != 12 or row[1:3] != ["0", "0"] or row[4:8] != ["*"] * 4
+            if (len(row) != 12 or row[1:3] not in (["0", "0"], [str(ids.get(row[0], 0))] * 2)
+                    or row[4:8] != ["*"] * 4
                     or not -32768 <= int(row[3]) <= 32767):
-                raise ValueError("Expected untagged base CSV with valid costs and zero context IDs")
+                raise ValueError("Expected untagged base CSV with valid costs and known context IDs")
+            if not keep_connections:
+                # Generated POS context IDs are independent of the segmentation
+                # correction model. Apply that model once, after POS training.
+                row[1:3] = ["0", "0"]
             key = source.ids.get((row[9], row[10], row[8]))
             if (key is None or row[11] != source.rows[key][3] or row[0] not in source.rows[key][:2]
                     or (key, row[0]) in seen):
@@ -67,8 +75,11 @@ def write_seed(path, source, sentences, records, base_csv=None):
         for w in sorted(punctuation):
             writer.writerow([w, 0, 0, -400, *features("PUNCT", "WORD"), "*", w, w, "*"])
         counts["punctuation"] = len(punctuation)
-    for name in ("char.def", "matrix.def"):
-        shutil.copyfile(ROOT / name, path / name)
+    shutil.copyfile(ROOT / "char.def", path / "char.def")
+    if keep_connections:
+        shutil.copyfile(ROOT / "matrix.def", path / "matrix.def")
+    else:
+        (path / "matrix.def").write_text("1 1\n0 0 0\n", encoding="utf-8")
     for name in ("rewrite.def", "feature.def"):
         shutil.copyfile(CONFIG / name, path / name)
     shutil.copyfile(HERE / "pos-id.def", path / "pos-id.def")

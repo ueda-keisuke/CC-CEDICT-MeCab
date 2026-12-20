@@ -18,9 +18,11 @@
   「飲食／觀」は `guan1` になり、「道觀」全体の `dao4 guan4` は残る。
 - 2026-12-20版の全203,749行を突き合わせると、989表記で各2行の単語コストだけが
   1点ずつ変わった。全198,970表記の最小コストは同一。文字列と原本の対応を削らない。
-  全行の左右 ID が0で接続コストも0のため、候補順の変更で語境界の優劣は変わらない。
-- `python3 cedict_to_csv.py --source-order` は短単位のまま旧来の候補順にする。
-  `--legacy-costs` は語境界のコストも文字数優先に戻す。標準に戻すときはオプションなしで再生成する。
+  この比較は左右 ID と接続コストを0にそろえた。配布用の[分割修正](corrections/README.md)でも
+  同じ表記の全候補が同一の接続 ID を持つため、読みの優先順位自体は語境界の優劣を変えない。
+- `python3 cedict_to_csv.py --no-corrections` は分割修正だけを外す。
+  `--source-order` は分割修正と読みの優先順位を外し、`--legacy-costs` はさらに文字数優先に戻す。
+  標準に戻すときはオプションなしで再生成する。どの方法でも CSV と接続行列は一緒に更新される。
 
 ## CPP での確認
 
@@ -31,7 +33,7 @@
 使用したリポジトリの[ライセンス表示](https://github.com/kakaobrain/g2pM/blob/170526efad0a3ef9b55a9ad4579f73218f9be06c/LICENSE)は
 Apache 2.0。ここでは原文や読みの訓練集計表を再配布せず、評価コードと測定値を掲載する。
 
-`source_order` は原本の並び、`lexicon` は配布用。追加実験の `cpp` は訓練用だけから
+`source_order` は原本の並び、`lexicon` は配布用と同じ読み順。追加実験の `cpp` は訓練用だけから
 対象字と読みの回数を数え、同じ表記の候補をこの回数、辞書内の出現数の順で比較する。
 出力するピンインはすべて CC-CEDICT の既存候補。簡体字の観測を別の字形に自動転写しない。
 `cpp` は個々の文脈を直接学習しない。
@@ -68,6 +70,10 @@ Apache 2.0。ここでは原文や読みの訓練集計表を再配布せず、�
 [測定値とファイルのハッシュ](results/polyphones.json)には変換が必要な位置の一致数と、
 そのままでよい文字を変更した件数も掲載した。
 
+[分割修正を加えた配布版](results/bundled.json)でも測り直した。CPP 全テストの812件で
+語境界が変わったが、重複を除外した9,396例での読みの一致数は8,554のままだった。
+繁簡変換の一致字数も両方向とも `lexicon` と同じだった。
+
 ## 再現手順
 
 MeCab と mecab-dict-index を PATH に置く。リポジトリ直下で実行する。
@@ -88,5 +94,7 @@ echo '她的研究很好。' | mecab -r /dev/null -d work/polyphones/cpp
 ```
 
 3種類のビルドはいずれも `work/polyphones` に置く。
+上の `dev`、`test`、`scripts` に `--candidate work/base` を加えると、
+[ビルドした標準辞書](../README.md#build)も比較に含める。
 `corpus.train` と `corpus.parallel` には `--base-csv work/polyphones/cpp/cedict.csv` のように
 指定できる。表層形・原本の全候補が揃い、品詞未設定、左右 ID が0の CSV を入力する。

@@ -42,18 +42,22 @@ def analyze(directory, reference):
     return sentences
 
 
-def decode(reference, short):
+def decode(reference, short, *, bundled=False):
     with tempfile.TemporaryDirectory() as name:
         path = Path(name)
-        for file in ("char.def", "matrix.def", "unk.def", "dicrc"):
+        for file in ("char.def", "unk.def", "dicrc"):
             shutil.copyfile(ROOT / file, path / file)
         with (path / "dicrc").open("a", encoding="utf-8") as out:
             out.write("\nnode-format-spans = %m\\t\nunk-format-spans = %m\\t\n"
                       "bos-format-spans =\neos-format-spans = \\n\n")
-        with (ROOT / "cedict_ts.u8").open(encoding="utf-8") as src, (
-            path / "cedict.csv"
-        ).open("w", encoding="utf-8", newline="") as dst:
-            convert(src, dst, short=short)
+        if bundled:
+            for file in ("cedict.csv", "matrix.def"):
+                shutil.copyfile(ROOT / file, path / file)
+        else:
+            (path / "matrix.def").write_text("1 1\n0 0 0\n", encoding="utf-8")
+            with (ROOT / "cedict_ts.u8").open(encoding="utf-8") as src, (
+                    path / "cedict.csv").open("w", encoding="utf-8", newline="") as dst:
+                convert(src, dst, short=short)
         subprocess.run(["mecab-dict-index", "-f", "utf-8", "-t", "utf-8"],
                        cwd=path, capture_output=True, check=True)
         return analyze(path, reference)
@@ -87,10 +91,12 @@ if __name__ == "__main__":
             encoding="utf-8").splitlines() if line.strip()]
     old = decode(gold, False)
     new = decode(gold, True)
+    bundled = decode(gold, True, bundled=True)
     print("legacy", scores(gold, old))
     print("short", scores(gold, new))
-    print("changed", sum(a != b for a, b in zip(old, new)))
+    print("bundled", scores(gold, bundled))
+    print("changes from short to bundled", sum(a != b for a, b in zip(new, bundled, strict=True)))
     if args.diff:
-        for ref, a, b in zip(gold, old, new):
-            if a != b:
-                print(" / ".join(" ".join(words) for words in [ref, a, b]))
+        for ref, a, b, c in zip(gold, old, new, bundled, strict=True):
+            if a != b or b != c:
+                print(" / ".join(" ".join(words) for words in [ref, a, b, c]))

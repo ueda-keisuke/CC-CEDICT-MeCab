@@ -1,0 +1,107 @@
+{
+  "base_csv_sha256": "975ab6fa7611edd41433fc14faac9bbb4b12592acd4527a23199a82d7b846b28",
+  "matrix_sha256": "214aa4276322485a53a4ea6bce50464af577f4079b22813514f9e918c4361cac",
+  "model_sha256": "94dc9daa0be94c5d1a479dc9d9bc9125cb52d3fc2f3e2b4efbeabeac5eec38ec",
+  "dev": {
+    "sha256": {
+      "dev.sent": "57add0fe20514112ee93516ad25491ecae649363a291a12b62f31b5dd355273e",
+      "dev.lb": "61d0cbc31e38cddfba8502f73504df95700f85b827c61587cff492b6881e8690"
+    },
+    "full": {
+      "correct": {
+        "single": 2875,
+        "all": 8995,
+        "multi": 6120
+      },
+      "targets": {
+        "single": 3611,
+        "all": 9893,
+        "multi": 6282
+      },
+      "accuracy": 0.9092287475993126,
+      "unaligned": 0,
+      "gained": 1301,
+      "lost": 239
+    },
+    "disjoint": {
+      "correct": {
+        "single": 2614,
+        "all": 8339,
+        "multi": 5725
+      },
+      "targets": {
+        "single": 3261,
+        "all": 9129,
+        "multi": 5868
+      },
+      "accuracy": 0.9134625917406068,
+      "unaligned": 0,
+      "gained": 1184,
+      "lost": 214
+    },
+    "changed_spans": 826
+  },
+  "test": {
+    "sha256": {
+      "test.sent": "c34e2073b0c7e468b92903b021a7d42bacc87f88ea6c06863e9fa5cdfd727cbe",
+      "test.lb": "1101ba8bb0842b4fe273690c4c1899cdaf656ee1d79ebba4fb8dc10fbcc598f8"
+    },
+    "full": {
+      "correct": {
+        "multi": 6272,
+        "all": 9284,
+        "single": 3012
+      },
+      "targets": {
+        "multi": 6457,
+        "all": 10254,
+        "single": 3797
+      },
+      "accuracy": 0.905402769650868,
+      "unaligned": 1,
+      "gained": 1406,
+      "lost": 244
+    },
+    "disjoint": {
+      "correct": {
+        "multi": 5830,
+        "all": 8554,
+        "single": 2724
+      },
+      "targets": {
+        "multi": 6001,
+        "all": 9396,
+        "single": 3395
+      },
+      "accuracy": 0.910387398893146,
+      "unaligned": 1,
+      "gained": 1280,
+      "lost": 208
+    },
+    "changed_spans": 812
+  },
+  "scripts": {
+    "sha256": {
+      "zh_gsd-ud-dev.conllu": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68",
+      "zh_gsdsimp-ud-dev.conllu": "bd494a95dc3ba35005141daf44f35f51b5bc3497c6921fc2af419313e01857b1"
+    },
+    "traditional": {
+      "sentences": 500,
+      "exact": 394,
+      "characters": 20000,
+      "changes": 5621,
+      "correct": 19815,
+      "correct_changes": 5494,
+      "unnecessary_changes": 58
+    },
+    "simplified": {
+      "sentences": 500,
+      "exact": 461,
+      "characters": 20000,
+      "changes": 5621,
+      "correct": 19909,
+      "correct_changes": 5532,
+      "unnecessary_changes": 2
+    }
+  }
+}

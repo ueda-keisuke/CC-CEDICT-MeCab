@@ -278,7 +278,7 @@ def main():
         args.out.mkdir(parents=True, exist_ok=False)
         if args.action == "project":
             from corpus.train import write_seed
-            counts = write_seed(args.out, source, [], records)
+            counts = write_seed(args.out, source, [], records, keep_connections=True)
             result = {"entries": len(records), "csv": counts}
         else:
             result = summarize(records, args.scope == "pilot")
