@@ -30,7 +30,7 @@ def aligned(trad, simp, pinyin):
             and HAN.fullmatch(trad) is not None and HAN.fullmatch(simp) is not None)
 
 
-def reading_preferences(entries, observed=None):
+def reading_ranks(entries, observed=None):
     """Break single-character ties without changing a surface's best cost.
 
     Count exact (traditional, simplified, syllable) triples in longer entries.
@@ -49,17 +49,19 @@ def reading_preferences(entries, observed=None):
         else:
             support.update(zip(trad, simp, pinyin.split()))
 
-    winners = {}
     for surface, candidates in options.items():
         if len(candidates) < 2:
             continue
         counts = observed.get(surface, {})
         ranked = sorted(((counts.get(k[2].casefold(), 0), support[k]), k)
                         for k in candidates)
-        score, best = ranked[-1]
+        score = ranked[-1][0]
         if score > ranked[-2][0] and max(score) >= 2:
-            winners[surface] = best
-    return winners
+            yield surface, ranked
+
+
+def reading_preferences(entries, observed=None):
+    return {w: ranks[-1][1] for w, ranks in reading_ranks(entries, observed)}
 
 
 def attested_units(key, cuts, vocabulary):

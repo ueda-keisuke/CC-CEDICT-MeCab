@@ -1,0 +1,118 @@
+"""Choose a CRF regularization and reading penalty on development documents only."""
+
+import argparse
+import json
+import math
+import shutil
+import tempfile
+from pathlib import Path
+
+from pos.expand import pilot_keys, replay
+from pos.segments import conllu_sentences
+from pos.source import Source
+from short_units import reading_ranks
+from .evaluate import evaluate, mix
+from .evidence import complete_sentences
+from .polyphones import examples, family, hashes, predict, score
+from .prepare import sha256
+from .teacher import read_rows
+from .train import fit
+
+# The mixing weight was selected in the first short-unit experiment. Hold it
+# constant while varying CRF regularization and the strength of lexical evidence.
+WEIGHT = 0.002
+COSTS = (0.1, 1.0, 10.0)
+SCALES = (0.0, 0.5, 1.0, 2.0)
+FIXED = "C1.0-reading0.0"
+
+
+def log_penalties(entries):
+    """Log ratio to the best attested reading for this spelling, add-one smoothed."""
+    result = {}
+    for word, ranked in reading_ranks(entries):
+        (_, best), _ = ranked[-1]
+        for (_, count), key in ranked[:-1]:
+            result[(word, *key)] = math.log((best + 1) / (count + 1))
+    return result
+
+
+def eligible(candidate, seed):
+    """Retain the short examples and reject a regression on either dev set."""
+    return (candidate["short"]["exact"] == candidate["short"]["sentences"]
+            and candidate["dev"]["f1"] >= seed["dev"]["f1"]
+            and candidate["cpp"]["accuracy"] >= seed["cpp"]["accuracy"])
+
+
+def rank(stats):
+    return stats["dev"]["f1"], stats["cpp"]["accuracy"]
+
+
+def measure(path, gold, cpp):
+    metrics = evaluate(path, gold)
+    metrics["contrast"].pop("misses")
+    guesses = [p for p, _ in predict(path, cpp)]
+    agreement = score(cpp, guesses, guesses)
+    metrics["cpp"] = {k: v for k, v in agreement.items() if k not in ("gained", "lost")}
+    return metrics
+
+
+def study(directory, annotations, answers, out):
+    source = Source.bundled()
+    records = replay(answers, source, pilot_keys(source))
+    rows = list(complete_sentences(read_rows(annotations), source.rows.values()))
+    dev = directory / "zh_gsd-ud-dev.conllu"
+    gold = list(conllu_sentences(dev))
+    folder = directory / "cpp"
+    used = {family(text) for text, _, _ in examples(folder, "train")}
+    used.update(family(r["text"]) for r in rows)
+    cpp = [r for r in examples(folder, "dev") if family(r[0]) not in used]
+    if not cpp or not gold:
+        raise ValueError("Missing development examples")
+    evidence = log_penalties(source.rows.values())
+    out.mkdir(parents=True, exist_ok=False)
+    scores, training = {}, {}
+    selected = "seed"
+    for cost in COSTS:
+        with tempfile.TemporaryDirectory(dir=out) as tmp:
+            trial = Path(tmp) / "trial"
+            training[str(cost)] = fit(source, rows, records, trial, cost)
+            if not scores:
+                scores["seed"] = measure(trial / "seed", gold, cpp)
+                if not eligible(scores["seed"], scores["seed"]):
+                    raise ValueError("Seed no longer preserves the short units")
+                shutil.copytree(trial / "seed", out / "selected")
+            for scale in SCALES:
+                label = f"C{cost}-reading{scale}"
+                penalties = {k: scale * v for k, v in evidence.items()} if scale else {}
+                with tempfile.TemporaryDirectory(dir=tmp) as branch:
+                    candidate = Path(branch) / "mix"
+                    mix(trial, candidate, WEIGHT, reading_penalties=penalties)
+                    stats = scores[label] = measure(candidate, gold, cpp)
+                    if label == FIXED:
+                        shutil.copytree(candidate, out / "fixed")
+                    if eligible(stats, scores["seed"]) and rank(stats) > rank(scores[selected]):
+                        selected = label
+                        shutil.copytree(candidate, out / "selected", dirs_exist_ok=True)
+
+    result = {"weight": WEIGHT, "answers_sha256": sha256(answers), "annotations_sha256": sha256(annotations),
+              "dev_sha256": {dev.name: sha256(dev), **hashes(folder, "train"), **hashes(folder, "dev")},
+              "training": training, "scores": scores, "selected": selected, "fixed": FIXED,
+              "dictionary_sha256": {k: {f: sha256(out / k / f) for f in
+                                        ("cedict.csv", "matrix.def", "sys.dic", "char.bin", "unk.dic",
+                                         "matrix.bin", "dicrc")}
+                                    for k in ("fixed", "selected")}}
+    (out / "report.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, help="UD dev file and cpp/ directory")
+    parser.add_argument("annotations", type=Path, help="screened sentence annotations")
+    parser.add_argument("answers", type=Path, help="complete fixed pilot answers")
+    parser.add_argument("out", type=Path)
+    args = parser.parse_args()
+    report = study(args.directory, args.annotations, args.answers, args.out)
+    for name, row in report["scores"].items():
+        print(name, row["short"]["exact"], row["dev"]["f1"], row["cpp"]["accuracy"], row["contrast"]["all"])
+    print("selected", report["selected"])

@@ -60,7 +60,7 @@ def scaled(cost):
     return max(-32768, min(32767, round(cost)))
 
 
-def mix(parent, out, weight):
+def mix(parent, out, weight, *, reading_penalties=None):
     """Add a scaled CRF term to the short-unit prior, retaining connection IDs."""
     if not 0 <= weight <= 1:
         raise ValueError("Expected a residual weight from 0 to 1")
@@ -76,7 +76,10 @@ def mix(parent, out, weight):
             for base, fitted in zip(csv.reader(f), csv.reader(g), strict=True):
                 if base[0] != fitted[0] or base[4:] != fitted[4:]:
                     raise ValueError("Dictionary rows do not align")
-                fitted[3] = scaled(int(base[3]) + weight * int(fitted[3]))
+                cost = int(base[3]) + weight * int(fitted[3])
+                if reading_penalties and name == "cedict.csv" and len(base[0]) == 1:
+                    cost += reading_penalties.get((base[0], base[9], base[10], base[8]), 0)
+                fitted[3] = scaled(cost)
                 writer.writerow(fitted)
     with (learned / "matrix.def").open(encoding="utf-8") as f, (
             out / "matrix.def").open("x", encoding="utf-8") as g:

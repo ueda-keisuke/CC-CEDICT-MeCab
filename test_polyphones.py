@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -9,9 +10,11 @@ import unittest
 from pathlib import Path
 
 from cedict_to_csv import convert
+from corpus.calibrate import eligible, log_penalties, rank
 from corpus.polyphones import examples, extract, marked, score, spelling_scores
 from corpus.prepare import sha256
 from corpus.train import ROOT, write_seed
+from corpus.transfer import frozen
 from pos.source import Source
 from short_units import reading_preferences
 
@@ -35,6 +38,37 @@ def make_csv(**kwargs):
 
 
 class ReadingTests(unittest.TestCase):
+    def test_smoothed_penalty_keeps_the_winner_and_discriminates_case(self):
+        bias = log_penalties(ROWS)
+        for w in ("觀", "观"):
+            self.assertNotIn((w, "觀", "观", "guan1"), bias)
+            self.assertAlmostEqual(bias[w, "觀", "观", "guan4"], math.log(3 / 2))
+            self.assertAlmostEqual(bias[w, "觀", "观", "Guan4"], math.log(3))
+        self.assertFalse(log_penalties(ROWS[:-2]))
+
+    def test_short_examples_and_both_dev_metrics_are_required(self):
+        def stats(exact=40, f1=0.8, accuracy=0.9):
+            return {"short": {"exact": exact, "sentences": 40}, "dev": {"f1": f1},
+                    "cpp": {"accuracy": accuracy}}
+        for worse in (stats(39, 0.9, 0.95), stats(40, 0.7, 0.95), stats(40, 0.9, 0.89)):
+            self.assertFalse(eligible(worse, stats()))
+        self.assertTrue(eligible(stats(40, 0.82), stats()))
+        self.assertGreater(rank(stats(40, 0.82)), rank(stats(40, 0.81, 0.91)))
+        self.assertGreater(rank(stats(40, 0.8, 0.92)), rank(stats()))
+
+    def test_frozen_model_hash_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path / "fixed").mkdir()
+            data = path / "fixed" / "matrix.bin"
+            data.write_bytes(b"model A")
+            report = {"dictionary_sha256": {"fixed": {data.name: sha256(data)}}}
+            (path / "report.json").write_text(json.dumps(report), encoding="utf-8")
+            self.assertEqual(frozen(path, "fixed"), (path / "fixed", report))
+            data.write_bytes(b"model B")
+            with self.assertRaises(ValueError):
+                frozen(path, "fixed")
+
     def test_prior_changes_only_the_tied_single_character_costs(self):
         old, new = make_csv(source_order=True), make_csv()
         self.assertEqual(old, make_csv(short=False))
