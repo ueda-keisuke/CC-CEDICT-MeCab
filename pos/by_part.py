@@ -24,6 +24,9 @@ def options(gloss, multiple):
     forms = list(INVENTORY["forms"])
     if "(bound form)" in gloss:
         forms = ["BOUND"]
+        # The editor explicitly supplies a meaning, not just a compound name.
+        if "used in " not in gloss:
+            tags.remove("X.MORPH")
     elif "(idiom)" in gloss or "(idiom," in gloss:
         forms = ["IDIOM"]
     if gloss.startswith(("classifier for ", "(classifier)", "(classifier used ", "classifier:")):

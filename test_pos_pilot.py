@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -30,6 +31,13 @@ class PilotTest(unittest.TestCase):
         examples = system_prompt().split("## Worked examples\n")[1].strip().split("\n\n")
         for example in examples:
             self.assertNotIn(entry_id(json.loads(example.splitlines()[0])), self.samples)
+        lines = system_prompt("by_part.md").split("Examples:\n")[1].splitlines()
+        self.assertEqual(len(lines) % 2, 0)
+        for source, result in zip(lines[::2], lines[1::2]):
+            raw = re.sub(r" (\d+)\. ", lambda m: " /" if m[1] == "1" else "/", source)
+            entry = parse_entry(raw + "/")
+            self.assertNotIn(entry_id(entry), self.samples)
+            by_part.normalize(entry, json.loads(result))
 
     def test_selection_on_original_snapshot(self):
         # Future upstream edits must not move the baseline under a prompt comparison.
@@ -112,6 +120,9 @@ class PilotTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 by_part.normalize(parse_entry(f"例 例 [li4] /{gloss}/"),
                                   {"1": [noun], "review": []})
+        with self.assertRaises(ValueError):
+            by_part.normalize(parse_entry("隘 隘 [ai4] /(bound form) narrow/"),
+                              {"1": [{"tag": "X.MORPH", "form": "BOUND"}], "review": []})
 
     @patch("pos.local.ask")
     def test_local_runner_counts_rejections(self, ask):
