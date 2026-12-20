@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from pos import full, paired
 from pos.cache import Cache, pack
-from pos.expand import raw_answers, replay
+from pos.expand import raw_answers, replay, scoped_answers
 from pos.reconcile import checks
 from pos.source import Source
 
@@ -102,6 +102,44 @@ class PairedTest(unittest.TestCase):
         self.assertEqual(len(paired.decode(self.source, k, raw)["pos"]["analyses"]), 2)
         raw = {"1": ["DEFER"], "review": ["UNCERTAIN"], "details": [[1, "DEFER"]]}
         self.assertEqual(paired.decode(self.source, k, raw)["pos"]["unresolved"], [1])
+
+    def test_only_matching_single_target_references_can_supply_a_tag(self):
+        from corpus.train import candidates
+        rows = [
+            ("五", "五", "wu3", "five/"),
+            ("㐅", "㐅", "wu3", "old variant of 五[wu3]/"),
+            ("甲", "甲", "jia3", "variant of 五[wu3]/"),
+            ("台安", "台安", "Tai2 an1", "see 檯安縣|台安县[Tai2 an1 Xian4]/"),
+            ("檯安縣", "台安县", "Tai2 an1 Xian4", "Tai'an County/"),
+            ("檯安", "台安", "Tai2 an1", "see 檯安縣|台安县[Tai2 an1 Xian4]/"),
+        ]
+        src = Source(rows)
+        five, variant, mismatch, different, county, short = src.rows
+
+        def suggestion(k, kind, tag):
+            return paired.decode(src, k, {"check": {"1": [kind, tag]}, "review": [], "details": []})
+
+        place = "PROPN.NAME.PLACE"
+        # The full name can be analyzed independently of its segmentation.
+        town = one(place)
+        if "units" in paired.payload(src, county, {}):
+            town["units"] = "檯安縣"
+        records = {five: paired.decode(src, five, one("NUM.CARD")),
+                   variant: suggestion(variant, "VARIANT", "NUM.CARD"),
+                   mismatch: suggestion(mismatch, "VARIANT", "NUM.CARD"),
+                   county: paired.decode(src, county, town),
+                   different: suggestion(different, "SHORT", place),
+                   short: suggestion(short, "SHORT", place)}
+        tags, _ = candidates([], records)
+        self.assertEqual(tags[five], tags[variant])
+        self.assertEqual(tags[county], tags[short])
+        self.assertNotIn(mismatch, tags)
+        self.assertNotIn(different, tags)
+        self.assertEqual(records[short]["pos"]["unresolved"], [1])
+        records[short] = suggestion(short, "SHORT", "NOUN.COMMON")
+        self.assertIsNone(paired.supported_reference(records[short], records))
+        records[five]["pos"]["review"].append("UNCERTAIN")
+        self.assertIsNone(paired.supported_reference(records[variant], records))
 
     def test_wrong_spelling_or_missing_gloss_cannot_be_used_as_cached_input(self):
         k = self.keys[4]
@@ -199,4 +237,7 @@ class FullRunTest(unittest.TestCase):
         path.write_text("\n".join(rows) + "\n", encoding="utf-8")
         self.assertNotIn(self.ids[2], replay(path, self.source))
         with self.assertRaisesRegex(ValueError, "Missing paired answer"):
-            replay(path, self.source, self.source.rows)
+            scoped_answers(path, self.source, "all")
+        self.assertEqual(len(scoped_answers(path, self.source, "available")), 3)
+        with self.assertRaisesRegex(ValueError, "Unknown answer scope"):
+            scoped_answers(path, self.source, "other")

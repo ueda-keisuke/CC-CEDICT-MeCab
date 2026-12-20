@@ -7,7 +7,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from pos.expand import pilot_keys, replay
+from pos.expand import scoped_answers
 from pos.segments import conllu_sentences
 from pos.source import Source
 from short_units import reading_ranks
@@ -56,9 +56,9 @@ def measure(path, gold, cpp):
     return metrics
 
 
-def study(directory, annotations, answers, out):
+def study(directory, annotations, answers, out, *, scope="pilot"):
     source = Source.bundled()
-    records = replay(answers, source, pilot_keys(source))
+    records = scoped_answers(answers, source, scope)
     rows = list(complete_sentences(read_rows(annotations), source.rows.values()))
     dev = directory / "zh_gsd-ud-dev.conllu"
     gold = list(conllu_sentences(dev))
@@ -94,7 +94,8 @@ def study(directory, annotations, answers, out):
                         selected = label
                         shutil.copytree(candidate, out / "selected", dirs_exist_ok=True)
 
-    result = {"weight": WEIGHT, "answers_sha256": sha256(answers), "annotations_sha256": sha256(annotations),
+    result = {"scope": scope, "lexical_entries": len(records),
+              "weight": WEIGHT, "answers_sha256": sha256(answers), "annotations_sha256": sha256(annotations),
               "dev_sha256": {dev.name: sha256(dev), **hashes(folder, "train"), **hashes(folder, "dev")},
               "training": training, "scores": scores, "selected": selected, "fixed": FIXED,
               "dictionary_sha256": {k: {f: sha256(out / k / f) for f in
@@ -109,10 +110,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="UD dev file and cpp/ directory")
     parser.add_argument("annotations", type=Path, help="screened sentence annotations")
-    parser.add_argument("answers", type=Path, help="complete fixed pilot answers")
+    parser.add_argument("answers", type=Path, help="validated lexical answers (JSONL or JSONL.gz)")
     parser.add_argument("out", type=Path)
+    parser.add_argument("--scope", choices=("pilot", "available", "all"), default="pilot")
     args = parser.parse_args()
-    report = study(args.directory, args.annotations, args.answers, args.out)
+    report = study(args.directory, args.annotations, args.answers, args.out, scope=args.scope)
     for name, row in report["scores"].items():
         print(name, row["short"]["exact"], row["dev"]["f1"], row["cpp"]["accuracy"], row["contrast"]["all"])
     print("selected", report["selected"])

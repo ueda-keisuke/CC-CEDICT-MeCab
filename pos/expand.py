@@ -61,6 +61,17 @@ def observations(path):
     return data
 
 
+def scoped_answers(path, source, scope):
+    """Use the same coverage contract for restoration, projection and training."""
+    if scope == "available":
+        return replay(path, source)
+    if scope == "all":
+        return replay(path, source, source.rows)
+    if scope in ("pilot", "sample"):
+        return replay(path, source, select(source, {}, scope))
+    raise ValueError(f"Unknown answer scope: {scope}")
+
+
 def raw_answers(path):
     seen = set()
     opener = gzip.open if path.suffix == ".gz" else open
@@ -196,6 +207,8 @@ def replay(path, source, keys=None):
 def join(records, evidence):
     for key, record in records.items():
         observations = evidence.get(key, {})
+        if suggestion := paired.supported_reference(record, records):
+            record = {**record, "reference_pos": suggestion}
         yield {**record, "observations": observations, "checks": checks(record, observations),
                "linked_proposals": enrich.references(record, records)}
 
@@ -206,6 +219,8 @@ def summarize(records, pilot=False):
         counts["entries"] += 1
         counts["source_parts"] += len(r["entry"]["parts"])
         counts["pos_candidates"] += len(r["pos"]["analyses"])
+        if paired.supported_reference(r, records):
+            counts["reference_pos"] += 1
         counts["unresolved_parts"] += len(r["pos"]["unresolved"])
         counts["flagged_entries"] += bool(r["pos"]["review"])
         issues.update(issue["issue"] for issue in r.get("alignment_issues", []))
@@ -280,10 +295,7 @@ def main():
     if args.action == "score":
         result = summarize(replay(args.answers, source, pilot_keys(source)), pilot=True)
     elif args.action in ("project", "restore"):
-        keys = source.rows if args.scope == "all" else None
-        if args.scope in ("pilot", "sample"):
-            keys = select(source, {}, args.scope)
-        records = replay(args.answers, source, keys)
+        records = scoped_answers(args.answers, source, args.scope)
         args.out.mkdir(parents=True, exist_ok=False)
         if args.action == "project":
             from corpus.train import write_seed

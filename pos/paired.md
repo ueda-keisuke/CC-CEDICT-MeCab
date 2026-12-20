@@ -11,6 +11,7 @@ First assign POS to EACH numbered item in parts, keeping its original number inc
 - 成语按整体功能给词性，保留 /IDIOM，如画蛇添足 VERB.MAIN/IDIOM。无单一成分功能的整句才用 X.FIXED/PHRASE。observed 中的语料次数是提示，不等于该义项的答案。不同语料可能有偏差。自己核对常用词性是否遗漏。
 
 If check is present, examine each separately numbered editorial item in it. Give one [kind,proposal] per number. VARIANT denotes a spelling of the same lexeme, SHORT a shortened name, SEE a cross-reference with no assured equivalence, SURNAME an explicit surname, BOUND an opaque component marked “used in”, META a classifier or pronunciation note, UNSURE a doubtful case. For a variant or shortened name, suggest a single tag with optional form only if its use is clear for THIS reading, otherwise "". Never attribute the POS of a compound to a component. No invented definition for a reference. For an entry with empty parts, complete check and review and use [] for details.
+注意 see 不一定表示同义。如果词头本身是去掉“市、县、区、省”等后缀的明确地名简称，拼音也相符，选 ["SHORT","PROPN.NAME.PLACE"]。仅仅是参见另一条则选 ["SEE",""]。variant of 和 old variant of 表示异体写法，原有读音不能改。
 
 review is [] unless USAGE (additional conventional usage inferred) or UNCERTAIN (doubt about classification) applies. If units is present, choose one exact string. Favor meaningful short units and transparent combinations such as 復旦 大學 and 雲南 省. Preserve fixed idioms, indivisible names and phonetic loans. A unit decision is independent of the POS of the whole entry.
 

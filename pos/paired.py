@@ -13,6 +13,8 @@ KINDS = {
     "VARIANT": None, "SHORT": None, "SEE": "", "UNSURE": "", "META": "",
     "BOUND": "X.MORPH/BOUND", "SURNAME": "PROPN.NAME.SURNAME",
 }
+PLACE_ENDINGS = {("縣", "县", "Xian4"), ("區", "区", "Qu1"),
+                 ("市", "市", "Shi4"), ("省", "省", "Sheng3")}
 
 
 def prompt():
@@ -153,6 +155,44 @@ def audit(entry, raw):
                  ("X.MORPH", "BOUND"): ("BOUND",), ("PROPN.NAME.SURNAME", "WORD"): ("SURNAME",)}
         decisions[n] = {"kind": kind, "proposal": proposal, "consistent": kind in agree[fixed]}
     return decisions
+
+
+def supported_reference(record, records):
+    """Propose a CSV tag only on agreement with an unambiguous direct target.
+
+    Never rewrite the unresolved source part or borrow the target's reading.
+    """
+    if (record["pos"]["analyses"] or len(record.get("editorial", {})) != 1
+            or "UNCERTAIN" in record["pos"]["review"]):
+        return None
+    (n, decision), = record["editorial"].items()
+    if not decision["consistent"] or not decision["proposal"]:
+        return None
+    link = record["redirects"].get(n)
+    if not link or link["state"] != "linked" or len(link["path"]) != 1:
+        return None
+    target = records.get(link["path"][0])
+    if not target or target["pos"]["review"] or len(target["pos"]["analyses"]) != 1:
+        return None
+    item = target["pos"]["analyses"][0]
+    if decision["proposal"] != label(item["tag"], item["form"]):
+        return None
+    relation = record["explicit"][n]["links"][0]["relation"]
+    a, b = record["entry"], target["entry"]
+    if decision["kind"] == "VARIANT":
+        if (relation not in ("variant of", "old variant of", "unofficial variant of")
+                or a["pinyin"] != b["pinyin"]):
+            return None
+    elif decision["kind"] == "SHORT":
+        if (relation != "see" or decision["proposal"] != "PROPN.NAME.PLACE"
+                or not any(a["traditional"] + t == b["traditional"]
+                           and a["simplified"] + s == b["simplified"]
+                           and a["pinyin"] + " " + p == b["pinyin"]
+                           for t, s, p in PLACE_ENDINGS)):
+            return None
+    else:
+        return None
+    return {"part": int(n), "target": target["id"], "tag": item["tag"], "form": item["form"]}
 
 
 def decode(source, key, raw):

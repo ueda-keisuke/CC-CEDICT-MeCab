@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from pos.annotation import HERE, features
+from pos.paired import supported_reference
 from pos.source import Source
 from word_context import contexts, read
 from .evidence import complete_sentences
@@ -31,6 +32,8 @@ def candidates(sentences, records):
             else:
                 tags[t["entry"]].add(features(t["tag"], t["form"]))
     for key, record in records.items():
+        if suggestion := supported_reference(record, records):
+            tags[key].add(features(suggestion["tag"], suggestion["form"]))
         for item in record["pos"]["analyses"]:
             if (len(record["entry"]["traditional"]) < 2
                     and item["form"] in ("SEP", "IDIOM", "PHRASE")):
@@ -171,20 +174,17 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--cost", type=float, default=1.0)
     p.add_argument("--base-csv", type=Path, help="untagged dictionary with alternative reading costs")
-    p.add_argument("--answers", type=Path, help="also include all valid lexical pilot candidates")
+    p.add_argument("--answers", type=Path, help="also include validated lexical candidates (JSONL or JSONL.gz)")
     p.add_argument("--scope", choices=("pilot", "available", "all"), default="pilot",
                    help="which lexical answers to require when using --answers")
     args = p.parse_args()
     source = Source.bundled()
     records = {}
     if args.answers:
-        from pos.expand import pilot_keys, replay
-        keys = source.rows if args.scope == "all" else None
-        if args.scope == "pilot":
-            keys = pilot_keys(source)
-        records = replay(args.answers, source, keys)
+        from pos.expand import scoped_answers
+        records = scoped_answers(args.answers, source, args.scope)
     stats = train(source, args.annotations, records, args.out, args.cost, args.base_csv)
     if args.answers:
-        stats["pilot_sha256"] = sha256(args.answers)
+        stats["pilot_sha256" if args.scope == "pilot" else "answers_sha256"] = sha256(args.answers)
     (args.out / "report.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(stats, indent=2))
