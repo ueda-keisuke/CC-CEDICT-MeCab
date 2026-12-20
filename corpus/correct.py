@@ -18,6 +18,7 @@ from .prepare import entries, script_tools, sha256
 from .train import ROOT, compile_dictionary, run
 
 DATA = Path(__file__).parent / "corrections"
+TRAINING = [DATA / name for name in ("train.txt", "more.txt", "contrast.txt", "additional.txt")]
 
 
 def load(path):
@@ -291,8 +292,7 @@ if __name__ == "__main__":
     actions = parser.add_subparsers(dest="action", required=True)
     learn = actions.add_parser("train", help="estimate boundary corrections with mecab-cost-train")
     learn.add_argument("out", type=Path)
-    learn.add_argument("--train", type=Path, nargs="+",
-                       default=[DATA / "train.txt", DATA / "more.txt", DATA / "contrast.txt"])
+    learn.add_argument("--train", type=Path, nargs="+", default=TRAINING)
     learn.add_argument("--add", type=Path, action="append", default=[],
                        help="add corrections, replacing earlier labels of the same sentence family")
     learn.add_argument("--check", type=Path, nargs="+", default=[])

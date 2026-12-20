@@ -16,7 +16,7 @@ cp corpus/corrections/extra.example work/edits.txt
 python3 -m corpus.correct train work/my-dic --add work/edits.txt
 for dic in before after
 do
-  printf '%s\n' '请把头抬起来。' '北京大学学生会。' | mecab -r /dev/null -d "work/my-dic/$dic" -Owakati
+  printf '%s\n' '他用力拉开门。' '他用剪刀剪纸。' '這筆錢不能挪作他用。' | mecab -r /dev/null -d "work/my-dic/$dic" -Owakati
 done
 ```
 
@@ -24,8 +24,9 @@ done
 
 | 配布版 `before` | 追加学習版 `after` |
 |---|---|
-| 请 把 头 抬起 来 。 | 请 把 头 抬 起来 。 |
-| 北京 大学 学生 会 。 | 北京 大学 学生会 。 |
+| 他用 力 拉开 门 。 | 他 用力 拉开 门 。 |
+| 他用 剪刀 剪纸 。 | 他 用 剪刀 剪 纸 。 |
+| 這 筆 錢 不能 挪 作 他用 。 | 這 筆 錢 不能 挪 作 他用 。 |
 
 - UTF-8 で1行に1文、単位の間は空白。先頭の `#` はコメント。末尾の「。！？!?」は省略できる。
   漢字表記の既存語を使う。読点や英数字のある文は、対象の境界が分かる前後の節を切り出す。
@@ -36,21 +37,22 @@ done
 - 出力先は毎回新しいディレクトリにする。`--add` のときは配布モデルを使った辞書が
   `before`、再学習した辞書が `after`。この2つをそのまま MeCab で使える。
   `report.json` の `after.metrics.added.misses` に直らなかった追加例と実際の分割が残る。
-  `added` は訓練内の点検用。追加例8文は一致が2件から8件になったが、GSD 開発用の
-  正解区間を1個失ったため、配布モデルには採用しなかった。
+  `added` は訓練内の点検用。この例では一致が3件から8件になり、GSD 開発500文の分割は変化しなかった。
+  この8文は追加の手順を試すために配布モデルと分けている。
 - 比較用の `--check` は訓練と同じ原文のグループがあれば停止する。
   標準の短単位例と任意の `--gsd-dev` では重なった文を評価から外し、件数を `excluded` に記録する。
   `changes` の `gained` と `lost` で正しい区間の増減を、`with_losses` で一部でも失った文の数を確認する。
 
 ## 配布モデルを再現する
 
-[train.txt](train.txt) 63文、[more.txt](more.txt) 47文、[contrast.txt](contrast.txt) 40文は
+[train.txt](train.txt) 63文、[more.txt](more.txt) 47文、[contrast.txt](contrast.txt) 40文、
+[additional.txt](additional.txt) 74文は
 分割の失敗をもとにこのプロジェクト用に作成した例文。Qwen4 で注釈した自然文とは別に数える。
 以下の `--gsd-dev` は[開発データ](../README.md)がある場合だけ付ければよい。
 
 ```sh
 python3 -m corpus.correct train work/feedback \
-  --check corpus/corrections/dev.txt corpus/corrections/test.txt corpus/corrections/check.txt \
+  --check corpus/corrections/dev.txt corpus/corrections/test.txt corpus/corrections/check.txt corpus/corrections/probe.txt \
   --gsd-dev work/sources/zh_gsd-ud-dev.conllu
 cmp work/feedback/model.tsv corpus/corrections/model.tsv
 cmp work/feedback/after/cedict.csv cedict.csv
@@ -77,7 +79,7 @@ CSV と `matrix.def` を同時に再生成するので、[再ビルド](../../RE
   以降は `--cost 5 --factor 1.5` に固定した。倍率を掛けた後、整数化して符号付き16ビットに収める。
   [保存した値](model.tsv)は倍率を反映済みで、前の語、次の語、コストの順。縦棒は同じ ID を持つ表記。
 - [出力処理](../../word_context.py)は ID 0 を既定の接続に使う。2026-12-20 版では
-  651表記、899行に ID を割り当てた。接続行列は474×474、非ゼロは1,172組。
+  923表記、1,235行に ID を割り当てた。接続行列は658×658、非ゼロは1,759組。
   MeCab 0.996 は[未指定の値を0で初期化](https://github.com/taku910/mecab/blob/master/mecab/src/connector.cpp)し、
   [前の語の右 ID、後の語の左 ID の順](https://github.com/taku910/mecab/blob/master/mecab/src/connector.h)で参照する。
   ファイルで省略した部分もコンパイル後は密な行列になる。
@@ -97,18 +99,26 @@ CSV と `matrix.def` を同時に再生成するので、[再ビルド](../../RE
 | 这个 球 拍卖 了 多少 钱 | 这个 球拍 卖 了 多少 钱 |
 | 一心 一意 | 一心一意 |
 
-| 訓練文 | [dev](dev.txt) / 17 | [test](test.txt) / 20 | [check](check.txt) / 32 | GSD 開発 F1 | 正解区間を失った文 / 500 |
-|---|---:|---:|---:|---:|---:|
-| なし | 7 | 6 | 9 | .81528 | 0 |
-| 63 | 17 | 14 | 未測定 | .81682 | 4 |
-| 110 | 17 | 20 | 28 | .82045 | 8 |
-| 150 | 17 | 20 | 31 | .82002 | 2 |
+| 訓練文 | [dev](dev.txt) / 17 | [test](test.txt) / 20 | [check](check.txt) / 32 | [probe](probe.txt) / 16 | GSD 開発 F1 | 正解区間を失った文 / 500 |
+|---|---:|---:|---:|---:|---:|---:|
+| なし | 7 | 6 | 9 | 12 | .81528 | 0 |
+| 63 | 17 | 14 | 未測定 | 未測定 | .81682 | 4 |
+| 110 | 17 | 20 | 28 | 未測定 | .82045 | 8 |
+| 150 | 17 | 20 | 31 | 13 | .82002 | 2 |
+| 224 | 17 | 20 | 31 | 16 | .82040 | 1 |
 
-3列の自作例は文の完全一致数。後から誤りを見て対比例を足したため、今はいずれも回帰テスト。
-最後に追加したのは「一 个」と区別する「第一 个」や、「一些」「一致」「旧 家具」などの対比例。
-110文版より GSD 開発 F1 がわずかに下がったが、元の正しい区間を失う文が減り、回帰例も改善した。
+4列の自作例は文の完全一致数。後から誤りを見て対比例を足したため、今はいずれも回帰テスト。
+110文版より GSD 開発 F1 はわずかに低いが、元の正しい区間を失う文が減り、回帰例も改善した。
 「我 用 力 拉 了 一下 把手」だけは「我 用力 拉 了 一下 把手」となった。
 「用力」は語としても自然なため、基準を見直す余地がある。短単位と成語の40例は全て維持した。
+
+150文版で「把 头」「学生会」の8文だけを追加した時点では、開発用の正解区間を1個失った。
+さらに品詞つき実験版で「船 吃 水深」「出 门前」が見つかったため、周囲の表現と組にして
+「吃水 深」と「水深」、「出门 前」と「门前」を学習した。
+「打 電話」は[中国語 UD の動詞・目的語の基準](https://universaldependencies.org/zh/dep/compound-vo.html)
+と GSD 学習用に合わせた。「睡覺」は従来の短単位例どおり一語。離合詞全体に同じ規則を強制しない。
+途中で「美 國人」「個 人」への誤分割が生じ、国名と「人」、「個人」と「一 個 人」の対比例も加えた。
+配布版では150文版から GSD 開発の正解区間が6個増え、失った区間はなかった。
 
 [各段階の集計](../results/corrections.json)、
 [読みと繁簡変換への影響](../POLYPHONES.md)、

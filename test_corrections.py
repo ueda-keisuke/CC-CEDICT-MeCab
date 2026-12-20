@@ -1,3 +1,4 @@
+import csv
 import io
 import os
 import shutil
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from cedict_to_csv import convert
 from corpus.correct import (
-    DATA, changes, check, disjoint, load, spellings, train, training_examples, weighted,
+    DATA, TRAINING, changes, check, disjoint, load, project, spellings, train, training_examples, weighted,
 )
 from corpus.prepare import script_tools
 from pos.segments import ROOT, decode
@@ -111,8 +112,39 @@ class Corrections(unittest.TestCase):
                                  else ["請", "把", "門", "打開"])
 
     @unittest.skipUnless(all(shutil.which(t) for t in TOOLS[:2]), "needs the MeCab compiler")
+    def test_projection_keeps_readings_and_adds_to_existing_asymmetric_contexts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "base"
+            base.mkdir()
+            for f in ("dicrc", "unk.def", "char.def"):
+                shutil.copyfile(ROOT / f, base / f)
+            # Two right IDs of the previous word, three left IDs of the next word.
+            (base / "matrix.def").write_text("2 3\n0 0 0\n0 1 10\n0 2 20\n1 0 30\n1 1 40\n1 2 50\n")
+            words = [
+                ["把", "0", "1", "-400", "VERB", "*", "*", "WORD", "ba3", "把", "把", "hold/"],
+                ["把", "0", "0", "-400", "NOUN", "*", "*", "WORD", "ba4", "把", "把", "handle/"],
+                ["門", "2", "0", "-400", "NOUN", "*", "*", "WORD", "men2", "門", "门", "door/"],
+            ]
+            with (base / "cedict.csv").open("w", encoding="utf-8", newline="") as f:
+                csv.writer(f, lineterminator="\n").writerows(words)
+            new = Path(tmp) / "combined"
+            stats = project(base, new, {(("把",), ("門", "门")): -100})
+            self.assertEqual(stats["matrix"], [4, 4])
+            with (new / "cedict.csv").open(encoding="utf-8", newline="") as f:
+                got = list(csv.reader(f))
+            for x, y in zip(words, got, strict=True):
+                self.assertEqual(x[:1] + x[3:], y[:1] + y[3:])
+            cells = (new / "matrix.def").read_text(encoding="utf-8").splitlines()[1:]
+            table = {(r, l): int(cost) for r, l, cost in (row.split() for row in cells)}
+            self.assertEqual([table[t[2], got[2][1]] for t in got[:2]], [-50, -80])
+            self.assertEqual(table[got[2][2], got[0][1]], 0)
+
+    @unittest.skipUnless(all(shutil.which(t) for t in TOOLS[:2]), "needs the MeCab compiler")
     def test_bundled_dictionary_in_both_contexts(self):
-        ref = load(DATA / "dev.txt") + load(DATA / "test.txt") + load(ROOT / "pos" / "short.txt")
+        ref = [row for path in TRAINING for row in load(path)]
+        for name in ("dev", "test", "probe"):
+            ref.extend(load(DATA / (name + ".txt")))
+        ref.extend(load(ROOT / "pos" / "short.txt"))
         ref.extend([["請", "把", "門", "打開"], ["他", "從", "馬", "上", "跳", "下來"],
                     ["他", "馬上", "回來"], ["門", "上", "的", "把手", "壞", "了"]])
         self.assertEqual(decode(ref, True, bundled=True), ref)
