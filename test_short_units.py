@@ -1,7 +1,11 @@
 import csv
 import io
+import os
 import shutil
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 from cedict_to_csv import convert
 from pos.segments import ROOT, decode, scores
@@ -55,3 +59,24 @@ class ShortUnitsTest(unittest.TestCase):
         got = decode(ref, True)
         self.assertEqual(got, ref)
         self.assertEqual(scores(ref, got)["f1"], 1)
+
+    @unittest.skipUnless(shutil.which("mecab") and shutil.which("mecab-dict-index"),
+                         "requires the MeCab CLI and compiler")
+    def test_unknown_tokens_round_trip_in_both_output_formats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            for name in ("dicrc", "char.def", "matrix.def", "unk.def"):
+                shutil.copyfile(ROOT / name, path / name)
+            with (path / "tiny.csv").open("w", encoding="utf-8", newline="") as out:
+                convert(io.StringIO(SOURCE), out)
+            subprocess.run(["mecab-dict-index", "-f", "utf-8", "-t", "utf-8"],
+                           cwd=path, capture_output=True, check=True)
+
+            def run(mode, text):
+                return subprocess.run(["mecab", "-r", os.devnull, "-d", tmp, "-O" + mode],
+                                      input=text + "\n", encoding="utf-8", capture_output=True,
+                                      check=True).stdout
+
+            self.assertEqual(run("simplified", "大學Zzzyyy。").split(), ["大学", "Zzzyyy", "。"])
+            self.assertEqual(run("traditional", "大学Zzzyyy。").split(), ["大學", "Zzzyyy", "。"])
+            self.assertEqual(run("cedict", "。"), "。\t,,,,,。,。,\nEOS\n")
