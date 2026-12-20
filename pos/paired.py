@@ -1,5 +1,6 @@
 """One Mandarin reading and its two source spellings per independent Qwen request."""
 
+import unicodedata
 from functools import lru_cache
 from itertools import combinations
 
@@ -240,6 +241,7 @@ def decode(source, key, raw):
         normalized["units"] = raw["units"]
     stack = list(raw["details"])
     ambiguous_columns = []
+    normalized_spaces = []
     for n, gloss in parts.items():
         group = raw[n]
         if not isinstance(group, list) or not 1 <= len(group) <= 4:
@@ -273,6 +275,14 @@ def decode(source, key, raw):
                     detail = dict(zip(FIELDS, profile[2:], strict=True))
                 else:
                     raise ValueError("Incomplete profile")
+                for field in ("zh", "example", "collocation"):
+                    text = detail[field]
+                    if isinstance(text, str) and not text.isprintable():
+                        # JSON allows full-width newspaper spacing. Keep the raw
+                        # answer, normalize only Unicode space separators (not controls).
+                        detail[field] = "".join(" " if unicodedata.category(c) == "Zs" else c for c in text)
+                        if detail[field] != text:
+                            normalized_spaces.append({"part": int(n), "field": field, "issue": "unicode_space"})
                 ambiguous_columns.append(len(profile) == 2 + len(FIELDS) and bool(detail["antonym"]))
             if item != label(tag, form):
                 raise ValueError("Invalid label encoding")
@@ -284,6 +294,7 @@ def decode(source, key, raw):
     normalized["profiles"].reverse()
     if parts:
         record = bound.decode(source, key, normalized)
+        record["alignment_issues"].extend(normalized_spaces)
         for use, ambiguous in zip(record["generated"], ambiguous_columns, strict=True):
             if ambiguous:
                 # An apparent antonym in the pilot was often the noun's classifier.

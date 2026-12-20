@@ -63,6 +63,22 @@ def from_export(source, key, answer):
     return method.decode(source, key, answer)
 
 
+def recheck(cache, source):
+    """Revalidate complete failures offline, preserving the first validation error."""
+    if cache.args.limit or cache.args.retry_failed:
+        raise ValueError("Rechecking must run offline")
+    targets = cache.db.execute("""SELECT id FROM attempts AS a WHERE state='failed' AND finish='stop'
+        AND attempt = (SELECT max(attempt) FROM attempts WHERE id = a.id)""").fetchall()
+    counts = Counter()
+    for key, in targets:
+        if key in source.rows:
+            data = source_payload(source, key, {}, cache.original(key))
+            record, _ = cache.resolve(key, data, paired.grammar(data),
+                                      lambda raw: paired.decode(source, key, raw))
+            counts["recovered" if record is not None else "invalid"] += 1
+    return counts
+
+
 def run(cache, source, evidence, args):
     """The loop assigns individual keys. Only the server's independent slots overlap."""
     if args.jobs < 1 or args.every < 1:
@@ -195,10 +211,10 @@ def main():
     job.add_argument("--order", choices=("evidence", "id"), default="evidence")
     job.add_argument("--reuse-answers", type=Path, action="append", default=[],
                      help="reuse a paired or POS-first export (JSONL or JSONL.gz)")
-    for command in ("status", "export"):
+    for command in ("status", "recheck", "export"):
         read = sub.add_parser(command)
         read.add_argument("cache", type=Path)
-        read.set_defaults(model=None, limit=0)
+        read.set_defaults(model=None, limit=0, retry_failed=False)
     read.add_argument("evidence", type=Path)
     read.add_argument("out", type=Path)
     read.add_argument("--partial", action="store_true", help="explicitly allow an incomplete export")
@@ -208,6 +224,9 @@ def main():
                initialize=bool(getattr(args, "reuse_answers", None))) as cache:
         if args.action == "status":
             result = report(cache, source)
+        elif args.action == "recheck":
+            counts = recheck(cache, source)
+            result = {**report(cache, source), "rechecked": counts}
         else:
             evidence = observations(args.evidence)
             if args.action == "run":

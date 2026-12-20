@@ -176,6 +176,18 @@ class PairedTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "named relations"):
             paired.decode(self.source, self.keys[2], verb)
 
+    def test_fullwidth_space_in_text_does_not_rewrite_raw_output_or_allow_controls(self):
+        k = self.keys[4]
+        raw = one()
+        raw["details"][0][7] = "我喜欢　~。"
+        r = paired.decode(self.source, k, raw)
+        self.assertEqual(r["generated"][0]["detail"]["example"], "我喜欢 苹果。")
+        self.assertEqual(raw["details"][0][7], "我喜欢　~。")
+        self.assertEqual(r["alignment_issues"][0]["issue"], "unicode_space")
+        raw["details"][0][7] = "我喜欢\n~。"
+        with self.assertRaisesRegex(ValueError, "Invalid detail"):
+            paired.decode(self.source, k, raw)
+
 
 class FullRunTest(unittest.TestCase):
     def setUp(self):
@@ -258,6 +270,24 @@ class FullRunTest(unittest.TestCase):
                 self.assertEqual(full.run(c, self.source, {}, self.args)["valid"], 1)
                 self.assertEqual(rpc.call_count, 2)
                 self.assertEqual(c.db.execute("SELECT count(*) FROM attempts").fetchone()[0], 2)
+
+    def test_offline_recheck_recovers_complete_output_and_keeps_original_error(self):
+        self.source = Source([ROWS[4]])
+        self.args.jobs = 1
+        answer = one()
+        answer["details"][0][7] = "我喜欢　~。"
+        with patch("pos.cache.ask", return_value=(pack(answer), "stop",
+                   {"prompt_tokens": 1, "completion_tokens": 1})) as rpc, self.cache() as c:
+            with patch("pos.paired.decode", side_effect=ValueError("old error")):
+                full.run(c, self.source, {}, self.args)
+            with self.assertRaisesRegex(ValueError, "offline"):
+                full.recheck(c, self.source)
+            self.args.limit = 0
+            self.assertEqual(full.recheck(c, self.source), {"recovered": 1})
+            self.assertEqual(full.recheck(c, self.source), {})
+            self.assertEqual(c.db.execute("SELECT state,error,raw FROM attempts").fetchall(),
+                             [("done", "old error", pack(answer))])
+            self.assertEqual(rpc.call_count, 1)
 
     def test_paired_replay_never_silently_fills_in_missing_surnames(self):
         path = self.base / "without-surname.jsonl"

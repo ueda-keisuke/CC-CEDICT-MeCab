@@ -101,6 +101,12 @@ class Cache:
                 except ValueError as exc:
                     error = str(exc)
                 else:
+                    if state == "failed":
+                        # An offline validator fix can recover a complete response.
+                        # Preserve the original error alongside its raw answer.
+                        with self.db:
+                            self.db.execute("UPDATE attempts SET state='done' WHERE id=? AND attempt=?",
+                                            (key, attempt))
                     self.stats["reused"] += 1
                     return result, None
             if not self.args.retry_failed:
