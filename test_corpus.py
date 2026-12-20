@@ -172,3 +172,55 @@ class EvidenceTests(unittest.TestCase):
         t[0]["pinyin"] = "fa1"
         with self.assertRaises(ValueError):
             count(SOURCE, [train], a, b)
+
+
+class TrainingTests(unittest.TestCase):
+    def test_unlicensed_readings_go_to_review(self):
+        from corpus.screen import review_queue, screen
+        from pos.source import Source
+        s = Source([("也", "也", "Ye3", "surname Ye/"), ("也", "也", "ye3", "also/")])
+        words = {"words": [{"w": "也", "t": "ADV.GENERAL", "r": "Ye3"}]}
+        t = Lexicon(list(s.rows.values())).decode("也", words)
+        rows = list(screen([{**ROW, "tokens": t, "text": "也", "issues": []}], s))
+        self.assertEqual(rows[0]["issues"], ["gloss_conflict"])
+        self.assertEqual(next(review_queue(rows))["contexts"], [{"id": "1", "offset": 0}])
+        self.assertEqual(t[0]["pinyin"], "Ye3")
+        with tempfile.TemporaryDirectory() as directory, self.assertRaises(ValueError):
+            write_corpus(Path(directory) / "corpus", rows)
+
+    def test_train_measured_costs_with_real_mecab(self):
+        import csv
+        import shutil
+        from corpus.evaluate import mix
+        from corpus.prepare import write_rows
+        from corpus.train import ROOT, train
+        from pos.segments import analyze
+        from pos.source import Source
+
+        for tool in ("mecab", "mecab-cost-train", "mecab-dict-gen", "mecab-dict-index"):
+            if not shutil.which(tool):
+                self.skipTest("MeCab training and compilation tools are required")
+        rows = [("發", "发", "fa1", "to issue, send/"), ("髮", "发", "fa4", "hair/")]
+        s = Source(rows)
+        lex = Lexicon(rows)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ("dicrc", "unk.def", "matrix.def", "char.def"):
+                shutil.copyfile(ROOT / name, folder / name)
+            with (folder / "cedict.csv").open("w", encoding="utf-8", newline="") as f:
+                writer = csv.writer(f, lineterminator="\n")
+                for trad, simp, pin, gloss in rows:
+                    for w in (trad, simp):
+                        writer.writerow([w, 0, 0, -400, "*", "*", "*", "*", pin, trad, simp, gloss])
+            tokens = lex.decode("发。", SENTENCE)
+            annotations = folder / "rows.jsonl"
+            write_rows(annotations, [{**ROW, "tokens": tokens, "issues": []}])
+            out = folder / "trial"
+            with patch("corpus.train.ROOT", folder):
+                stats = train(s, annotations, {}, out, 1.0)
+            self.assertEqual(stats["sentences"], 1)
+            self.assertGreater(stats["nonzero_connections"], 0)
+            self.assertGreater(stats["dimensions"][0], 1)
+            self.assertIn("eval-size: 7", (out / "model").read_text(encoding="utf-8"))
+            mix(out, folder / "mix", 0.01)
+            self.assertEqual(analyze(folder / "mix", [["发", "。"]]), [["发", "。"]])

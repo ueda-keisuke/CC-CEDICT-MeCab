@@ -1,0 +1,7 @@
+UNIGRAM W:%F[5]/%F[6]/%F[4]
+UNIGRAM WT:%F[5]/%F[4]/%F[0],%F[1],%F[2],%F[3]
+UNIGRAM T:%F[0],%F[1],%F[2],%F[3]
+UNIGRAM C:%F[0]/%t
+BIGRAM B0:%L[0]/%R[0]
+BIGRAM B1:%L[0],%L[1]/%R[0],%R[1]
+BIGRAM B2:%L[0],%L[1],%L[2],%L[3]/%R[0],%R[1],%R[2],%R[3]

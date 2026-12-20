@@ -1,0 +1,30 @@
+{
+  "source_sha256": {
+    "zh_gsd-ud-train.conllu": "e49c17c615b3492073825a5c2abcd68b5087d58686db0f314553ba103d3c65e9",
+    "zh_gsdsimp-ud-train.conllu": "afa9d230acde5173c779d9a1b270a1da0c2174df47fbc74151c4c9958d113d02",
+    "cmn_sentences_detailed.tsv.bz2": "7e80ae8132ad6891a9c4e5effeee88003d28597da9902618827200a499433d4b",
+    "zh_gsd-ud-dev.conllu": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68"
+  },
+  "paired": {
+    "families": 3997,
+    "tokens": 98614,
+    "upos_disagreements": 15,
+    "changed_tokens": 35692,
+    "unique": 25755,
+    "no_pair": 3869,
+    "multiple": 6068,
+    "changed_sentences": 3988
+  },
+  "tatoeba": {
+    "input": 89484,
+    "mixed": 220,
+    "blocked": 1,
+    "eligible_families": 72532,
+    "train_hans": 100,
+    "train_hant": 100,
+    "holdout_hant": 20,
+    "holdout_hans": 20,
+    "train_shared": 100,
+    "holdout_shared": 20
+  }
+}

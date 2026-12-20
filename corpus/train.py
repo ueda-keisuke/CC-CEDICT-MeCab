@@ -1,0 +1,158 @@
+"""Build an isolated MeCab CRF experiment. Never edit the distribution dictionary."""
+
+import argparse
+import csv
+import json
+import math
+import re
+import shutil
+import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from pos.annotation import HERE, features
+from pos.source import Source
+from .evidence import complete_sentences
+from .prepare import sha256
+from .teacher import read_rows, write_corpus
+
+ROOT = HERE.parent
+CONFIG = Path(__file__).parent
+
+
+def candidates(sentences, records):
+    tags = defaultdict(set)
+    punctuation = set()
+    for row in sentences:
+        for t in row["tokens"]:
+            if t["tag"] == "PUNCT":
+                punctuation.add(t["w"])
+            else:
+                tags[t["entry"]].add(features(t["tag"], t["form"]))
+    for key, record in records.items():
+        for item in record["pos"]["analyses"]:
+            tags[key].add(features(item["tag"], item["form"]))
+    return tags, punctuation
+
+
+def write_seed(path, source, sentences, records):
+    tags, punctuation = candidates(sentences, records)
+    counts = Counter()
+    with (ROOT / "cedict.csv").open(encoding="utf-8", newline="") as f, (
+            path / "cedict.csv").open("x", encoding="utf-8", newline="") as out:
+        writer = csv.writer(out, lineterminator="\n")
+        for row in csv.reader(f):
+            if len(row) != 12:
+                raise ValueError("Unexpected base CSV width")
+            key = source.ids[row[9], row[10], row[8]]
+            if row[11] != source.rows[key][3] or row[0] not in source.rows[key][:2]:
+                raise ValueError("Regenerate cedict.csv for this source")
+            counts["base"] += 1
+            if key not in tags:
+                writer.writerow(row)
+                counts["untagged"] += 1
+            else:
+                for fields in sorted(tags[key]):
+                    writer.writerow([*row[:4], *fields, *row[8:]])
+                    counts["tagged"] += 1
+        for w in sorted(punctuation):
+            writer.writerow([w, 0, 0, -400, *features("PUNCT", "WORD"), "*", w, w, "*"])
+        counts["punctuation"] = len(punctuation)
+    for name in ("char.def", "matrix.def"):
+        shutil.copyfile(ROOT / name, path / name)
+    for name in ("rewrite.def", "feature.def"):
+        shutil.copyfile(CONFIG / name, path / name)
+    shutil.copyfile(HERE / "pos-id.def", path / "pos-id.def")
+    dicrc = (ROOT / "dicrc").read_text(encoding="utf-8")
+    dicrc = re.sub(r"; If the analysis.*?^eval-size = 4$", "; Match POS, reading and both spellings.\neval-size = 7",
+                   dicrc, flags=re.MULTILINE | re.DOTALL)
+    if "\neval-size = 7\n" not in dicrc:
+        raise ValueError("Unexpected evaluation settings")
+    dicrc += ("\nnode-format-spans = %m\\t\nunk-format-spans = %m\\t\n"
+              "bos-format-spans =\neos-format-spans = \\n\n"
+              "node-format-inspect = %m\\t%H\\n\nunk-format-inspect = %m\\t%H\\n\n"
+              "bos-format-inspect =\neos-format-inspect = EOS\\n\n")
+    (path / "dicrc").write_text(dicrc, encoding="utf-8")
+    with (ROOT / "unk.def").open(encoding="utf-8") as f, (
+            path / "unk.def").open("x", encoding="utf-8") as out:
+        for row in csv.reader(f):
+            print(",".join([*row[:4], "UNK", "*", "*", "*", "*", "*", "*", "*"]), file=out)
+    return counts
+
+
+def run(directory, label, command):
+    log = directory / (label + ".log")
+    with log.open("wb") as f:
+        subprocess.run(command, stdout=f, stderr=subprocess.STDOUT, cwd=directory, check=True)
+    return log
+
+
+def compile_dictionary(parent, name):
+    run(parent, "compile-" + name,
+        ["mecab-dict-index", "-d", name, "-o", name, "-f", "utf-8", "-t", "utf-8"])
+
+
+def validate_generation(seed, learned):
+    sizes, *matrix = (learned / "matrix.def").read_text(encoding="utf-8").splitlines()
+    lsize, rsize = map(int, sizes.split())
+    if len(matrix) != lsize * rsize:
+        raise ValueError("Incomplete connection matrix")
+    nonzero = sum(int(line.split()[2]) != 0 for line in matrix)
+    nonzero_costs = 0
+    with (seed / "cedict.csv").open(encoding="utf-8", newline="") as f, (
+            learned / "cedict.csv").open(encoding="utf-8", newline="") as g:
+        for x, y in zip(csv.reader(f), csv.reader(g), strict=True):
+            if x[0] != y[0] or x[4:] != y[4:]:
+                raise ValueError(f"MeCab changed the lexical data for {x[0]}")
+            if not (0 < int(y[1]) < lsize and 0 < int(y[2]) < rsize):
+                raise ValueError("Connection ID outside matrix")
+            nonzero_costs += int(y[3]) != 0
+    if not nonzero or not nonzero_costs:
+        raise ValueError("No learned connection or word costs")
+    return dict(dimensions=[lsize, rsize], nonzero_connections=nonzero,
+                nonzero_word_costs=nonzero_costs)
+
+
+def train(source, annotations, records, out, cost):
+    if not math.isfinite(cost) or cost <= 0:
+        raise ValueError("Cost must be finite and positive")
+    sentences = list(complete_sentences(read_rows(annotations), source.rows.values()))
+    if not sentences:
+        raise ValueError("No complete training sentences")
+    out.mkdir(parents=True, exist_ok=False)
+    seed, learned = out / "seed", out / "learned"
+    seed.mkdir()
+    learned.mkdir()
+    write_corpus(out / "train.txt", sentences)
+    counts = write_seed(seed, source, sentences, records)
+    compile_dictionary(out, "seed")
+    log = run(out, "train", ["mecab-cost-train", "-d", "seed", "-p", "1", "-c", str(cost),
+                             "train.txt", "model"])
+    if b"adding virtual node" in log.read_bytes():
+        raise ValueError(f"Missing seed candidates. Inspect {log}")
+    run(out, "generate", ["mecab-dict-gen", "-d", "seed", "-o", "learned", "-m", "model"])
+    shutil.copyfile(seed / "pos-id.def", learned / "pos-id.def")
+    stats = validate_generation(seed, learned)
+    compile_dictionary(out, "learned")
+    return {**stats, "cost": cost, "sentences": len(sentences),
+            "tokens": sum(len(r["tokens"]) for r in sentences), "csv": counts,
+            "train_sha256": sha256(out / "train.txt")}
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("annotations", type=Path)
+    p.add_argument("out", type=Path)
+    p.add_argument("--cost", type=float, default=1.0)
+    p.add_argument("--answers", type=Path, help="also include all valid lexical pilot candidates")
+    args = p.parse_args()
+    source = Source.bundled()
+    records = {}
+    if args.answers:
+        from pos.expand import pilot_keys, replay
+        records = replay(args.answers, source, pilot_keys(source))
+    stats = train(source, args.annotations, records, args.out, args.cost)
+    if args.answers:
+        stats["pilot_sha256"] = sha256(args.answers)
+    (args.out / "report.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(stats, indent=2))
