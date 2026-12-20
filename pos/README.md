@@ -306,13 +306,24 @@ python3 -m unittest -v
 ```sh
 python3 -m pos.pilot preview "$work/qwen" --by-part --answers pos/results/single.jsonl
 mecab-dict-index -d "$work/qwen" -o "$work/qwen" -f utf-8 -t utf-8
-printf '在\n學習\n睡覺\n' | mecab -r /dev/null -d "$work/qwen" -a
+printf '研究\n在\n學習\n睡覺\n' | mecab -r /dev/null -d "$work/qwen" -a -Olex
 ```
 
+実験用の `-Olex` は表層、数値品詞ID、素性全体をタブで区切る。
+最後の欄は [MeCab の出力指定](https://taku910.github.io/mecab/format.html)の
+`%H` による CSV で、語釈内のカンマや引用符も復元できる。
+[`pos-id.def`](pos-id.def) で58ラベルに2〜59を割り当てた。
+たとえば「研究」は名詞が2、動詞が16、「研究生」は人を表す名詞で3。
+形態は素性の4列目に残す。未設定と未知語は1。
+[MeCab の実装](https://github.com/taku910/mecab/blob/master/mecab/src/dictionary_rewriter.cpp)
+は上から最初に一致する規則を採るため、細分類を親より先に置く。
+この ID はバインディングの `node.posid` で参照できる。左右の接続IDやコストは変わらない。
+
 MeCab 0.996 で両方の小辞書をコンパイルし、各126表層形について
-暫定ラベル版238行とモデル回答版229行の全候補を再取得して照合した。
+暫定ラベル版238行とモデル回答版229行の全候補の数値品詞IDと素性を再取得して照合した。
 以下の衝突数は暫定ラベル版での集計。
 表層と先頭4列だけで異読が衝突するのは行の2組、觀と观の各1組。
 この100件では5列にすると衝突はなくなる。全辞書での保証はない。
 テストは `mecab` と `mecab-dict-index` がともに PATH 上にあるときに
-コンパイルと全候補の再照合も行う。
+コンパイルと全候補の再照合も行う。さらに、標本で使わなかったラベルも含め、
+許可した品詞と形態の全226通りを合成した辞書で数値品詞IDと素性の対応を検査する。

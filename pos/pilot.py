@@ -77,6 +77,10 @@ def preview(samples, directory, answers=None):
                 writer.writerow(row)
     for name in ("char.def", "unk.def", "matrix.def", "dicrc"):
         shutil.copyfile(HERE.parent / name, directory / name)
+    shutil.copyfile(HERE / "pos-id.def", directory / "pos-id.def")
+    with (directory / "dicrc").open("a", encoding="utf-8") as stream:
+        stream.write("\nnode-format-lex = %m\\t%h\\t%H\\n\nunk-format-lex = %m\\t%h\\t%H\\n\n"
+                     "bos-format-lex =\neos-format-lex = EOS\\n\n")
 
 
 def unique_fields(pairs):

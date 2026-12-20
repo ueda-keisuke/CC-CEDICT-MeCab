@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pos import by_part, local
-from pos.annotation import HERE, INVENTORY, entry_id, features, parse_entry, system_prompt
+from pos.annotation import HERE, INVENTORY, allowed_forms, entry_id, features, parse_entry, system_prompt
 from pos.pilot import cases, compare, contrast_coverage, export, predictions, preview
 from pos.review import disagreements
 
@@ -274,6 +274,17 @@ class PilotTest(unittest.TestCase):
         self.assertEqual({r[4] for r in rows if r[0] == "在"}, {"ADV", "ADP", "VERB"})
         self.assertEqual({r[4] for r in rows if r[0] == "孙吴"}, {"*"})
 
+    def test_pos_ids_cover_inventory_and_prefer_specific_tags(self):
+        rules = (HERE / "pos-id.def").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(rules[-1], "* 1")
+        pairs = [line.split() for line in rules[:-1]]
+        self.assertEqual(len(pairs), len(INVENTORY["tags"]))
+        self.assertEqual({int(n) for _, n in pairs}, set(range(2, 60)))
+        tags = [pattern.replace(",", ".") for pattern, _ in pairs]
+        self.assertEqual(set(tags), set(INVENTORY["tags"]))
+        for i, tag in enumerate(tags):
+            self.assertFalse(any(tag.startswith(t + ".") for t in tags[:i]))
+
     def test_contrasts_require_the_correct_reading_and_role(self):
         proposals = {key: c["expected"] for key, c in self.samples.items()}
         coverage = contrast_coverage(self.samples, proposals)
@@ -293,18 +304,27 @@ class PilotTest(unittest.TestCase):
                 directory = self.root / name
                 preview(self.samples, directory, answers)
                 self.check_compiled_candidates(directory)
+        # Include tags and forms absent from the development set.
+        directory = self.root / "all-tags"
+        preview(self.samples, directory)
+        with (directory / "cedict.csv").open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream, lineterminator="\n")
+            for tag in INVENTORY["tags"]:
+                for form in allowed_forms(tag):
+                    writer.writerow(["詞", 0, 0, -400, *features(tag, form), "ci2", "詞", "词", "word/"])
+        self.check_compiled_candidates(directory)
 
     def check_compiled_candidates(self, directory):
-        with (directory / "dicrc").open("a", encoding="utf-8") as stream:
-            stream.write("\nnode-format-check = %m\\t%H\\n\nunk-format-check =\n"
-                         "bos-format-check =\neos-format-check = EOS\\n\n")
+        rules = (directory / "pos-id.def").read_text(encoding="utf-8").splitlines()
+        ids = dict(line.split() for line in rules)
         expected = defaultdict(Counter)
         with (directory / "cedict.csv").open(encoding="utf-8") as stream:
             for row in csv.reader(stream):
-                expected[row[0]][tuple(row[4:])] += 1
+                tag = ",".join(f for f in row[4:7] if f != "*") or "*"
+                expected[row[0]][(ids[tag], *row[4:])] += 1
         subprocess.run(["mecab-dict-index", "-f", "utf-8", "-t", "utf-8"],
                        cwd=directory, capture_output=True, check=True)
-        result = subprocess.run(["mecab", "-r", os.devnull, "-d", ".", "-a", "-Ocheck"],
+        result = subprocess.run(["mecab", "-r", os.devnull, "-d", ".", "-a", "-Olex"],
                                 cwd=directory, input="\n".join(expected) + "\n",
                                 capture_output=True, encoding="utf-8", check=True)
         chunks = result.stdout.split("EOS\n")
@@ -312,7 +332,10 @@ class PilotTest(unittest.TestCase):
         for word, chunk in zip(expected, chunks):
             actual = Counter()
             for line in chunk.splitlines():
-                surface, raw = line.split("\t", 1)
+                surface, posid, raw = line.split("\t", 2)
                 if surface == word:
-                    actual[tuple(next(csv.reader([raw], strict=True)))] += 1
+                    actual[(posid, *next(csv.reader([raw], strict=True)))] += 1
             self.assertEqual(actual, expected[word], word)
+        unknown = subprocess.run(["mecab", "-r", os.devnull, "-d", ".", "-Olex"], cwd=directory,
+                                 input="ZZZZ\n", capture_output=True, encoding="utf-8", check=True)
+        self.assertTrue(unknown.stdout.startswith("ZZZZ\t1\t"))
