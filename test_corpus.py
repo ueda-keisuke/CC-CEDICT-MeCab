@@ -154,7 +154,9 @@ class SentenceTests(unittest.TestCase):
 class EvidenceTests(unittest.TestCase):
     def test_aligned_views_count_once_without_guessing_readings(self):
         from corpus.evidence import count, hints
-        a = {"zhgsd/train1": [("發", "VERB"), ("行", "NOUN"), ("手", "VERB")]}
+        a = {"zhgsd/train1": [("發", "VERB", "", "", "0", "root"),
+                              ("行", "NOUN", "", "", "1", "obj"),
+                              ("手", "VERB", "", "", "1", "xcomp")]}
         b = {"zhgsd/train1": [("发", "VERB"), ("行", "NOUN"), ("手", "NOUN")]}
         t = Lexicon(SOURCE).decode(ROW["text"], SENTENCE)
         train = {**ROW, "tokens": t, "issues": []}
@@ -163,6 +165,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(stats["unassigned_gsd"], 2)
         self.assertEqual(stats["assigned_teacher"], 1)
         self.assertEqual(len(rows), 2)  # 發 vs 髮
+        self.assertEqual(next(r["gsd_complements"] for r in rows if "gsd_upos" in r), {"obj+xcomp": 1})
         self.assertTrue(all(not hints(row) for row in rows))
         self.assertEqual(hints({"gsd_upos": {"NOUN": 1, "VERB": 5}}), {"gsd_upos": {"VERB": 5}})
         with self.assertRaises(ValueError):
@@ -172,6 +175,12 @@ class EvidenceTests(unittest.TestCase):
         t[0]["pinyin"] = "fa1"
         with self.assertRaises(ValueError):
             count(SOURCE, [train], a, b)
+
+    def test_classifier_via_numeral(self):
+        from corpus.evidence import syntax
+        words = [("一", "NUM", "", "", "3", "nummod"), ("把", "NOUN", "", "", "1", "clf"),
+                 ("傘", "NOUN", "", "", "0", "root")]
+        self.assertEqual(syntax(words)[1][3], ["把"])
 
 
 class TrainingTests(unittest.TestCase):
@@ -224,3 +233,28 @@ class TrainingTests(unittest.TestCase):
             self.assertIn("eval-size: 7", (out / "model").read_text(encoding="utf-8"))
             mix(out, folder / "mix", 0.01)
             self.assertEqual(analyze(folder / "mix", [["发", "。"]]), [["发", "。"]])
+
+
+class ParallelTests(unittest.TestCase):
+    def test_balanced_and_selective_controls(self):
+        from corpus.parallel import conditions, views
+        _, family = script_tools(SOURCE)
+        t = Lexicon(SOURCE).decode("发。", SENTENCE)
+        row = {**ROW, "family": family("发。"), "issues": [], "tokens": t}
+        self.assertEqual(views(row, family)[0]["text"], "髮。")
+        self.assertEqual(views(row, family)[0]["tokens"][0]["entry"], t[0]["entry"])
+        self.assertEqual(row["tokens"][0]["w"], "发")
+        other = {**row, "text": "手", "family": family("手"),
+                 "tokens": [{"w": "手", "simplified": "手", "traditional": "手"}]}
+        stats, variants = conditions([row, other], family)
+        self.assertEqual(stats["traditional"], 1)
+        self.assertEqual([len(o[0]) for o in variants.values()], [2, 3, 3, 4, 4])
+        self.assertEqual(variants["paired"][1], 0.5)
+        with self.assertRaises(ValueError):
+            views({**row, "split": "diagnostic"}, family)
+
+    def test_paired_differences(self):
+        from corpus.parallel import paired_interval
+        ref, other = [["打算"]], [["打", "算"]]
+        self.assertEqual(paired_interval(ref, other, ref, samples=100), [1, 1])
+        self.assertEqual(paired_interval(ref, ref, ref, samples=100), [0, 0])

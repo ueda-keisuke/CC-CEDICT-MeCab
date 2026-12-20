@@ -114,9 +114,14 @@ def validate_generation(seed, learned):
 
 
 def train(source, annotations, records, out, cost):
+    sentences = list(complete_sentences(read_rows(annotations), source.rows.values()))
+    return fit(source, sentences, records, out, cost)
+
+
+def fit(source, sentences, records, out, cost):
+    """Fit already checked sentences. Only parallel.py intentionally repeats families."""
     if not math.isfinite(cost) or cost <= 0:
         raise ValueError("Cost must be finite and positive")
-    sentences = list(complete_sentences(read_rows(annotations), source.rows.values()))
     if not sentences:
         raise ValueError("No complete training sentences")
     out.mkdir(parents=True, exist_ok=False)

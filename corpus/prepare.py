@@ -29,6 +29,8 @@ def ud(path):
                 continue
             f = line.split("\t")
             if f[0].isdigit():
+                if int(f[0]) != len(tokens) + 1 or len(f) != 10:
+                    raise ValueError("Expected consecutive integer IDs and ten CoNLL-U fields")
                 misc = dict(m.split("=", 1) for m in f[9].split("|") if "=" in m)
                 tokens.append((f[1], f[3], f[4], misc.get("Translit", ""), f[6], f[7]))
         key = headers["parallel_id"]

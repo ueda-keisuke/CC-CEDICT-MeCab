@@ -48,6 +48,25 @@ def complete_sentences(rows, source):
         yield r
 
 
+def syntax(words):
+    """Read dependents from one UD tree. No object is not proof of intransitivity."""
+    complements = defaultdict(set)
+    classifiers = defaultdict(list)
+    for token in words:
+        head, dep = int(token[4]), token[5]
+        if not 0 <= head <= len(words):
+            raise ValueError("Invalid UD head")
+        if not head:
+            continue
+        if dep in ("obj", "iobj", "xcomp", "ccomp"):
+            complements[head].add(dep)
+        if dep == "clf":
+            number = words[head - 1]
+            if number[5] in ("nummod", "det") and int(number[4]):
+                classifiers[int(number[4])].append(token[0])
+    return complements, classifiers
+
+
 def count(source, sentences, a, b):
     if a.keys() != b.keys() or not all(key.startswith("zhgsd/train") for key in a):
         raise ValueError("Expected aligned GSD training families")
@@ -61,13 +80,18 @@ def count(source, sentences, a, b):
         if len(words) != len(other):
             stats["skipped_families"] += 1
             continue
-        for left, right in zip(words, other):
+        complements, classifiers = syntax(words)
+        for index, (left, right) in enumerate(zip(words, other), 1):
             candidates = pairs.get((left[0], right[0]), ())
             if len(candidates) != 1 or left[1] != right[1]:
                 stats["unassigned_gsd"] += 1
                 continue
             key = entry_id(as_entry(candidates[0]))
             counts[key]["gsd_upos"][left[1]] += 1
+            if left[1] == "VERB" and complements[index]:
+                counts[key]["gsd_complements"]["+".join(sorted(complements[index]))] += 1
+            if classifiers[index]:
+                counts[key]["gsd_classifiers"].update(classifiers[index])
             stats["assigned_gsd"] += 1
     for row in complete_sentences(sentences, source):
         tokens = row["tokens"]
@@ -89,7 +113,8 @@ def hints(evidence):
     # Only weak, repeated observations are sent to the model. Never feed back
     # generated usages as dictionary evidence or force an unobserved sense out.
     return {source: {k: n for k, n in sorted(evidence[source].items()) if n >= 2}
-            for source in ("gsd_upos", "teacher") if max(evidence.get(source, {}).values(), default=0) >= 2}
+            for source in ("gsd_upos", "teacher", "gsd_complements", "gsd_classifiers")
+            if max(evidence.get(source, {}).values(), default=0) >= 2}
 
 
 if __name__ == "__main__":
