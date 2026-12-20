@@ -7,7 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from corpus.prepare import pair_stats, script_tools, select
-from corpus.teacher import Lexicon, annotate, report, write_corpus
+from corpus.grammar import lattice
+from corpus.teacher import TAGS, Lexicon, annotate, report, write_corpus
 from pos.cache import Cache
 
 SOURCE = [
@@ -92,6 +93,21 @@ class CacheTests(unittest.TestCase):
 
 
 class SentenceTests(unittest.TestCase):
+    def test_grammar_paths_preserve_order_and_bind_readings(self):
+        grammar = lattice("手发。", Lexicon(SOURCE), TAGS)
+        rules = dict(line.split(" ::= ", 1) for line in grammar.splitlines())
+        self.assertNotIn(":SEP", rules["one"])
+        self.assertIn(":SEP", rules["multi"])
+        self.assertNotIn("fa4", rules["s0"])
+        self.assertIn("fa4", rules["s1"])
+        self.assertIn("fa1", rules["s1"])
+        self.assertTrue(rules["s1"].endswith(" s2"))
+        self.assertIn("PUNCT", rules["s2"])
+        self.assertNotIn("PUNCT", rules["multi"])
+        self.assertNotIn("s3", rules)
+        with self.assertRaises(ValueError):
+            lattice('a"', Lexicon(SOURCE), TAGS)
+
     def test_surface_and_reading(self):
         lex = Lexicon(SOURCE)
         options = lex.request("手复。")[0]["readings"]

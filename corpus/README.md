@@ -107,3 +107,24 @@ GSD は両表記に完全一致する原本が一つで、両側で UPOS も同�
 Qwen4 の注釈は、訓練文を復元できて読み・字形・原本 ID が一致したものから
 表記、品詞と形態、前後の品詞を数える。集計単位は語義ごとの頻度より粗い。
 訓練用の例文から新しい意味を自動的に確定しない。
+
+## 入力の順序を守る制約
+
+最初の実験で、自由な文字列を許す JSON Schema では「一／套」の直後に同じ「一套」を
+生成する例があった。[llama.cpp の GBNF](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md)
+を使い、[入力の文字位置を状態とする規則](grammar.py)も実装した。
+句読点は単独の PUNCT。既知語はその表記だけの読みから選び、未知の連続語は4文字まで許す。
+単字の離合詞を禁止する。未知語と複数の読みから選べない語は引き続き確認対象。
+対応は指定の漢字と句読点、1～64文字。全ての文境界が妥当とは限らない。
+
+```sh
+python3 -m corpus.teacher work/grammar.sqlite work/corpus/train.jsonl work/grammar \
+  --grammar --reuse-ok work/teacher.sqlite --contrasts \
+  --socket "$PWD/work/q4.sock" --model "$model" --limit 340
+python3 -m corpus.evidence work/sources/zh_gsd-ud-train.conllu \
+  work/sources/zh_gsdsimp-ud-train.conllu work/grammar/annotations.jsonl work/combined.jsonl
+```
+
+`--reuse-ok` は元のキャッシュを再検査し、通った学習文をそのまま使う。
+診断40文は方式の比較用なので繰り返し測る。追加の指示も異なるため、差は文法単独の効果ではない。
+初回からこの制約を使うなら `--grammar` だけを指定し、再実行時は同じキャッシュを使う。

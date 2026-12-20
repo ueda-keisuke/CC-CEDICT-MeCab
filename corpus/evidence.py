@@ -8,10 +8,10 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from pos.annotation import entry_id, features
+from pos.annotation import as_entry, entry_id, features
 from pos.cache import pack
 from .prepare import entries, sha256, ud, write_rows
-from .teacher import as_entry, read_rows
+from .teacher import read_rows
 
 
 def complete_sentences(rows, source):

@@ -20,7 +20,11 @@ def parse_entry(line):
     match = ENTRY.fullmatch(line.rstrip("\r\n"))
     if not match:
         raise ValueError(f"Invalid source entry: {line!r}")
-    traditional, simplified, pinyin, definition = match.groups()
+    return as_entry(match.groups())
+
+
+def as_entry(row):
+    traditional, simplified, pinyin, definition = row
     parts = definition[:-1].split("/")
     if not all(parts):
         raise ValueError("Empty definition part")

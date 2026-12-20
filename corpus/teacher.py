@@ -5,18 +5,14 @@ import json
 import re
 import unicodedata
 from collections import Counter, defaultdict
+from contextlib import ExitStack
 from pathlib import Path
 
-from pos.annotation import HERE, INVENTORY, allowed_forms, entry_id, features, system_prompt
+from pos.annotation import HERE, INVENTORY, allowed_forms, as_entry, entry_id, features, system_prompt
 from pos.cache import Cache, arguments, pack
 from short_units import unit_plan
+from .grammar import GUIDE, lattice
 from .prepare import entries, write_rows
-
-
-def as_entry(row):
-    trad, simp, pin, gloss = row
-    return {"traditional": trad, "simplified": simp, "pinyin": pin,
-            "parts": {str(i): s for i, s in enumerate(gloss[:-1].split("/"), 1)}}
 
 
 def enum(values):
@@ -125,7 +121,7 @@ def contrasts():
                "expected": {"start": len(left), "w": w, "pinyin": pin, "tag": tag, "form": form}}
 
 
-def annotate(rows, cache, lex):
+def annotate(rows, cache, lex, *, constrained=False, previous=None):
     seen, seen_ids = set(), set()
     for row in rows:
         if row["split"] == "train":
@@ -138,11 +134,24 @@ def annotate(rows, cache, lex):
             raise ValueError("Duplicate sentence ID")
         seen_ids.add(row["id"])
         text = row["text"]
-        tokens, error = cache.resolve(row["id"], *lex.request(text), lambda a: lex.decode(text, a))
+        data, contract = lex.request(text)
+
+        def decode(answer):
+            return lex.decode(text, answer)
+
+        if previous is not None and row["split"] == "train":
+            saved, _ = previous.resolve(row["id"], data, contract, decode)
+            if saved and not any("issue" in t for t in saved):
+                yield {**row, "tokens": saved, "issues": [], "method": "schema"}
+                continue
+        if constrained:
+            contract = lattice(text, lex, TAGS)
+        tokens, error = cache.resolve(row["id"], data, contract, decode)
         issues = sorted({t["issue"] for t in tokens or [] if "issue" in t})
         if error:
             issues.append(error)
-        yield {**row, "tokens": tokens or [], "issues": issues}
+        yield {**row, "tokens": tokens or [], "issues": issues,
+               "method": "grammar" if constrained else "schema"}
 
 
 def mecab_line(t):
@@ -199,7 +208,11 @@ if __name__ == "__main__":
     p.add_argument("train", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--contrasts", action="store_true")
+    p.add_argument("--grammar", action="store_true", help="constrain the output to paths through the text")
+    p.add_argument("--reuse-ok", type=Path, help="reuse complete training rows from a schema cache")
     args = p.parse_args()
+    if args.reuse_ok and not args.grammar:
+        p.error("--reuse-ok requires --grammar")
     args.out.mkdir(exist_ok=False, parents=True)
     lex = Lexicon(entries())
     system = system_prompt(Path(__file__).with_suffix(".md").resolve())
@@ -208,9 +221,18 @@ if __name__ == "__main__":
         p.error("Expected a training file")
     if args.contrasts:
         inputs.extend(contrasts())
-    with Cache(args, "corpus", system, 1024) as cache:
-        rows = list(annotate(inputs, cache, lex))
+    with ExitStack() as stack:
+        previous = None
+        if args.reuse_ok:
+            old = argparse.Namespace(cache=args.reuse_ok, limit=0, retry_failed=False, model=args.model)
+            previous = stack.enter_context(Cache(old, "corpus", system, 1024))
+        cache = stack.enter_context(Cache(args, "corpus", system + GUIDE if args.grammar else system, 1024))
+        if previous and previous.spec["model"] != cache.spec["model"]:
+            p.error("Cannot mix two teacher models")
+        rows = list(annotate(inputs, cache, lex, constrained=args.grammar, previous=previous))
         stats = {**report(rows), "usage": cache.stats, "model": cache.spec["model"]}
+        if previous:
+            stats["retained_training"] = sum(r["method"] == "schema" for r in rows)
     write_rows(args.out / "annotations.jsonl", rows)
     write_corpus(args.out / "train.txt", (r for r in rows if not r["issues"] and r["split"] == "train"))
     (args.out / "report.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")

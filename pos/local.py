@@ -31,10 +31,13 @@ def ask(path, system, entry, contract, *, max_tokens=1024):
             {"role": "user", "content": json.dumps(entry, ensure_ascii=False, separators=(",", ":"))},
         ],
         "temperature": 0, "seed": 17, "max_tokens": max_tokens, "cache_prompt": True,
-        "response_format": {"type": "json_schema", "json_schema": {
-            "name": "annotation", "strict": True, "schema": contract,
-        }},
     }
+    if isinstance(contract, str):
+        payload["grammar"] = contract
+    else:
+        payload["response_format"] = {"type": "json_schema", "json_schema": {
+            "name": "annotation", "strict": True, "schema": contract,
+        }}
     conn = LocalConnection(path)
     try:
         conn.request("POST", "/v1/chat/completions", json.dumps(payload).encode(),
