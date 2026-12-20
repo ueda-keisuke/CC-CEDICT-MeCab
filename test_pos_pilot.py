@@ -52,6 +52,11 @@ class PilotTest(unittest.TestCase):
             self.assertIn("{traditional} {simplified} [{pinyin}]".format(**entry)
                           + f" /{gloss}/", pool)
             excluded.add(entry["traditional"])
+        keyed = system_prompt("by_part.md").split("Examples:\n")[1].splitlines()
+        for line in keyed[::2]:
+            raw = re.sub(r" (\d+)\. ", lambda m: " /" if m[1] == "1" else "/", line)
+            self.assertIn(raw + "/", pool)
+            excluded.add(raw.split(" ")[0])
         selected = []
         for case in self.samples.values():
             if case["group"] == "sample":
@@ -183,6 +188,38 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(changed["scores"]["candidate"]["exact"], 99)
         self.assertEqual(changed["differences"][0]["id"], key)
         self.assertLess(changed["scores"]["upos"]["recall"], 1)
+
+    def test_group_order_and_output_keys(self):
+        requests = {key: (key, {"type": "object"}) for key in "cafedb"}
+        forward = list(local.groups(requests, "forward"))
+        reverse = list(local.groups(requests, "reverse"))
+        self.assertEqual([keys for keys, _ in forward], [list("abcde"), ["f"]])
+        self.assertEqual([keys for keys, _ in reverse], [list("edcba"), ["f"]])
+        for keys, (inputs, contract) in reverse:
+            self.assertEqual(list(inputs.values()), keys)
+            self.assertEqual(contract["required"], list(inputs))
+            self.assertEqual(list(contract["properties"]), list(inputs))
+            raw = json.dumps(dict(reversed(list(inputs.items()))))
+            self.assertEqual(local.unpack(raw, "stop", len(keys), True), keys)
+        for raw in ['{"A":1}', '{"A":1,"A":2,"B":3}', '{"B":2,"C":3}', '[]']:
+            with self.assertRaises(ValueError):
+                local.unpack(raw, "stop", 2, True)
+
+    @patch("pos.local.ask")
+    def test_grouped_run_validates_individual_records(self, ask):
+        items = {k: v for k, v in self.samples.items()
+                 if v["source"].startswith(("北京 ", "老師 ", "孔子 "))}
+        response = {"C": {"review": [], "1": [{"tag": "NOUN.COMMON", "form": "WORD"}]},
+                    "A": {}, "B": {"review": [], "1": [{"tag": "NOUN.TIME", "form": "WORD"}]}}
+        ask.return_value = json.dumps(response), "stop", {"prompt_tokens": 5, "completion_tokens": 4}
+        with redirect_stdout(io.StringIO()):
+            result, answers = local.run(items, self.root / "unused.sock", self.root / "groups",
+                                        True, "reverse")
+        a, b, c = sorted(items, reverse=True)
+        self.assertEqual(result["usage"]["calls"], 1)
+        self.assertEqual(set(result["errors"]), {a})
+        self.assertEqual(answers[b]["analyses"][0]["tag"], "NOUN.TIME")
+        self.assertEqual(answers[c]["analyses"][0]["tag"], "NOUN.COMMON")
 
     def test_preview(self):
         directory = self.root / "preview"

@@ -1,4 +1,4 @@
-"""Run the pilot against llama-server over a local Unix socket, one entry per call."""
+"""Run the pilot against llama-server over a local Unix socket."""
 
 import argparse
 import http.client
@@ -49,47 +49,100 @@ def ask(path, system, entry, contract):
     return choice["message"]["content"], choice["finish_reason"], data["usage"]
 
 
-def run(samples, path, output, keyed):
+GROUP_GUIDE = """The input contains independent records under letter keys A through E
+(or a subset). Apply the following instructions independently to EACH record.
+Return one object with the same letter keys, each holding its complete answer.
+Do not borrow senses, readings, part numbers or candidates between records.
+
+"""
+
+
+def groups(pending, order):
+    if not order:
+        for key, plan in pending.items():
+            yield [key], plan
+        return
+
+    # Use stable IDs to avoid grouping by difficulty, reading or part of speech.
+    keys = sorted(pending)
+    for start in range(0, len(keys), 5):
+        batch = keys[start:start + 5]
+        if order == "reverse":
+            batch.reverse()
+        inputs, fields = {}, {}
+        for name, key in zip("ABCDE", batch):
+            inputs[name], fields[name] = pending[key]
+        yield batch, (inputs, {
+            "type": "object", "properties": fields, "required": list(fields),
+            "additionalProperties": False,
+        })
+
+
+def unpack(raw, finish, group_size, grouped):
+    if finish != "stop":
+        raise ValueError(f"Incomplete generation: {finish}")
+    response = json.loads(raw, object_pairs_hook=unique_fields)
+    if not grouped:
+        return [response]
+    names = "ABCDE"[:group_size]
+    if not isinstance(response, dict) or set(response) != set(names):
+        raise ValueError("Response must have exactly the requested letter keys")
+    return [response[name] for name in names]
+
+
+def run(samples, path, output, keyed, order=None):
+    if order and (not keyed or order not in ("forward", "reverse")):
+        raise ValueError("The grouping experiment requires --by-part and a valid order")
     output.mkdir(parents=True, exist_ok=False)
     system = system_prompt("by_part.md" if keyed else "prompt.md")
+    if order:
+        system = GROUP_GUIDE + system
     (output / "system.txt").write_text(system, encoding="utf-8")
     answers, errors = {}, {}
     rule_only = set()
     usage = Counter()
+    pending = {}
+    for key, case in samples.items():
+        entry = parse_entry(case["source"])
+        plan = by_part.request(entry) if keyed else (entry, schema())
+        if plan is None:
+            answers[key] = by_part.normalize(entry)
+            usage["rule_only"] += 1
+            rule_only.add(key)
+        else:
+            pending[key] = plan
     with (output / "answers.jsonl").open("w", encoding="utf-8") as out:
-        for n, (key, case) in enumerate(samples.items(), 1):
-            entry = parse_entry(case["source"])
-            plan = by_part.request(entry) if keyed else (entry, schema())
-            if plan is None:
-                answers[key] = by_part.normalize(entry)
-                usage["rule_only"] += 1
-                rule_only.add(key)
-                continue
-
+        for keys, plan in groups(pending, order):
             raw, finish, tokens = ask(path, system, *plan)
             usage["calls"] += 1
             for name in ("prompt_tokens", "completion_tokens"):
                 usage[name] += tokens[name]
             try:
-                if finish != "stop":
-                    raise ValueError(f"Incomplete generation: {finish}")
-                response = json.loads(raw, object_pairs_hook=unique_fields)
-                if keyed:
-                    answers[key] = by_part.normalize(entry, response)
-                else:
-                    validate(entry, response)
-                    answers[key] = response
-                print(json.dumps({"id": key, "answer": response}, ensure_ascii=False),
-                      file=out, flush=True)
+                responses = unpack(raw, finish, len(keys), order)
             except ValueError as exc:
-                errors[key] = str(exc)
-            print(f"{n}/{len(samples)} {key} {errors.get(key, 'ok')}", flush=True)
+                errors.update(dict.fromkeys(keys, str(exc)))
+                continue
+            for key, response in zip(keys, responses):
+                entry = parse_entry(samples[key]["source"])
+                try:
+                    if keyed:
+                        answers[key] = by_part.normalize(entry, response)
+                    else:
+                        validate(entry, response)
+                        answers[key] = response
+                    print(json.dumps({"id": key, "answer": response}, ensure_ascii=False),
+                          file=out, flush=True)
+                except ValueError as exc:
+                    errors[key] = str(exc)
+                n = len(answers) + len(errors)
+                print(f"{n}/{len(samples)} {key} {errors.get(key, 'ok')}", flush=True)
 
     # Keep invalid responses visible. Only compute micro scores on validated records.
     valid = {k: samples[k] for k in answers}
     sent_valid = {k: case for k, case in valid.items() if k not in rule_only}
     result = {
         "total": len(samples), "valid": len(valid), "errors": errors, "usage": usage,
+        "groups_of_five": order,
         "scores_on_valid_calls": compare(sent_valid, answers)["scores"],
         "comparison_of_valid": compare(valid, answers),
     }
@@ -101,9 +154,13 @@ if __name__ == "__main__":
     parser.add_argument("socket", type=Path, help="path to the llama-server .sock")
     parser.add_argument("output", type=Path, help="new output directory")
     parser.add_argument("--by-part", action="store_true", help="constrain output per gloss")
+    parser.add_argument("--groups-of-five", choices=("forward", "reverse"),
+                        help="compare five records per prompt, ordered by ID within each group")
     args = parser.parse_args()
+    if args.groups_of_five and not args.by_part:
+        parser.error("--groups-of-five requires --by-part")
     samples = cases()
-    report, answers = run(samples, args.socket, args.output, args.by_part)
+    report, answers = run(samples, args.socket, args.output, args.by_part, args.groups_of_five)
     report["contrasts"] = contrast_coverage(samples, answers)
     (args.output / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

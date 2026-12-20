@@ -31,6 +31,9 @@ First identify the grammatical function, then the form of each sense.
   or modifier can intervene before its internal object (跳舞 → 跳了兩支舞).
   A complete resultative verb such as 找到 is VERB.MAIN + WORD. Use VERB.DIR
   and VERB.RESULT only when the headword itself follows another predicate.
+  雙音節動詞先試「離合」：動詞和內部賓語之間可自然插入「了、過、一次、
+  一個」等且詞義不變，標 SEP，如洗了個澡。只可插入「得、不」的動補式
+  仍用 WORD，如找不到。不要按英語譯文的結構判斷。
 - For an idiom, classify the figurative meaning in a sentence. An action
   takes VERB.MAIN + IDIOM, a property ADJ.QUAL + IDIOM, and so on. Keep IDIOM
   on synonymous parts. Reserve X.FIXED for a whole utterance with no single
@@ -54,3 +57,7 @@ Examples:
 {"1":[{"tag":"PROPN.NAME.PLACE","form":"WORD"}],"review":[]}
 愉快 愉快 [yu2 kuai4] 1. cheerful; happy; pleasant; delighted
 {"1":[{"tag":"ADJ.QUAL","form":"WORD"}],"review":[]}
+洗澡 洗澡 [xi3 zao3] 1. to bathe 2. to take a shower
+{"1":[{"tag":"VERB.MAIN","form":"SEP"}],"2":[{"tag":"VERB.MAIN","form":"SEP"}],"review":[]}
+找到 找到 [zhao3 dao4] 1. to find
+{"1":[{"tag":"VERB.MAIN","form":"WORD"}],"review":[]}
