@@ -7,9 +7,10 @@ from collections import Counter
 from pathlib import Path
 
 from pos.annotation import HERE
-from pos.segments import analyze, decode, scores
+from pos.segments import analyze, conllu_sentences, decode, scores
 from word_context import MODEL, read
 from .correct import DATA, load, project
+from .evaluate import evaluate
 from .heldout import oov
 from .parallel import paired_interval
 from .polyphones import examples
@@ -25,6 +26,16 @@ def frozen(directory, name):
         if sha256(path / f) != checksum:
             raise ValueError("Dictionary changed after model selection")
     return path, report
+
+
+def combined_checks(path, dev):
+    """Check the final dictionary after merging the POS and lexical connections."""
+    checks = evaluate(path, list(conllu_sentences(dev)))
+    checks["contrast"].pop("misses")
+    for name in ("dev", "test", "check", "probe"):
+        gold = load(DATA / (name + ".txt"))
+        checks["correction_" + name] = scores(gold, analyze(path, gold))
+    return checks
 
 
 def independent(directory, annotations, source):
@@ -91,7 +102,11 @@ def compare(directory, small, large, annotations):
                          "training": report["training"]["1.0"]}
         with tempfile.TemporaryDirectory() as tmp:
             combined = Path(tmp) / "combined"
-            project(trial / "selected", combined, read())
+            setup = project(trial / "selected", combined, read())
+            setups[label]["combined"] = {
+                **setup, "checks": combined_checks(combined, directory / "zh_gsd-ud-dev.conllu"),
+                "sha256": {f: sha256(combined / f) for f in report["dictionary_sha256"]["selected"]},
+            }
             predictions[label + "_combined"] = analyze(combined, gold)
     for key in ("fixed", "answers", "weight"):
         if setups["small"][key] != setups["large"][key]:

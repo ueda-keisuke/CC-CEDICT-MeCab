@@ -1,0 +1,137 @@
+{
+  "sources": {
+    "source_sha256": {
+      "zh_gsd-ud-train.conllu": "e49c17c615b3492073825a5c2abcd68b5087d58686db0f314553ba103d3c65e9",
+      "zh_gsdsimp-ud-train.conllu": "afa9d230acde5173c779d9a1b270a1da0c2174df47fbc74151c4c9958d113d02",
+      "cmn_sentences_detailed.tsv.bz2": "7e80ae8132ad6891a9c4e5effeee88003d28597da9902618827200a499433d4b",
+      "zh_gsd-ud-dev.conllu": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68",
+      "zh_gsdsimp-ud-dev.conllu": "bd494a95dc3ba35005141daf44f35f51b5bc3497c6921fc2af419313e01857b1",
+      "zh_gsd-ud-test.conllu": "0ec6919aa6250a754f623ba4ac456879385f9f2c8a217dc40a3ae5653ac14cbb",
+      "zh_gsdsimp-ud-test.conllu": "5af5c5b74afb334f2d4f6e95e32764a22569c809726edaa2be59761616452f0b",
+      "zh_pud-ud-test.conllu": "38ad4f76224567a275f3492a87a9b7ed91690b8f0959ee4eabac0ae022d6cf41"
+    },
+    "paired": {
+      "families": 3997,
+      "tokens": 98614,
+      "upos_disagreements": 15,
+      "changed_tokens": 35692,
+      "unique": 25755,
+      "no_pair": 3869,
+      "multiple": 6068,
+      "changed_sentences": 3988
+    },
+    "tatoeba": {
+      "input": 89484,
+      "mixed": 220,
+      "blocked": 1,
+      "eligible_families": 72532,
+      "train_hans": 400,
+      "train_hant": 400,
+      "holdout_hant": 20,
+      "holdout_hans": 20,
+      "train_shared": 400,
+      "holdout_shared": 20
+    }
+  },
+  "teacher": {
+    "training": {
+      "sentences": 1200,
+      "segmented": 1200,
+      "tokens": 9124,
+      "complete": 1082,
+      "complete_tokens": 8240
+    },
+    "token_issues": {
+      "oov": 129
+    },
+    "complete_by_script": {
+      "hans": 370,
+      "hant": 345,
+      "shared": 367
+    },
+    "diagnostic": {
+      "total": 40,
+      "boundaries": 37,
+      "tag": 32,
+      "form": 35,
+      "pinyin": 35,
+      "all": 29
+    },
+    "usage": {
+      "reused": 123,
+      "calls": 900,
+      "prompt_tokens": 1380809,
+      "completion_tokens": 104922
+    },
+    "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/12288",
+    "retained_training": 217
+  },
+  "screen": {
+    "training": {
+      "sentences": 1200,
+      "segmented": 1200,
+      "tokens": 9124,
+      "complete": 1049,
+      "complete_tokens": 7914
+    },
+    "token_issues": {
+      "oov": 129,
+      "gloss_conflict": 39
+    },
+    "complete_by_script": {
+      "hans": 358,
+      "hant": 332,
+      "shared": 359
+    },
+    "diagnostic": {
+      "total": 40,
+      "boundaries": 37,
+      "tag": 32,
+      "form": 35,
+      "pinyin": 35,
+      "all": 29
+    }
+  },
+  "annotations_sha256": "0c9f7c4de9d405b5931e8f5d019ddebae422a04cab6f07f43bc4a4bdc3f63e7a",
+  "evidence": {
+    "counts": {
+      "assigned_gsd": 56275,
+      "unassigned_gsd": 42339,
+      "assigned_teacher": 6727,
+      "entries_with_evidence": 11645,
+      "entries_with_teacher": 1854
+    },
+    "sha256": "cb33c61601e3f8bcfbad1b788df98b41151f355a18de9045aeba8db63bea503f"
+  },
+  "rejoin": {
+    "answers_sha256": "35eeab81f49e3d6a7446ad8d3a3429fadb6d7b251e3a3533c4f11ddfea213847",
+    "changes": {
+      "observations": 60,
+      "checks": 10
+    },
+    "previous_reviews": 45,
+    "scope": "pilot",
+    "usage": {
+      "reused": 121,
+      "new_evidence": 51,
+      "fixed": 11
+    },
+    "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/12288",
+    "config_digest": "d986fddc88c7524a69cf89aea1ca0028d0c4fca6d203b5f56513ca3235b64a76",
+    "selected": 132,
+    "unavailable": 0,
+    "review_queue": {
+      "entries": 49,
+      "source_region": 2,
+      "teacher_pos": 10,
+      "repeated_collocation": 7,
+      "gsd_pos": 14,
+      "repeated_example": 11,
+      "short_units": 1,
+      "gsd_complement": 5,
+      "unresolved": 6,
+      "self_synonym": 1,
+      "conflicting_relations": 1
+    }
+  }
+}
