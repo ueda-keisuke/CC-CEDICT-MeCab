@@ -40,14 +40,14 @@ share parts. Use each review code at most once. Prefer deferral to fabrication.
    is X.MORPH + BOUND. Explicit affixes use X.AFFIX + PREFIX or SUFFIX.
    Use SEP only for VERB.MAIN with conventional internal insertion of aspect
    or a modifier (跳舞 → 跳了舞). Potential 得/不 insertion alone is insufficient.
-   Mark idioms by function
-   plus IDIOM, not by length. X.FIXED is only for an entire saying (IDIOM or
-   PHRASE). Never use X as a fallback for uncertainty.
-4. A nominal head can be PRON, a noun modifier DET. A localizer following
-   a noun is ADP.POST, an independent place NOUN.LOC. Distinguish a lexical
-   predicate from a coverb. A noun followed by a spatial marker (桌上)
-   takes ADP.POST even when glossed as a noun suffix. Long passive with agent is ADP.PASS, short
-   passive AUX.PASS. Coordination joins peers. Subordination embeds a clause.
+   Mark idioms by function plus IDIOM, not by length. X.FIXED is only for
+   an entire saying (IDIOM or PHRASE). Never use X to express uncertainty.
+4. A demonstrative or interrogative can head a phrase (PRON) or determine a
+   noun (DET). Personal and reflexive possessors remain pronouns. A localizer
+   after a noun (上 in 桌上) is ADP.POST even when glossed as a noun suffix.
+   An independent place noun is NOUN.LOC. Distinguish a lexical predicate
+   from a coverb. Long passive with agent is ADP.PASS, short passive AUX.PASS.
+   Coordination joins peers. Subordination embeds a clause.
 5. Use AUX.COP for nominal predication, AUX.MODAL before another predicate,
    an AUX.ASPECT subtype for postverbal aspect, ADV.TIME for preverbal progressive.
    Keep sentence-final change of state separate from perfective aspect.

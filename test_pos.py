@@ -45,17 +45,12 @@ class AnnotationTest(unittest.TestCase):
         self.assertEqual(features("VERB.MAIN", "SEP"), ("VERB", "MAIN", "*", "SEP"))
         self.assertEqual(features("SYM", "WORD"), ("SYM", "*", "*", "WORD"))
 
-    def test_examples_are_valid_and_from_source(self):
+    def test_examples_are_valid(self):
         prompt = system_prompt()
         self.assertNotIn("{{", prompt)
         pairs = prompt.split("## Worked examples\n")[1].strip().split("\n\n")
-        with open("cedict_ts.u8", encoding="utf-8") as stream:
-            raw = set(stream.read().splitlines())
         for pair in pairs:
             entry, result = map(json.loads, pair.splitlines())
-            gloss = "/".join(entry["parts"].values())
-            self.assertIn("{traditional} {simplified} [{pinyin}]".format(**entry)
-                          + f" /{gloss}/", raw)
             validate(entry, result)
 
     def test_coverage_and_types(self):

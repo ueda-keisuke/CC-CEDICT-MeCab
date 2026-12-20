@@ -1,0 +1,159 @@
+"""Export blind inputs, compare annotations or build an isolated MeCab fixture."""
+
+import argparse
+import csv
+import io
+import json
+import shutil
+from collections import Counter
+from pathlib import Path
+
+from cedict_to_csv import ENTRY, convert
+
+from .annotation import HERE, INVENTORY, entry_id, features, parse_entry, schema, system_prompt, validate
+
+
+def cases():
+    result = {}
+    with (HERE / "pilot.jsonl").open(encoding="utf-8") as stream:
+        for line in stream:
+            case = json.loads(line)
+            entry = parse_entry(case["source"])
+            key = entry_id(entry)
+            if key in result:
+                raise ValueError(f"Duplicate pilot entry {key}")
+            validate(entry, case["expected"])
+            result[key] = case
+    return result
+
+
+def export(samples, directory):
+    directory.mkdir(parents=True, exist_ok=False)
+    (directory / "system.txt").write_text(system_prompt(), encoding="utf-8")
+    (directory / "schema.json").write_text(json.dumps(schema(), indent=2) + "\n", encoding="utf-8")
+    with (directory / "inputs.jsonl").open("w", encoding="utf-8") as out:
+        for key, case in samples.items():
+            request = {"id": key, "input": parse_entry(case["source"])}
+            print(json.dumps(request, ensure_ascii=False), file=out)
+
+
+def preview(samples, directory):
+    # Use the Phase 0 converter to preserve the CSV layout and both surfaces.
+    directory.mkdir(parents=True, exist_ok=False)
+    by_entry = {}
+    source = io.StringIO()
+    print(f"#! entries={len(samples)}", file=source)
+    for case in samples.values():
+        line = case["source"]
+        print(line, file=source)
+        traditional, simplified, pinyin, definition = ENTRY.fullmatch(line).groups()
+        by_entry[pinyin, traditional, simplified, definition] = case["expected"]["analyses"]
+    source.seek(0)
+    base = io.StringIO()
+    convert(source, base)
+    base.seek(0)
+    with (directory / "cedict.csv").open("w", encoding="utf-8", newline="") as out:
+        writer = csv.writer(out, lineterminator="\n")
+        for row in csv.reader(base):
+            analyses = by_entry[tuple(row[8:])]
+            if not analyses:
+                writer.writerow(row)  # deferred reference, keep its untagged row
+            for item in analyses:
+                row[4:8] = features(item["tag"], item["form"])
+                writer.writerow(row)
+    for name in ("char.def", "unk.def", "matrix.def", "dicrc"):
+        shutil.copyfile(HERE.parent / name, directory / name)
+
+
+def unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate JSON field")
+    return result
+
+
+def predictions(samples, path):
+    result = {}
+    with path.open(encoding="utf-8") as stream:
+        for n, line in enumerate(stream, 1):
+            try:
+                row = json.loads(line, object_pairs_hook=unique_fields)
+                if not isinstance(row, dict) or set(row) != {"id", "answer"}:
+                    raise ValueError("Expected id and answer")
+                key = row["id"]
+                if not isinstance(key, str) or key not in samples or key in result:
+                    raise ValueError(f"Unknown or duplicate ID: {key}")
+                validate(parse_entry(samples[key]["source"]), row["answer"])
+                result[key] = row["answer"]
+            except ValueError as exc:
+                raise ValueError(f"{path}:{n}: {exc}") from exc
+    missing = samples.keys() - result.keys()
+    if missing:
+        raise ValueError(f"Missing {len(missing)} answers, e.g. {min(missing)}")
+    return result
+
+
+def labels(answer):
+    candidates = {(a["tag"], a["form"]) for a in answer["analyses"]}
+    evidence = {(a["tag"], a["form"], i) for a in answer["analyses"] for i in a["parts"]}
+    for kind in ("notes", "unresolved"):
+        evidence.update((kind, i) for i in answer[kind])
+    return {
+        "upos": {t.split(".")[0] for t, _ in candidates},
+        "candidate": candidates,
+        "evidence": evidence,
+        "review": set(answer["review"]),
+    }
+
+
+def compare(samples, answers):
+    """Micro scores pool (entry ID, label) pairs. Ordering never matters."""
+    counts = {level: Counter() for level in ("upos", "candidate", "evidence", "review")}
+    differences = []
+    for key, case in samples.items():
+        expected, actual = labels(case["expected"]), labels(answers[key])
+        changed = {}
+        for level, c in counts.items():
+            ref, pred = expected[level], actual[level]
+            c["tp"] += len(ref & pred)
+            c["fp"] += len(pred - ref)
+            c["fn"] += len(ref - pred)
+            c["exact"] += int(ref == pred)
+            if ref != pred:
+                changed[level] = {"missing": sorted(ref - pred), "extra": sorted(pred - ref)}
+        if changed:
+            differences.append({"id": key, "group": case["group"],
+                                "headword": case["source"].split(" /")[0], "diff": changed})
+
+    report = {}
+    for level, c in counts.items():
+        tp, fp, fn = c["tp"], c["fp"], c["fn"]
+        report[level] = {
+            "exact": c["exact"], "total": len(samples),
+            "precision": tp / (tp + fp) if tp + fp else None,
+            "recall": tp / (tp + fn) if tp + fn else None,
+            "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None,
+        }
+    return {"scores": report, "differences": differences}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["export", "preview", "score"])
+    parser.add_argument("path", type=Path, help="new directory, or predictions JSONL for score")
+    args = parser.parse_args()
+    try:
+        samples = cases()
+        if args.action == "score":
+            result = compare(samples, predictions(samples, args.path))
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            action = export if args.action == "export" else preview
+            action(samples, args.path)
+            print(f"{INVENTORY['version']}: {len(samples)} entries -> {args.path}")
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
