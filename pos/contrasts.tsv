@@ -1,0 +1,41 @@
+sentence	pinyin	tag	form
+他在[研究]生命的起源。	yan2 jiu1	VERB.MAIN	WORD
+這項[研究]很重要。	yan2 jiu1	NOUN.COMMON	WORD
+她是[研究生]。	yan2 jiu1 sheng1	NOUN.COMMON.HUMAN	WORD
+她的新[打算]是什麼？	da3 suan4	NOUN.COMMON	WORD
+她[打算]搬家。	da3 suan4	VERB.MAIN	WORD
+他把地址寫成三[行]。	hang2	NOUN.CLF.NOM	WORD
+这样办[行]吗？	xing2	ADJ.QUAL	WORD
+這是我的飲食[觀]。	guan1	NOUN.COMMON	WORD
+仰[觀]天象。	guan1	VERB.MAIN	WORD
+山上有一座道[观]。	guan4	NOUN.COMMON	WORD
+她[发]了一封信。	fa1	VERB.MAIN	WORD
+他有一头白[发]。	fa4	NOUN.COMMON	WORD
+[蘋果]發布了新手機。	Ping2 guo3	PROPN.NAME.ORG	WORD
+我買了三顆[蘋果]。	ping2 guo3	NOUN.COMMON	WORD
+這本書很[好]。	hao3	ADJ.QUAL	WORD
+他[好]讀書。	hao4	VERB.MAIN	WORD
+我[在]北京。	zai4	VERB.MAIN	WORD
+我[在]北京工作。	zai4	ADP.PREP	WORD
+我[在]看書。	zai4	ADV.TIME	WORD
+他看[了]三本書。	le5	AUX.ASPECT.PERF	WORD
+天冷[了]。	le5	PART.FINAL	WORD
+這句話我忘不[了]。	liao3	VERB.RESULT	WORD
+他去[过]上海。	guo5	AUX.ASPECT.EXP	WORD
+我们明天[过]河。	guo4	VERB.MAIN	WORD
+他[的]書不見了。	de5	PART.STRUCT.ATTR	WORD
+他安靜[地]看書。	de5	PART.STRUCT.ADV	WORD
+她跑[得]很快。	de5	PART.STRUCT.COMP	WORD
+你[得]先買票。	dei3	AUX.MODAL	WORD
+他[把]書放下了。	ba3	ADP.DISPOSAL	WORD
+他買了一[把]傘。	ba3	NOUN.CLF.NOM	WORD
+窗戶[被]小明打破了。	bei4	ADP.PASS	WORD
+窗戶[被]打破了。	bei4	AUX.PASS	WORD
+他[會]游泳。	hui4	AUX.MODAL	WORD
+下午有個[會]。	hui4	NOUN.COMMON	WORD
+[這]是我的。	zhe4	PRON.DEM	WORD
+[這]本書是我的。	zhe4	DET.DEM	BOUND
+我們明天[見面]。	jian4 mian4	VERB.MAIN	SEP
+他已經[睡覺]了。	shui4 jiao4	VERB.MAIN	SEP
+我[看見]他了。	kan4 jian4	VERB.MAIN	WORD
+別再[畫蛇添足]了。	hua4 she2 tian1 zu2	VERB.MAIN	IDIOM

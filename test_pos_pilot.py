@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from pos import by_part, local
 from pos.annotation import HERE, entry_id, parse_entry, system_prompt
-from pos.pilot import cases, compare, export, predictions, preview
+from pos.pilot import cases, compare, contrast_coverage, export, predictions, preview
 
 
 class PilotTest(unittest.TestCase):
@@ -122,7 +122,7 @@ class PilotTest(unittest.TestCase):
         ask.side_effect = [("{}", "stop", tokens), (answer, "stop", tokens),
                            ("{}", "length", tokens)]
         with redirect_stdout(io.StringIO()):
-            report = local.run(items, self.root / "unused.sock", self.root / "run", True)
+            report, _ = local.run(items, self.root / "unused.sock", self.root / "run", True)
         self.assertEqual(report["total"], 4)
         self.assertEqual(report["valid"], 2)
         self.assertEqual(len(report["errors"]), 2)
@@ -169,6 +169,16 @@ class PilotTest(unittest.TestCase):
         for row in rows:
             four[row[0], *row[4:8]].add(row[8])
         self.assertEqual(four["觀", "NOUN", "COMMON", "*", "WORD"], {"guan1", "guan4"})
+
+    def test_contrasts_require_the_correct_reading_and_role(self):
+        proposals = {key: c["expected"] for key, c in self.samples.items()}
+        coverage = contrast_coverage(self.samples, proposals)
+        self.assertEqual(coverage, {"retained": 40, "total": 40, "missing": []})
+        del proposals[next(k for k, c in self.samples.items()
+                           if c["source"].startswith("觀 观 [guan1]"))]
+        missing = contrast_coverage(self.samples, proposals)["missing"]
+        self.assertEqual(len(missing), 2)
+        self.assertEqual({item["pinyin"] for item in missing}, {"guan1"})
 
     @unittest.skipUnless(shutil.which("mecab") and shutil.which("mecab-dict-index"),
                          "set PATH to the MeCab CLI and dictionary compiler to run")

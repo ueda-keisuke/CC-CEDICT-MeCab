@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import by_part
 from .annotation import parse_entry, schema, system_prompt, validate
-from .pilot import cases, compare, unique_fields
+from .pilot import cases, compare, contrast_coverage, unique_fields
 
 
 class LocalConnection(http.client.HTTPConnection):
@@ -93,9 +93,7 @@ def run(samples, path, output, keyed):
         "scores_on_valid_calls": compare(sent_valid, answers)["scores"],
         "comparison_of_valid": compare(valid, answers),
     }
-    (output / "report.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
-                                        encoding="utf-8")
-    return result
+    return result, answers
 
 
 if __name__ == "__main__":
@@ -104,7 +102,12 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path, help="new output directory")
     parser.add_argument("--by-part", action="store_true", help="constrain output per gloss")
     args = parser.parse_args()
-    report = run(cases(), args.socket, args.output, args.by_part)
+    samples = cases()
+    report, answers = run(samples, args.socket, args.output, args.by_part)
+    report["contrasts"] = contrast_coverage(samples, answers)
+    (args.output / "report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print(f"{report['valid']}/{report['total']} valid")
     if report["errors"]:
         raise SystemExit(1)

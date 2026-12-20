@@ -121,15 +121,39 @@ def labels(answer):
         evidence.update((kind, i) for i in answer[kind])
     return {
         "upos": {t.split(".")[0] for t, _ in candidates},
+        "tag": {t for t, _ in candidates},
         "candidate": candidates,
         "evidence": evidence,
         "review": set(answer["review"]),
     }
 
 
+def contrast_coverage(samples, answers):
+    """Check that a lexical option exists. No sentence is sent to the model."""
+    lookup = {}
+    for key, case in samples.items():
+        entry = parse_entry(case["source"])
+        for word in {entry["traditional"], entry["simplified"]}:
+            index = word, entry["pinyin"]
+            if index in lookup:
+                raise ValueError(f"Ambiguous contrast lookup: {index}")
+            lookup[index] = key
+    missing = []
+    count = 0
+    with (HERE / "contrasts.tsv").open(encoding="utf-8") as stream:
+        for item in csv.DictReader(stream, delimiter="\t"):
+            word = item["sentence"].split("[", 1)[1].split("]", 1)[0]
+            key = lookup[word, item["pinyin"]]
+            candidate = item["tag"], item["form"]
+            count += 1
+            if key not in answers or candidate not in labels(answers[key])["candidate"]:
+                missing.append(dict(item, id=key))
+    return {"retained": count - len(missing), "total": count, "missing": missing}
+
+
 def compare(samples, answers):
     """Micro scores pool (entry ID, label) pairs. Ordering never matters."""
-    counts = {level: Counter() for level in ("upos", "candidate", "evidence", "review")}
+    counts = {level: Counter() for level in ("upos", "tag", "candidate", "evidence", "review")}
     differences = []
     for key, case in samples.items():
         expected, actual = labels(case["expected"]), labels(answers[key])
@@ -168,7 +192,9 @@ def main():
     try:
         samples = cases()
         if args.action == "score":
-            result = compare(samples, predictions(samples, args.path, args.by_part))
+            answers = predictions(samples, args.path, args.by_part)
+            result = compare(samples, answers)
+            result["contrasts"] = contrast_coverage(samples, answers)
             print(json.dumps(result, ensure_ascii=False, indent=2))
         elif args.action == "export":
             sent = export(samples, args.path, args.by_part)
