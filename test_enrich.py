@@ -1,0 +1,123 @@
+import argparse
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from pos import enrich
+from pos.annotation import as_entry, entry_id, parse_entry
+from pos.cache import Cache
+from pos.expand import process, replay
+from pos.source import Source, explicit
+
+ROWS = [
+    ("北京", "北京", "Bei3 jing1", "Beijing/"),
+    ("大學", "大学", "da4 xue2", "university/"),
+    ("北京大學", "北京大学", "Bei3 jing1 Da4 xue2", "Peking University/"),
+    ("北大", "北大", "Bei3 Da4", "see 北京大學|北京大学[Bei3 jing1 Da4 xue2]/"),
+    ("甲", "甲", "jia3", "see 乙[yi3]/"),
+    ("乙", "乙", "yi3", "variant of 甲[jia3]/"),
+    ("丙", "丙", "bing3", "see 乙[Yi3]/"),
+    ("丁", "丁", "ding1", "see 北大[Bei3 Da4]/"),
+    ("研究", "研究", "yan2 jiu1", "research/CL:項|项[xiang4]/to research/"),
+    ("蜘", "蜘", "zhi1", "used in 蜘蛛[zhi1 zhu1]/"),
+    ("某某", "某某", "mou3 mou3", "see also 甲[jia3]/"),
+    ("畫蛇添足", "画蛇添足", "hua4 she2 tian1 zu2", "(idiom) to overdo it/"),
+]
+
+
+def example(tag="PROPN.NAME.ORG", **extra):
+    detail = {"semantic": "NAME", "frames": [], "usage": [], "domain": "GENERAL",
+              "zh": "一所大學", "example": "他在北京大学上学。", "collocation": "北京大學校友",
+              "synonym": "", "antonym": "", "classifier": ""}
+    return {"tag": tag, "form": "WORD", "detail": {**detail, **extra}}
+
+
+class SourceTests(unittest.TestCase):
+    def setUp(self):
+        self.s = Source(ROWS)
+        self.ids = list(self.s.rows)
+
+    def test_readings_and_parts_are_not_spelling_keys(self):
+        row = ROWS[8]
+        self.assertEqual(as_entry(row), parse_entry(
+            "研究 研究 [yan2 jiu1] /research/CL:項|项[xiang4]/to research/"))
+        self.assertNotEqual(entry_id(as_entry(row)), entry_id(as_entry((*row[:3], "research/"))))
+        with self.assertRaises(ValueError):
+            Source([row, row])
+
+    def test_region_is_not_pronunciation_or_literal_meaning(self):
+        f = explicit("(Tw) peanut (CL:顆|颗[ke1],粒[li4])", {})
+        self.assertEqual([v["relation"] for v in f["links"]], ["classifier"] * 2)
+        self.assertEqual(f["links"][0]["key"], ["顆", "颗", "ke1"])
+        self.assertEqual(f["labels"][0]["kind"], "region")
+        f = explicit("Taiwan pr. [pang2], [bang1], [bang4]", {})
+        self.assertNotIn("labels", f)
+        self.assertEqual(f["pronunciations"][0]["values"], ["pang2", "bang1", "bang4"])
+        f = explicit("(lit.) x; (literary) y", {})
+        self.assertEqual([x["kind"] for x in f["labels"]], ["usage", "register"])
+
+    def test_redirects_stop_at_cycles_missing_targets_and_mentions(self):
+        self.assertEqual(self.s.redirects(self.ids[4])["1"]["state"], "cycle")
+        self.assertEqual(self.s.redirects(self.ids[6])["1"]["state"], "missing")
+        self.assertEqual(self.s.redirects(self.ids[7])["1"]["path"], [self.ids[3], self.ids[2]])
+        self.assertEqual(self.s.redirects(self.ids[10]), {})
+        self.assertEqual(enrich.decode(self.s, self.ids[9])["pos"]["analyses"][0]["tag"], "X.MORPH")
+
+    def test_empty_or_fabricated_candidates_are_rejected(self):
+        k = self.ids[2]
+        ans = {"1": [example()], "units": "北京 大學", "review": []}
+        record = enrich.decode(self.s, k, ans)
+        self.assertEqual(record["segmentation"]["cuts"], [2])
+        alias = enrich.decode(self.s, self.ids[3])
+        self.assertEqual(enrich.references(alias, {k: record})[0]["target"], k)
+        self.assertEqual(alias["entry"]["pinyin"], "Bei3 Da4")
+        self.assertFalse(alias["pos"]["analyses"])
+        self.assertNotIn("units", enrich.request(self.s, self.ids[11], {})[0])
+        for update in [{"units": "北 京 大 學"}, {"units": "北京 大学"}, {"1": []}, {"2": []},
+                       {"1": [example(frames=["NP"])]}, {"1": [example("VERB.MAIN")]},
+                       {"1": [example(usage=["TW", "TW"])]}, {"1": [example(usage=["SURPRISE"])]},
+                       {"1": [example(domain="TW")]}, {"1": [example(zh="bad\nline")]},
+                       {"1": [example(), example()]}, {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}]}]:
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                enrich.decode(self.s, k, {**ans, **update})
+
+    def test_cross_gloss_numbering_and_examples(self):
+        k = self.ids[8]
+        data, schema = enrich.request(self.s, k, {"gsd_upos": {"NOUN": 4, "VERB": 1}})
+        self.assertEqual(set(data["parts"]), {"1", "3"})
+        self.assertEqual(data["observed"], {"gsd_upos": {"NOUN": 4}})
+        self.assertEqual(schema["required"], ["1", "3", "review"])
+        answer = {"1": [example("NOUN.COMMON")], "3": [example("VERB.MAIN", frames=["NP"])],
+                  "review": []}
+        result = enrich.decode(self.s, k, answer)
+        self.assertEqual(result["pos"]["notes"], [2])
+        self.assertEqual(result["generated"][1]["part"], 3)
+        self.assertIn("absent_headword_example", result["generated"][1]["issues"])
+        del answer["3"]
+        with self.assertRaises(ValueError):
+            enrich.decode(self.s, k, answer)
+
+    def test_updated_corpus_does_not_force_resending(self):
+        k = self.ids[2]
+        answer = {"1": [example()], "units": "北京 大學", "review": []}
+        with tempfile.TemporaryDirectory() as tmp, patch("pos.cache.ask") as rpc:
+            args = argparse.Namespace(cache=Path(tmp) / "lex.sqlite", limit=1, socket="mock",
+                                      model="debug", retry_failed=False)
+            rpc.return_value = json.dumps(answer), "stop", {"prompt_tokens": 1, "completion_tokens": 1}
+            keys = [k, self.ids[3]]
+            old = {k: {"gsd_upos": {"PROPN": 2}}}
+            with Cache(args, "lexical", enrich.prompt(), 4096) as cache:
+                good = process(self.s, keys, old, cache)
+                self.assertEqual(good[1], [])
+                self.assertEqual(len(good[2]), 1)
+            with Cache(args, "lexical", enrich.prompt(), 4096) as cache:
+                self.assertEqual(process(self.s, keys, {}, cache), good)
+                self.assertEqual(cache.stats["new_evidence"], 1)
+            saved = Path(tmp) / "answers.jsonl"
+            saved.write_text(json.dumps(good[2][0]) + "\n", encoding="utf-8")
+            self.assertEqual(replay(saved, self.s, keys), good[0])
+            with self.assertRaises(ValueError):
+                replay(saved, self.s, keys + [self.ids[8]])
+            rpc.assert_called_once()

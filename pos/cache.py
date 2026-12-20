@@ -18,6 +18,10 @@ def digest(value):
     return hashlib.sha256(pack(value).encode()).hexdigest()
 
 
+class RequestChanged(ValueError):
+    """An existing claim belongs to a different payload or decoder constraint."""
+
+
 def arguments(parser):
     parser.add_argument("cache", type=Path, help="SQLite file for one prompt/model configuration")
     parser.add_argument("--socket", type=Path, help="local llama-server Unix socket (default offline)")
@@ -68,6 +72,18 @@ class Cache:
     def __exit__(self, *exc):
         self.db.close()
 
+    def original(self, key):
+        """Return the frozen input, including optional corpus hints, for offline joins."""
+        row = self.db.execute("SELECT input FROM attempts WHERE id=? ORDER BY attempt LIMIT 1",
+                              (key,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def response(self, key):
+        """Read after resolve() has revalidated this exact attempt."""
+        row = self.db.execute("SELECT raw FROM attempts WHERE id=? ORDER BY attempt DESC LIMIT 1",
+                              (key,)).fetchone()
+        return json.loads(row[0], object_pairs_hook=unique_fields)
+
     def resolve(self, key, data, schema, decode):
         """Returns (validated result, issue). Failures cannot silently become labels."""
         fingerprint = digest([data, schema])
@@ -76,7 +92,7 @@ class Cache:
         if row:
             attempt, old, state, raw, finish, error = row
             if old != fingerprint:
-                raise ValueError(f"Request changed for {key}. No automatic re-inference.")
+                raise RequestChanged(f"Request changed for {key}. No automatic re-inference.")
             if finish == "stop":
                 try:
                     result = decode(json.loads(raw, object_pairs_hook=unique_fields))
