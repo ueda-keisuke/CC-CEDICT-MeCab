@@ -70,7 +70,14 @@ Readings and character conversions can therefore be incorrect in context.
 
 ## Experimental lexical annotation
 
-The [Mandarin POS design and research notes](pos/README.md) (Japanese)
-describe the candidate inventory, annotation rules and corpus checks.
-The [prompt template](pos/prompt.md) and [label inventory](pos/inventory.json)
-are in English. This experiment leaves the distributed CSV unchanged.
+The [Mandarin POS design](pos/README.md) and [local Qwen4 pilot](pos/results/README.md)
+are documented in Japanese. The recommended [prompt](pos/by_part.md) uses
+one source entry per request and requires a decision for each numbered gloss.
+See the [tag inventory](pos/inventory.json) for the English definitions.
+Re-score the saved answers without a model or network connection.
+
+```sh
+python3 -m pos.pilot score pos/results/single.jsonl --by-part
+```
+
+The pilot uses provisional labels and leaves the distributed CSV unchanged.

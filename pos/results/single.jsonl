@@ -1,0 +1,93 @@
+{"id": "8de4c888f23403292fcb691b", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "BOUND"}], "2": [{"tag": "NOUN.COMMON", "form": "BOUND"}], "3": [{"tag": "NOUN.COMMON.ORG", "form": "BOUND"}], "4": [{"tag": "VERB.MAIN", "form": "BOUND"}], "5": [{"tag": "NOUN.COMMON", "form": "WORD"}], "6": [{"tag": "NOUN.CLF.NOM", "form": "WORD"}], "review": []}}
+{"id": "927f51106a7d387fe6b9426c", "answer": {"1": [{"tag": "VERB.MAIN", "form": "BOUND"}], "2": [{"tag": "NOUN.COMMON", "form": "BOUND"}], "3": [{"tag": "ADJ.QUAL", "form": "BOUND"}], "4": [{"tag": "ADJ.QUAL", "form": "BOUND"}], "5": [{"tag": "VERB.MAIN", "form": "BOUND"}], "6": [{"tag": "ADJ.QUAL", "form": "WORD"}], "7": [{"tag": "ADJ.QUAL", "form": "WORD"}], "8": [{"tag": "NOUN.COMMON", "form": "WORD"}], "9": [{"tag": "ADV.TIME", "form": "BOUND"}], "review": []}}
+{"id": "b8aadb7db0811edf411d903f", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "2": [{"tag": "VERB.MAIN", "form": "WORD"}], "3": [{"tag": "VERB.MAIN", "form": "WORD"}], "4": [{"tag": "VERB.MAIN", "form": "WORD"}], "5": [{"tag": "VERB.MAIN", "form": "WORD"}], "6": [{"tag": "NOUN.COMMON", "form": "WORD"}], "7": [{"tag": "NOUN.COMMON", "form": "WORD"}], "8": [{"tag": "NOUN.COMMON", "form": "WORD"}], "review": []}}
+{"id": "8b55bdad732489ccaa0e6b3b", "answer": {"1": [{"tag": "NOUN.COMMON.ORG", "form": "WORD"}], "2": [{"tag": "NOUN.COMMON", "form": "WORD"}], "3": [{"tag": "NOUN.COMMON", "form": "WORD"}], "review": []}}
+{"id": "129d1c8d1d0cdd80b77b59f8", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "2": [{"tag": "VERB.MAIN", "form": "WORD"}], "3": [{"tag": "VERB.MAIN", "form": "WORD"}], "4": [{"tag": "VERB.MAIN", "form": "WORD"}], "5": [{"tag": "VERB.MAIN", "form": "WORD"}], "6": [{"tag": "NOUN.CLF.EVENT", "form": "WORD"}], "review": []}}
+{"id": "09fd2531949254c50fdcf5a4", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "review": []}}
+{"id": "3ccf3edc1638d6633f8c49ae", "answer": {"1": [{"tag": "PROPN.NAME.ORG", "form": "WORD"}], "review": []}}
+{"id": "0cd0bef44850265ecd9ac86c", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "review": []}}
+{"id": "927f55a1d99095648e1e97d6", "answer": {"1": [{"tag": "NOUN.COMMON.HUMAN", "form": "WORD"}], "2": [{"tag": "NOUN.COMMON", "form": "WORD"}], "3": [{"tag": "ADJ.QUAL", "form": "WORD"}], "4": [{"tag": "ADJ.QUAL", "form": "WORD"}], "review": []}}
+{"id": "916e5bbaa361b3f1c8ba73ec", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "review": ["USAGE"]}}
+{"id": "f10cdfc9856e323f7b337667", "answer": {"1": [{"tag": "ADJ.QUAL", "form": "WORD"}], "2": [{"tag": "ADJ.QUAL", "form": "WORD"}], "3": [{"tag": "INTJ.RESPONSE", "form": "WORD"}], "4": [{"tag": "ADV.GENERAL", "form": "WORD"}], "5": [{"tag": "ADV.GENERAL", "form": "WORD"}], "6": [{"tag": "ADV.DEGREE", "form": "WORD"}], "7": [{"tag": "VERB.RESULT", "form": "WORD"}], "8": [{"tag": "ADJ.QUAL", "form": "WORD"}], "9": [{"tag": "INTJ.RESPONSE", "form": "WORD"}], "review": []}}
+{"id": "eb037e77c54ddcda5f14ca20", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "review": []}}
+{"id": "8041f99ea2d92b33ae0ed6c7", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "2": [{"tag": "NOUN.COMMON", "form": "WORD"}], "4": [{"tag": "VERB.MAIN", "form": "WORD"}], "5": [{"tag": "VERB.MAIN", "form": "WORD"}], "review": []}}
+{"id": "e64a024e3e9ba6a96cdfa3c8", "answer": {"1": [{"tag": "NOUN.COMMON.HUMAN", "form": "WORD"}], "2": [{"tag": "NOUN.COMMON.HUMAN", "form": "WORD"}], "3": [{"tag": "NOUN.COMMON.HUMAN", "form": "WORD"}], "review": []}}
+{"id": "f4ac48663eb84b19eff23428", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "2": [{"tag": "NOUN.COMMON", "form": "WORD"}], "review": []}}
+{"id": "6d49d7ae8ae80e3b3951cb11", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "2": [{"tag": "VERB.MAIN", "form": "WORD"}], "3": [{"tag": "VERB.MAIN", "form": "WORD"}], "review": []}}
+{"id": "20c093a299ba3be79a74ff34", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "review": []}}
+{"id": "93658ae51037075119a4d416", "answer": {"1": [{"tag": "NOUN.COMMON.LANG", "form": "WORD"}], "review": []}}
+{"id": "d12dffd144d46b8a32d38551", "answer": {"1": [{"tag": "PROPN.NAME.PLACE", "form": "WORD"}], "review": []}}
+{"id": "648c2e0a66a3ae7ba8cd1dc0", "answer": {"1": [{"tag": "NOUN.COMMON.ORG", "form": "WORD"}], "review": []}}
+{"id": "9c1159030eaec009834cbce6", "answer": {"1": [{"tag": "PROPN.NAME.ORG", "form": "WORD"}], "review": []}}
+{"id": "70ea3f3ca41c0c166c18663a", "answer": {"1": [{"tag": "NOUN.COMMON.HUMAN", "form": "WORD"}], "review": []}}
+{"id": "b9f20309f0382faed550da28", "answer": {"1": [{"tag": "PROPN.NAME.PERSON", "form": "WORD"}], "review": []}}
+{"id": "d4f832011a705e20c25b5f60", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "2": [{"tag": "VERB.MAIN", "form": "WORD"}], "3": [{"tag": "VERB.MAIN", "form": "WORD"}], "4": [{"tag": "NOUN.COMMON", "form": "WORD"}], "5": [{"tag": "NOUN.COMMON", "form": "WORD"}], "6": [{"tag": "NOUN.COMMON", "form": "WORD"}], "review": []}}
+{"id": "df08b3f4a2e93bb62d2b955d", "answer": {"1": [{"tag": "ADJ.QUAL", "form": "WORD"}], "2": [{"tag": "VERB.MAIN", "form": "WORD"}], "review": []}}
+{"id": "25ec82629ee006872cf4c11e", "answer": {"1": [{"tag": "ADJ.ATTR", "form": "WORD"}], "2": [{"tag": "ADJ.ATTR", "form": "WORD"}], "review": []}}
+{"id": "47ce4490002e07a6a89e7e8d", "answer": {"1": [{"tag": "ADV.DEGREE", "form": "WORD"}], "2": [{"tag": "ADJ.QUAL", "form": "WORD"}], "review": []}}
+{"id": "a708cb7e1e03f0dda2434ddf", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "2": [{"tag": "ADP.PREP", "form": "WORD"}], "3": [{"tag": "ADV.TIME", "form": "WORD"}], "review": []}}
+{"id": "8dcb61bca37a5a02c0056189", "answer": {"1": [{"tag": "ADV.TIME", "form": "WORD"}], "review": []}}
+{"id": "0f9db92f32eee677db0b65ce", "answer": {"1": [{"tag": "AUX.ASPECT.PERF", "form": "WORD"}], "2": [{"tag": "PART.FINAL", "form": "WORD"}], "3": [{"tag": "PART.FINAL", "form": "WORD"}], "review": []}}
+{"id": "37a97ac6f8dc9124ea08c907", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "2": [{"tag": "VERB.RESULT", "form": "WORD"}], "3": [{"tag": "ADV.GENERAL", "form": "WORD"}], "review": []}}
+{"id": "a7308b96b5cc4e39c1680a36", "answer": {"1": [{"tag": "AUX.ASPECT.DUR", "form": "WORD"}], "review": []}}
+{"id": "bf5b1a22f0974ebbd746ed37", "answer": {"1": [{"tag": "AUX.ASPECT.EXP", "form": "WORD"}], "review": []}}
+{"id": "50b4b9ace1178a6c5a7152bc", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "2": [{"tag": "VERB.MAIN", "form": "WORD"}], "3": [{"tag": "VERB.MAIN", "form": "WORD"}], "4": [{"tag": "VERB.MAIN", "form": "WORD"}], "5": [{"tag": "VERB.MAIN", "form": "WORD"}], "6": [{"tag": "VERB.MAIN", "form": "WORD"}], "7": [{"tag": "ADV.DEGREE", "form": "WORD"}], "8": [{"tag": "ADV.DEGREE", "form": "WORD"}], "review": []}}
+{"id": "3c9ca7f0293e6fa454b8ca7a", "answer": {"1": [{"tag": "PART.STRUCT.ATTR", "form": "WORD"}], "2": [{"tag": "PART.STRUCT.ATTR", "form": "WORD"}], "3": [{"tag": "PART.FINAL", "form": "WORD"}], "4": [{"tag": "PART.STRUCT.ATTR", "form": "WORD"}], "review": []}}
+{"id": "4b12f6ca266d3fb17e2e4174", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "BOUND"}], "review": ["USAGE"]}}
+{"id": "4b7c80612994cc69e75e5fe8", "answer": {"1": [{"tag": "PART.STRUCT.ADV", "form": "WORD"}], "2": [{"tag": "PART.STRUCT.ADV", "form": "WORD"}], "review": []}}
+{"id": "ca28e835f84662778947c2a1", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "2": [{"tag": "NOUN.COMMON", "form": "WORD"}], "3": [{"tag": "NOUN.COMMON", "form": "WORD"}], "4": [{"tag": "NOUN.LOC", "form": "WORD"}], "5": [{"tag": "NOUN.COMMON", "form": "WORD"}], "review": []}}
+{"id": "efa0cbf52430df1ae3a8e7b8", "answer": {"1": [{"tag": "PART.STRUCT.COMP", "form": "WORD"}], "review": []}}
+{"id": "2d8995e13fae547f2d0e3777", "answer": {"1": [{"tag": "AUX.MODAL", "form": "WORD"}], "2": [{"tag": "AUX.MODAL", "form": "WORD"}], "3": [{"tag": "AUX.MODAL", "form": "WORD"}], "4": [{"tag": "AUX.MODAL", "form": "WORD"}], "review": []}}
+{"id": "487fec7544161778024aca60", "answer": {"1": [{"tag": "AUX.COP", "form": "WORD"}], "2": [{"tag": "ADJ.QUAL", "form": "WORD"}], "3": [{"tag": "INTJ.RESPONSE", "form": "WORD"}], "4": [{"tag": "ADV.GENERAL", "form": "WORD"}], "review": []}}
+{"id": "3a2cafca9499f37b36bbd2f4", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "2": [{"tag": "VERB.MAIN", "form": "BOUND"}], "review": []}}
+{"id": "7d068e5492c8abbc001c5f87", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "2": [{"tag": "VERB.MAIN", "form": "WORD"}], "3": [{"tag": "NOUN.COMMON", "form": "WORD"}], "4": [{"tag": "NOUN.CLF.NOM", "form": "WORD"}], "5": [{"tag": "NOUN.CLF.NOM", "form": "WORD"}], "6": [{"tag": "ADP.DISPOSAL", "form": "WORD"}], "review": []}}
+{"id": "2fbcd1f8689648980bac90ab", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "2": [{"tag": "VERB.MAIN", "form": "WORD"}], "3": [{"tag": "VERB.MAIN", "form": "WORD"}], "4": [{"tag": "ADP.PASS", "form": "WORD"}, {"tag": "AUX.PASS", "form": "WORD"}], "5": [{"tag": "PART.OTHER", "form": "WORD"}], "review": []}}
+{"id": "859ab8578eb7d44979d694d7", "answer": {"1": [{"tag": "CCONJ.COORD", "form": "WORD"}], "2": [{"tag": "NOUN.COMMON", "form": "WORD"}], "3": [{"tag": "VERB.MAIN", "form": "WORD"}], "4": [{"tag": "VERB.MAIN", "form": "WORD"}], "5": [{"tag": "ADJ.QUAL", "form": "BOUND"}], "6": [{"tag": "NOUN.COMMON.LANG", "form": "BOUND"}], "review": []}}
+{"id": "d4c8fde2f1b227a07a6f0875", "answer": {"1": [{"tag": "AUX.MODAL", "form": "WORD"}], "2": [{"tag": "AUX.MODAL", "form": "WORD"}], "3": [{"tag": "VERB.MAIN", "form": "WORD"}], "4": [{"tag": "NOUN.COMMON", "form": "WORD"}], "5": [{"tag": "X.AFFIX", "form": "SUFFIX"}], "6": [{"tag": "NOUN.TIME", "form": "BOUND"}], "review": []}}
+{"id": "3c9a68fcf9478afadc5ffe5d", "answer": {"1": [{"tag": "AUX.MODAL", "form": "WORD"}], "2": [{"tag": "ADJ.QUAL", "form": "WORD"}], "3": [{"tag": "ADJ.QUAL", "form": "WORD"}], "review": []}}
+{"id": "c809bf8267cc5a82a89b3474", "answer": {"1": [{"tag": "ADV.NEG", "form": "WORD"}], "2": [{"tag": "ADV.NEG", "form": "BOUND"}], "review": []}}
+{"id": "5abe602bf28dfb7f272119d5", "answer": {"1": [{"tag": "PART.OTHER", "form": "WORD"}], "review": []}}
+{"id": "748b0e78b6142efce4e7b572", "answer": {"1": [{"tag": "PART.FINAL", "form": "WORD"}], "2": [{"tag": "PART.FINAL", "form": "WORD"}], "3": [{"tag": "PART.OTHER", "form": "WORD"}], "review": []}}
+{"id": "014bfb4d38bb9608cba3e7a2", "answer": {"1": [{"tag": "SCONJ.SUB", "form": "WORD"}], "review": []}}
+{"id": "3089b86a832967979aaa5c43", "answer": {"1": [{"tag": "CCONJ.COORD", "form": "WORD"}], "2": [{"tag": "ADV.GENERAL", "form": "WORD"}], "review": []}}
+{"id": "1e88b0033124018a5cac97b2", "answer": {"1": [{"tag": "PRON.DEM", "form": "WORD"}], "2": [{"tag": "DET.DEM", "form": "BOUND"}], "3": [{"tag": "DET.DEM", "form": "BOUND"}], "review": []}}
+{"id": "9d4c4ce62df2c5902f87058b", "answer": {"1": [{"tag": "PRON.DEM", "form": "WORD"}], "review": []}}
+{"id": "1259a5d7b0cba3d98e72cd7f", "answer": {"1": [{"tag": "PRON.INT", "form": "WORD"}], "review": []}}
+{"id": "1c5ce7ccc945c909c621bbe0", "answer": {"1": [{"tag": "PRON.REFLEX", "form": "WORD"}], "review": []}}
+{"id": "7ffe2e0c37b335127f961945", "answer": {"1": [{"tag": "PRON.PERSONAL", "form": "WORD"}], "review": []}}
+{"id": "009fc85fdaea7d16b4604132", "answer": {"1": [{"tag": "DET.QUANT", "form": "WORD"}], "2": [{"tag": "DET.QUANT", "form": "WORD"}], "review": []}}
+{"id": "e358c38c96c593f5ff0287c2", "answer": {"1": [{"tag": "NUM.CARD", "form": "WORD"}], "2": [{"tag": "NUM.CARD", "form": "WORD"}], "review": []}}
+{"id": "55bd1e20bde346beb79f6b31", "answer": {"1": [{"tag": "ADJ.ORD", "form": "WORD"}], "2": [{"tag": "ADJ.QUAL", "form": "WORD"}], "review": []}}
+{"id": "580b1143e9cb7df3cd87b580", "answer": {"1": [{"tag": "NOUN.CLF.NOM", "form": "WORD"}], "2": [{"tag": "NOUN.COMMON", "form": "BOUND"}], "review": []}}
+{"id": "c0dec47cb1797f95e183ba0d", "answer": {"1": [{"tag": "NOUN.CLF.NOM", "form": "WORD"}], "review": []}}
+{"id": "58ce78c979c74aef19817caf", "answer": {"1": [{"tag": "ADJ.ATTR", "form": "WORD"}], "2": [{"tag": "ADJ.ORD", "form": "WORD"}], "3": [{"tag": "ADJ.ORD", "form": "WORD"}], "4": [{"tag": "ADJ.ATTR", "form": "WORD"}], "5": [{"tag": "ADJ.ATTR", "form": "WORD"}], "6": [{"tag": "ADJ.ATTR", "form": "WORD"}], "7": [{"tag": "ADJ.ATTR", "form": "WORD"}], "8": [{"tag": "ADJ.ATTR", "form": "WORD"}], "9": [{"tag": "ADJ.ATTR", "form": "WORD"}], "10": [{"tag": "NOUN.COMMON", "form": "WORD"}], "11": [{"tag": "NOUN.COMMON", "form": "WORD"}], "12": [{"tag": "ADJ.ATTR", "form": "WORD"}], "13": [{"tag": "NOUN.CLF.EVENT", "form": "WORD"}], "review": []}}
+{"id": "ec620e408a61d450c49e8500", "answer": {"1": [{"tag": "NOUN.CLF.UNIT", "form": "WORD"}], "review": []}}
+{"id": "3ce2b4ed898a8a3ff10dd677", "answer": {"1": [{"tag": "NOUN.TIME", "form": "WORD"}], "2": [{"tag": "NOUN.TIME", "form": "WORD"}], "review": []}}
+{"id": "0614e5f07e718a9c244ebdfd", "answer": {"1": [{"tag": "ADJ.ATTR", "form": "BOUND"}], "2": [{"tag": "ADJ.ORD", "form": "WORD"}], "3": [{"tag": "VERB.MAIN", "form": "WORD"}], "4": [{"tag": "VERB.MAIN", "form": "WORD"}], "5": [{"tag": "VERB.DIR", "form": "WORD"}], "6": [{"tag": "X.AFFIX", "form": "SUFFIX"}], "review": []}}
+{"id": "b16a60325153d2fc627c5852", "answer": {"1": [{"tag": "ADP.PREP", "form": "WORD"}, {"tag": "ADP.POST", "form": "WORD"}], "2": [{"tag": "ADV.TIME", "form": "WORD"}], "review": []}}
+{"id": "59e83af5a6484d6698a01b78", "answer": {"1": [{"tag": "ADJ.ATTR", "form": "BOUND"}], "2": [{"tag": "NOUN.COMMON", "form": "BOUND"}], "review": []}}
+{"id": "c47f5f6bdf4ad863e2c918c7", "answer": {"1": [{"tag": "X.AFFIX", "form": "SUFFIX"}], "review": []}}
+{"id": "95e54c52e39b46102eae6e5a", "answer": {"1": [{"tag": "X.AFFIX", "form": "PREFIX"}], "2": [{"tag": "NOUN.COMMON", "form": "WORD"}], "3": [{"tag": "NOUN.COMMON", "form": "WORD"}], "4": [{"tag": "CCONJ.COORD", "form": "WORD"}], "5": [{"tag": "ADV.GENERAL", "form": "WORD"}], "review": []}}
+{"id": "7a97f2be21e0a56d563149ae", "answer": {"1": [{"tag": "VERB.MAIN", "form": "SEP"}], "2": [{"tag": "VERB.MAIN", "form": "SEP"}], "review": []}}
+{"id": "33fd9ce40545875d881e6072", "answer": {"1": [{"tag": "VERB.MAIN", "form": "SEP"}], "review": ["USAGE"]}}
+{"id": "97ffcc7f65e651ae2942606d", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "review": []}}
+{"id": "3125913772ffae7813ae0a0b", "answer": {"1": [{"tag": "VERB.DIR", "form": "WORD"}], "review": []}}
+{"id": "7cb41e762c95e559d4a4165e", "answer": {"1": [{"tag": "VERB.MAIN", "form": "IDIOM"}], "2": [{"tag": "VERB.MAIN", "form": "IDIOM"}], "review": []}}
+{"id": "b6300a355d5f0825d8906ee1", "answer": {"1": [{"tag": "ADJ.QUAL", "form": "IDIOM"}], "review": []}}
+{"id": "0a58ee4c15a4b034f6718127", "answer": {"1": [{"tag": "ADJ.QUAL", "form": "IDIOM"}], "2": [{"tag": "ADJ.QUAL", "form": "IDIOM"}], "3": [{"tag": "ADJ.QUAL", "form": "IDIOM"}], "4": [{"tag": "ADJ.QUAL", "form": "IDIOM"}], "review": []}}
+{"id": "03832f2508df28ffac1e5b3b", "answer": {"1": [{"tag": "VERB.MAIN", "form": "SEP"}], "2": [{"tag": "VERB.MAIN", "form": "SEP"}], "review": []}}
+{"id": "a4e021291dd5cfd518e8e597", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "2": [{"tag": "ADJ.QUAL", "form": "WORD"}], "3": [{"tag": "ADJ.QUAL", "form": "WORD"}], "4": [{"tag": "ADJ.QUAL", "form": "WORD"}], "5": [{"tag": "NOUN.COMMON", "form": "WORD"}], "6": [{"tag": "NOUN.COMMON", "form": "WORD"}], "7": [{"tag": "NOUN.COMMON", "form": "WORD"}], "8": [{"tag": "NOUN.COMMON", "form": "WORD"}], "9": [{"tag": "ADV.GENERAL", "form": "WORD"}], "10": [{"tag": "ADV.GENERAL", "form": "WORD"}], "11": [{"tag": "ADV.GENERAL", "form": "WORD"}], "review": []}}
+{"id": "2ca4bbad9f68c1acf9a729dd", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "review": []}}
+{"id": "b08d59edf0b9bc356edfabcf", "answer": {"1": [{"tag": "ADJ.QUAL", "form": "WORD"}], "2": [{"tag": "ADJ.QUAL", "form": "WORD"}], "3": [{"tag": "ADJ.QUAL", "form": "WORD"}], "4": [{"tag": "ADJ.QUAL", "form": "WORD"}], "5": [{"tag": "ADJ.QUAL", "form": "WORD"}], "review": []}}
+{"id": "54797a697237d631afb745e0", "answer": {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "review": []}}
+{"id": "4ea8b502805a8028f77eb963", "answer": {"1": [{"tag": "VERB.MAIN", "form": "IDIOM"}], "review": []}}
+{"id": "93e7d2e1d6ff79c848a827ec", "answer": {"1": [{"tag": "PROPN.NAME.PLACE", "form": "WORD"}], "review": []}}
+{"id": "a576517cdfabed55c0821b87", "answer": {"1": [{"tag": "PROPN.NAME.PLACE", "form": "WORD"}], "review": []}}
+{"id": "8d3bfbf98861bc2165108483", "answer": {"1": [{"tag": "VERB.MAIN", "form": "SEP"}], "2": [{"tag": "VERB.MAIN", "form": "SEP"}], "review": []}}
+{"id": "333177453eb1c9d912f54d42", "answer": {"1": [{"tag": "PROPN.NAME.PLACE", "form": "WORD"}], "review": []}}
+{"id": "97bcc4ca6b9e94c81ff2383d", "answer": {"1": [{"tag": "ADJ.QUAL", "form": "IDIOM"}], "review": []}}
+{"id": "721a7d2cb74d6980618a437a", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "2": [{"tag": "VERB.MAIN", "form": "WORD"}], "review": []}}
+{"id": "00c1278ad7219a3b34d4b4fb", "answer": {"1": [{"tag": "X.FIXED", "form": "PHRASE"}], "2": [{"tag": "X.FIXED", "form": "PHRASE"}], "3": [{"tag": "X.FIXED", "form": "PHRASE"}], "review": []}}
+{"id": "858dfea257526c082a7a7848", "answer": {"1": [{"tag": "VERB.MAIN", "form": "IDIOM"}], "review": []}}
+{"id": "95ce9d307330789acacbc1d3", "answer": {"1": [{"tag": "VERB.MAIN", "form": "WORD"}], "review": []}}
+{"id": "af2fe1fbf527157fe6fa9b83", "answer": {"1": [{"tag": "ADV.GENERAL", "form": "WORD"}], "2": [{"tag": "ADV.GENERAL", "form": "WORD"}], "review": []}}

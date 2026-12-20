@@ -49,17 +49,19 @@ def export(samples, directory, keyed=False):
     return sent
 
 
-def preview(samples, directory):
+def preview(samples, directory, answers=None):
     # Use the Phase 0 converter to preserve the CSV layout and both surfaces.
+    if answers is None:
+        answers = {k: case["expected"] for k, case in samples.items()}
     directory.mkdir(parents=True, exist_ok=False)
     by_entry = {}
     source = io.StringIO()
     print(f"#! entries={len(samples)}", file=source)
-    for case in samples.values():
+    for key, case in samples.items():
         line = case["source"]
         print(line, file=source)
         traditional, simplified, pinyin, definition = ENTRY.fullmatch(line).groups()
-        by_entry[pinyin, traditional, simplified, definition] = case["expected"]["analyses"]
+        by_entry[pinyin, traditional, simplified, definition] = answers[key]["analyses"]
     source.seek(0)
     base = io.StringIO()
     convert(source, base)
@@ -187,8 +189,12 @@ def main():
     parser.add_argument("action", choices=["export", "preview", "score"])
     parser.add_argument("path", type=Path, help="new directory, or predictions JSONL for score")
     parser.add_argument("--by-part", action="store_true",
-                        help="use a separate required output field per gloss for export/score")
+                        help="use a separate required output field per gloss")
+    parser.add_argument("--answers", type=Path,
+                        help="preview a complete prediction file instead of provisional labels")
     args = parser.parse_args()
+    if args.answers is not None and args.action != "preview":
+        parser.error("--answers applies only to preview")
     try:
         samples = cases()
         if args.action == "score":
@@ -200,9 +206,10 @@ def main():
             sent = export(samples, args.path, args.by_part)
             print(f"{INVENTORY['version']}: {sent} requests, {len(samples) - sent} rule-only")
         else:
-            if args.by_part:
-                parser.error("--by-part applies only to export and score")
-            preview(samples, args.path)
+            if args.by_part and args.answers is None:
+                parser.error("preview --by-part requires --answers")
+            answers = predictions(samples, args.answers, args.by_part) if args.answers else None
+            preview(samples, args.path, answers)
             print(f"{INVENTORY['version']}: {len(samples)} entries -> {args.path}")
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

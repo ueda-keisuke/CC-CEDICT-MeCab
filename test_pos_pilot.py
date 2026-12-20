@@ -16,6 +16,7 @@ from unittest.mock import patch
 from pos import by_part, local
 from pos.annotation import HERE, INVENTORY, entry_id, features, parse_entry, system_prompt
 from pos.pilot import cases, compare, contrast_coverage, export, predictions, preview
+from pos.review import disagreements
 
 
 class PilotTest(unittest.TestCase):
@@ -189,6 +190,33 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(changed["differences"][0]["id"], key)
         self.assertLess(changed["scores"]["upos"]["recall"], 1)
 
+    def test_disagreements_omit_shared_choices_and_hide_references(self):
+        runs = [predictions(self.samples, HERE / "results" / name, keyed=True)
+                for name in ("single.jsonl", "five-forward.jsonl", "five-reverse.jsonl")]
+        blind = {k: {"source": v["source"]} for k, v in self.samples.items()}
+        self.assertEqual(list(disagreements(blind, [runs[0], runs[0]])), [])
+        changes = list(disagreements(blind, runs))
+        self.assertEqual(len(changes), 21)
+        self.assertEqual(len(list(disagreements(blind, runs[1:]))), 17)
+        locative = next(row for row in changes if row[1].startswith("在 "))
+        self.assertEqual(locative[2:], ["ADP.PREP/WORD", "-", "ADP.PREP/WORD"])
+
+    def test_separable_verb_probe_is_separate_from_examples_and_pilot(self):
+        with (HERE / "results/verbs.tsv").open(encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(Counter(row["expected"] for row in rows), {"SEP": 10, "WORD": 10})
+        words = {parse_entry(c["source"])["traditional"] for c in self.samples.values()}
+        prompt = system_prompt("by_part.md")
+        for row in rows:
+            word = parse_entry(row["source"])["traditional"]
+            self.assertNotIn(word, words)
+            self.assertNotIn(word, prompt)
+            words.add(word)
+            if row["expected"] == "SEP":
+                self.assertEqual(row["example"], "了".join(word))
+        self.assertEqual([sum(row[k] == row["expected"] for row in rows)
+                          for k in ("before", "after")], [16, 17])
+
     def test_group_order_and_output_keys(self):
         requests = {key: (key, {"type": "object"}) for key in "cafedb"}
         forward = list(local.groups(requests, "forward"))
@@ -235,6 +263,17 @@ class PilotTest(unittest.TestCase):
             four[row[0], *row[4:8]].add(row[8])
         self.assertEqual(four["觀", "NOUN", "COMMON", "*", "WORD"], {"guan1", "guan4"})
 
+    def test_preview_model_answers_without_label_fallback(self):
+        answers = predictions(self.samples, HERE / "results/single.jsonl", keyed=True)
+        directory = self.root / "predicted"
+        preview(self.samples, directory, answers)
+        with (directory / "cedict.csv").open(encoding="utf-8") as stream:
+            rows = list(csv.reader(stream, strict=True))
+        self.assertEqual(len(rows), 229)
+        self.assertEqual({r[4] for r in rows if r[0] == "學習"}, {"VERB"})
+        self.assertEqual({r[4] for r in rows if r[0] == "在"}, {"ADV", "ADP", "VERB"})
+        self.assertEqual({r[4] for r in rows if r[0] == "孙吴"}, {"*"})
+
     def test_contrasts_require_the_correct_reading_and_role(self):
         proposals = {key: c["expected"] for key, c in self.samples.items()}
         coverage = contrast_coverage(self.samples, proposals)
@@ -248,8 +287,14 @@ class PilotTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which("mecab") and shutil.which("mecab-dict-index"),
                          "set PATH to the MeCab CLI and dictionary compiler to run")
     def test_compiled_dictionary_roundtrip(self):
-        directory = self.root / "dic"
-        preview(self.samples, directory)
+        model = predictions(self.samples, HERE / "results/single.jsonl", keyed=True)
+        for name, answers in [("provisional", None), ("model", model)]:
+            with self.subTest(name=name):
+                directory = self.root / name
+                preview(self.samples, directory, answers)
+                self.check_compiled_candidates(directory)
+
+    def check_compiled_candidates(self, directory):
         with (directory / "dicrc").open("a", encoding="utf-8") as stream:
             stream.write("\nnode-format-check = %m\\t%H\\n\nunk-format-check =\n"
                          "bos-format-check =\neos-format-check = EOS\\n\n")
