@@ -258,3 +258,12 @@ class ParallelTests(unittest.TestCase):
         ref, other = [["打算"]], [["打", "算"]]
         self.assertEqual(paired_interval(ref, other, ref, samples=100), [1, 1])
         self.assertEqual(paired_interval(ref, ref, ref, samples=100), [0, 0])
+
+
+class EvaluationTests(unittest.TestCase):
+    def test_oov_uses_fixed_vocabulary_and_excludes_punctuation(self):
+        from corpus.heldout import oov
+        gold = [[("你", "PRON"), ("小強", "PROPN"), ("。", "PUNCT")]]
+        result = oov(gold, [["你", "小", "強", "。"]], {"你"})
+        self.assertEqual(result, {"count": 1, "matched": 0, "recall": 0.0})
+        self.assertIsNone(oov(gold, [["你", "小強", "。"]], {"你", "小強"})["recall"])
