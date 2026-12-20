@@ -1,7 +1,7 @@
 """Prefer independently attested short units while preserving every MeCab row."""
 
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 
 
 # Use both spellings and tone numbers. Capitals often change inside a name.
@@ -28,6 +28,38 @@ PREFIXES = frozenset("不未非最各每第")
 def aligned(trad, simp, pinyin):
     return (len(trad) == len(simp) == len(pinyin.split())
             and HAN.fullmatch(trad) is not None and HAN.fullmatch(simp) is not None)
+
+
+def reading_preferences(entries, observed=None):
+    """Break single-character ties without changing a surface's best cost.
+
+    Count exact (traditional, simplified, syllable) triples in longer entries.
+    Preserve case so an ordinary reading does not count as a surname. Corpus
+    counts, if supplied by an experiment, refer to the observed spelling only.
+    """
+    observed = observed or {}
+    support = Counter()
+    options = defaultdict(list)
+    for trad, simp, pinyin, _ in entries:
+        if not aligned(trad, simp, pinyin):
+            continue
+        if len(trad) == 1:
+            for surface in {trad, simp}:
+                options[surface].append((trad, simp, pinyin))
+        else:
+            support.update(zip(trad, simp, pinyin.split()))
+
+    winners = {}
+    for surface, candidates in options.items():
+        if len(candidates) < 2:
+            continue
+        counts = observed.get(surface, {})
+        ranked = sorted(((counts.get(k[2].casefold(), 0), support[k]), k)
+                        for k in candidates)
+        score, best = ranked[-1]
+        if score > ranked[-2][0] and max(score) >= 2:
+            winners[surface] = best
+    return winners
 
 
 def attested_units(key, cuts, vocabulary):

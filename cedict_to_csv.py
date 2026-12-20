@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
-from short_units import unit_plan, word_cost
+from short_units import reading_preferences, unit_plan, word_cost
 
 URL = "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz"
 ENTRY = re.compile(r"(\S+) (\S+) \[([^\]]+)\] /(.+/)")
@@ -33,24 +33,29 @@ def read_entries(source):
     return entries
 
 
-def convert(source, output, *, short=True, overrides=None):
+def convert(source, output, *, short=True, overrides=None, source_order=False, observed=None):
     writer = csv.writer(output, lineterminator="\n")
     entries = read_entries(source)
     selected, support = unit_plan(entries, overrides) if short else (None, {})
+    winners = reading_preferences(entries, observed) if short and not source_order else {}
     rows = 0
     preferred = {}
     for traditional, simplified, pinyin, definition in entries:
-        cost = word_cost((traditional, simplified, pinyin), definition, selected)
+        key = traditional, simplified, pinyin
+        cost = word_cost(key, definition, selected)
         # Collapse identical spellings only within this source entry.
         for surface in dict.fromkeys((traditional, simplified)):
-            # Preserve the old converter's last-entry preference for ties.
+            # Use source order only when there is no clear reading preference.
             if surface in preferred:
                 previous = preferred[surface]
-                previous[3] += 1
+                if surface not in winners:
+                    previous[3] += 1
                 writer.writerow(previous)
             # Break equal-length path ties with dictionary evidence, not an
             # estimate of token frequency. Apply the same bonus to all readings.
             adjusted = max(-32768, cost - support.get(surface, 0).bit_length())
+            if surface in winners and winners[surface] != key:
+                adjusted += 1
             preferred[surface] = [
                 surface, 0, 0, adjusted, "*", "*", "*", "*",
                 pinyin, traditional, simplified, definition,
@@ -61,7 +66,7 @@ def convert(source, output, *, short=True, overrides=None):
     return len(entries), rows
 
 
-def build(directory, update=False, *, short=True):
+def build(directory, update=False, *, short=True, source_order=False):
     source = directory / "cedict_ts.u8"
     target = directory / "cedict.csv"
     with TemporaryDirectory(dir=directory) as tmp:
@@ -75,7 +80,7 @@ def build(directory, update=False, *, short=True):
         with candidate.open(encoding="utf-8") as src, staged.open(
             "w", encoding="utf-8", newline=""
         ) as dst:
-            counts = convert(src, dst, short=short)
+            counts = convert(src, dst, short=short, source_order=source_order)
 
         if update:
             candidate.replace(source)
@@ -89,7 +94,9 @@ if __name__ == "__main__":
                         help="download the latest CC-CEDICT before converting")
     parser.add_argument("--legacy-costs", action="store_true",
                         help="restore the previous length-only costs")
+    parser.add_argument("--source-order", action="store_true",
+                        help="disable reading preferences and favor the last entry on ties")
     args = parser.parse_args()
     entries, rows = build(Path(__file__).resolve().parent, args.update,
-                          short=not args.legacy_costs)
+                          short=not args.legacy_costs, source_order=args.source_order)
     print(f"{entries} CC-CEDICT entries -> {rows} MeCab rows")

@@ -93,7 +93,7 @@ def study(source, args, records):
     all_scores, predictions = {}, {}
     for name, (sentences, cost) in experiments.items():
         path = args.out / name
-        setup = fit(source, sentences, records, path, cost)
+        setup = fit(source, sentences, records, path, cost, args.base_csv)
         mix(path, path / "mix", args.weight)
         all_scores[name] = {"setup": setup}
         predictions[name] = {}
@@ -126,6 +126,7 @@ if __name__ == "__main__":
     p.add_argument("directory", type=Path, help="r2.19 train and dev files for GSD and GSDSimp")
     p.add_argument("out", type=Path)
     p.add_argument("--weight", type=float, default=0.002)
+    p.add_argument("--base-csv", type=Path, help="untagged dictionary with alternative reading costs")
     p.add_argument("--answers", type=Path)
     args = p.parse_args()
     source = Source.bundled()

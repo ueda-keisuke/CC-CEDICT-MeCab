@@ -52,6 +52,8 @@ E−D の差は両表記とも約−0.00016。文を単位に同じ ID を対応
 
 [原文の抽出と検査](README.md)を済ませた後、リポジトリ直下で実行する。
 同じ学習ファイルを再現できたかは `scores.original.setup.train_sha256` で確認する。
+当時の候補順を使う場合は[比較用ビルド](POLYPHONES.md#再現手順)を済ませ、
+`corpus.parallel` に `--base-csv work/polyphones/source_order/cedict.csv` を加える。
 
 ```sh
 curl -fL https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-GSDSimp/r2.19/zh_gsdsimp-ud-dev.conllu \

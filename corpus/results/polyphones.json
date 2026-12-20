@@ -1,0 +1,296 @@
+{
+  "dev": {
+    "split": "dev",
+    "sha256": {
+      "dev.sent": "57add0fe20514112ee93516ad25491ecae649363a291a12b62f31b5dd355273e",
+      "dev.lb": "61d0cbc31e38cddfba8502f73504df95700f85b827c61587cff492b6881e8690"
+    },
+    "excluded_from_disjoint": 764,
+    "full": {
+      "source_order": {
+        "correct": {
+          "single": 1805,
+          "all": 7933,
+          "multi": 6128
+        },
+        "targets": {
+          "single": 3603,
+          "all": 9893,
+          "multi": 6290
+        },
+        "accuracy": 0.8018801172546245,
+        "unaligned": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "lexicon": {
+        "correct": {
+          "single": 2867,
+          "all": 8995,
+          "multi": 6128
+        },
+        "targets": {
+          "single": 3603,
+          "all": 9893,
+          "multi": 6290
+        },
+        "accuracy": 0.9092287475993126,
+        "unaligned": 0,
+        "gained": 1301,
+        "lost": 239
+      },
+      "cpp": {
+        "correct": {
+          "single": 3267,
+          "all": 9395,
+          "multi": 6128
+        },
+        "targets": {
+          "single": 3603,
+          "all": 9893,
+          "multi": 6290
+        },
+        "accuracy": 0.9496613767310219,
+        "unaligned": 0,
+        "gained": 1600,
+        "lost": 138
+      }
+    },
+    "disjoint": {
+      "source_order": {
+        "correct": {
+          "single": 1636,
+          "all": 7369,
+          "multi": 5733
+        },
+        "targets": {
+          "single": 3253,
+          "all": 9129,
+          "multi": 5876
+        },
+        "accuracy": 0.8072077993208456,
+        "unaligned": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "lexicon": {
+        "correct": {
+          "single": 2606,
+          "all": 8339,
+          "multi": 5733
+        },
+        "targets": {
+          "single": 3253,
+          "all": 9129,
+          "multi": 5876
+        },
+        "accuracy": 0.9134625917406068,
+        "unaligned": 0,
+        "gained": 1184,
+        "lost": 214
+      },
+      "cpp": {
+        "correct": {
+          "single": 2964,
+          "all": 8697,
+          "multi": 5733
+        },
+        "targets": {
+          "single": 3253,
+          "all": 9129,
+          "multi": 5876
+        },
+        "accuracy": 0.9526782780151166,
+        "unaligned": 0,
+        "gained": 1449,
+        "lost": 121
+      }
+    }
+  },
+  "test": {
+    "split": "test",
+    "sha256": {
+      "test.sent": "c34e2073b0c7e468b92903b021a7d42bacc87f88ea6c06863e9fa5cdfd727cbe",
+      "test.lb": "1101ba8bb0842b4fe273690c4c1899cdaf656ee1d79ebba4fb8dc10fbcc598f8"
+    },
+    "excluded_from_disjoint": 858,
+    "full": {
+      "source_order": {
+        "correct": {
+          "multi": 6282,
+          "all": 8122,
+          "single": 1840
+        },
+        "targets": {
+          "multi": 6467,
+          "all": 10254,
+          "single": 3787
+        },
+        "accuracy": 0.7920811390676809,
+        "unaligned": 1,
+        "gained": 0,
+        "lost": 0
+      },
+      "lexicon": {
+        "correct": {
+          "multi": 6282,
+          "all": 9284,
+          "single": 3002
+        },
+        "targets": {
+          "multi": 6467,
+          "all": 10254,
+          "single": 3787
+        },
+        "accuracy": 0.905402769650868,
+        "unaligned": 1,
+        "gained": 1406,
+        "lost": 244
+      },
+      "cpp": {
+        "correct": {
+          "multi": 6282,
+          "all": 9722,
+          "single": 3440
+        },
+        "targets": {
+          "multi": 6467,
+          "all": 10254,
+          "single": 3787
+        },
+        "accuracy": 0.9481178076848059,
+        "unaligned": 1,
+        "gained": 1734,
+        "lost": 134
+      }
+    },
+    "disjoint": {
+      "source_order": {
+        "correct": {
+          "multi": 5839,
+          "all": 7482,
+          "single": 1643
+        },
+        "targets": {
+          "multi": 6010,
+          "all": 9396,
+          "single": 3386
+        },
+        "accuracy": 0.7962962962962963,
+        "unaligned": 1,
+        "gained": 0,
+        "lost": 0
+      },
+      "lexicon": {
+        "correct": {
+          "multi": 5839,
+          "all": 8554,
+          "single": 2715
+        },
+        "targets": {
+          "multi": 6010,
+          "all": 9396,
+          "single": 3386
+        },
+        "accuracy": 0.910387398893146,
+        "unaligned": 1,
+        "gained": 1280,
+        "lost": 208
+      },
+      "cpp": {
+        "correct": {
+          "multi": 5839,
+          "all": 8926,
+          "single": 3087
+        },
+        "targets": {
+          "multi": 6010,
+          "all": 9396,
+          "single": 3386
+        },
+        "accuracy": 0.9499787143465305,
+        "unaligned": 1,
+        "gained": 1559,
+        "lost": 115
+      }
+    }
+  },
+  "scripts": {
+    "sha256": {
+      "zh_gsd-ud-dev.conllu": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68",
+      "zh_gsdsimp-ud-dev.conllu": "bd494a95dc3ba35005141daf44f35f51b5bc3497c6921fc2af419313e01857b1"
+    },
+    "traditional": {
+      "source_order": {
+        "sentences": 500,
+        "exact": 88,
+        "characters": 20000,
+        "changes": 5621,
+        "correct": 19048,
+        "correct_changes": 5311,
+        "unnecessary_changes": 642
+      },
+      "lexicon": {
+        "sentences": 500,
+        "exact": 394,
+        "characters": 20000,
+        "changes": 5621,
+        "correct": 19815,
+        "correct_changes": 5494,
+        "unnecessary_changes": 58
+      },
+      "cpp": {
+        "sentences": 500,
+        "exact": 401,
+        "characters": 20000,
+        "changes": 5621,
+        "correct": 19825,
+        "correct_changes": 5494,
+        "unnecessary_changes": 48
+      }
+    },
+    "simplified": {
+      "source_order": {
+        "sentences": 500,
+        "exact": 403,
+        "characters": 20000,
+        "changes": 5621,
+        "correct": 19843,
+        "correct_changes": 5464,
+        "unnecessary_changes": 0
+      },
+      "lexicon": {
+        "sentences": 500,
+        "exact": 461,
+        "characters": 20000,
+        "changes": 5621,
+        "correct": 19909,
+        "correct_changes": 5532,
+        "unnecessary_changes": 2
+      },
+      "cpp": {
+        "sentences": 500,
+        "exact": 461,
+        "characters": 20000,
+        "changes": 5621,
+        "correct": 19909,
+        "correct_changes": 5532,
+        "unnecessary_changes": 2
+      }
+    }
+  },
+  "setup": {
+    "train": {
+      "train.sent": "6029a6881e97e79163d0e66879e8c47eb83b6a4e208b3f5622ed2029a160dc39",
+      "train.lb": "4476a4cf96046f41e1d826318322f583f39c88fd141604135c6484e36f63c616"
+    },
+    "examples": 79117,
+    "characters": 623,
+    "source": "c76b542996d67876a86f8632346db8f2841d2463b605cf8870fc4f8fbe9595c5",
+    "csv": {
+      "source_order": "edc2382b2964e4d635be87eceeb79ddeb248ee5c7a622c89d69795692382def8",
+      "lexicon": "29b960f969f80881988ea2bc1971db8defb6136a570a24f947cb364dd5526690",
+      "cpp": "978aadf465b84913bb88a137509b1e11a51e4ccdcacb3bb90e6420cfadee82e8"
+    }
+  }
+}

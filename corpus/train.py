@@ -38,18 +38,22 @@ def candidates(sentences, records):
     return tags, punctuation
 
 
-def write_seed(path, source, sentences, records):
+def write_seed(path, source, sentences, records, base_csv=None):
     tags, punctuation = candidates(sentences, records)
     counts = Counter()
-    with (ROOT / "cedict.csv").open(encoding="utf-8", newline="") as f, (
+    seen = set()
+    with (base_csv or ROOT / "cedict.csv").open(encoding="utf-8", newline="") as f, (
             path / "cedict.csv").open("x", encoding="utf-8", newline="") as out:
         writer = csv.writer(out, lineterminator="\n")
         for row in csv.reader(f):
-            if len(row) != 12:
-                raise ValueError("Unexpected base CSV width")
-            key = source.ids[row[9], row[10], row[8]]
-            if row[11] != source.rows[key][3] or row[0] not in source.rows[key][:2]:
+            if (len(row) != 12 or row[1:3] != ["0", "0"] or row[4:8] != ["*"] * 4
+                    or not -32768 <= int(row[3]) <= 32767):
+                raise ValueError("Expected untagged base CSV with valid costs and zero context IDs")
+            key = source.ids.get((row[9], row[10], row[8]))
+            if (key is None or row[11] != source.rows[key][3] or row[0] not in source.rows[key][:2]
+                    or (key, row[0]) in seen):
                 raise ValueError("Regenerate cedict.csv for this source")
+            seen.add((key, row[0]))
             counts["base"] += 1
             if key not in tags:
                 writer.writerow(row)
@@ -58,6 +62,8 @@ def write_seed(path, source, sentences, records):
                 for fields in sorted(tags[key]):
                     writer.writerow([*row[:4], *fields, *row[8:]])
                     counts["tagged"] += 1
+        if len(seen) != sum(1 + (t != s) for t, s, *_ in source.rows.values()):
+            raise ValueError("Incomplete base CSV")
         for w in sorted(punctuation):
             writer.writerow([w, 0, 0, -400, *features("PUNCT", "WORD"), "*", w, w, "*"])
         counts["punctuation"] = len(punctuation)
@@ -116,12 +122,12 @@ def validate_generation(seed, learned):
                 nonzero_word_costs=nonzero_costs)
 
 
-def train(source, annotations, records, out, cost):
+def train(source, annotations, records, out, cost, base_csv=None):
     sentences = list(complete_sentences(read_rows(annotations), source.rows.values()))
-    return fit(source, sentences, records, out, cost)
+    return fit(source, sentences, records, out, cost, base_csv)
 
 
-def fit(source, sentences, records, out, cost):
+def fit(source, sentences, records, out, cost, base_csv=None):
     """Fit already checked sentences. Only parallel.py intentionally repeats families."""
     if not math.isfinite(cost) or cost <= 0:
         raise ValueError("Cost must be finite and positive")
@@ -132,7 +138,7 @@ def fit(source, sentences, records, out, cost):
     seed.mkdir()
     learned.mkdir()
     write_corpus(out / "train.txt", sentences)
-    counts = write_seed(seed, source, sentences, records)
+    counts = write_seed(seed, source, sentences, records, base_csv)
     compile_dictionary(out, "seed")
     log = run(out, "train", ["mecab-cost-train", "-d", "seed", "-p", "1", "-c", str(cost),
                              "train.txt", "model"])
@@ -144,7 +150,8 @@ def fit(source, sentences, records, out, cost):
     compile_dictionary(out, "learned")
     return {**stats, "cost": cost, "sentences": len(sentences),
             "tokens": sum(len(r["tokens"]) for r in sentences), "csv": counts,
-            "train_sha256": sha256(out / "train.txt")}
+            "train_sha256": sha256(out / "train.txt"),
+            "base_csv_sha256": sha256(base_csv or ROOT / "cedict.csv")}
 
 
 if __name__ == "__main__":
@@ -152,6 +159,7 @@ if __name__ == "__main__":
     p.add_argument("annotations", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--cost", type=float, default=1.0)
+    p.add_argument("--base-csv", type=Path, help="untagged dictionary with alternative reading costs")
     p.add_argument("--answers", type=Path, help="also include all valid lexical pilot candidates")
     p.add_argument("--scope", choices=("pilot", "available", "all"), default="pilot",
                    help="which lexical answers to require when using --answers")
@@ -164,7 +172,7 @@ if __name__ == "__main__":
         if args.scope == "pilot":
             keys = pilot_keys(source)
         records = replay(args.answers, source, keys)
-    stats = train(source, args.annotations, records, args.out, args.cost)
+    stats = train(source, args.annotations, records, args.out, args.cost, args.base_csv)
     if args.answers:
         stats["pilot_sha256"] = sha256(args.answers)
     (args.out / "report.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
