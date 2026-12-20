@@ -67,3 +67,10 @@ prefers the longer word. Earlier entries sharing a spelling receive a
 one-point penalty to retain the previous converter's preference for the
 last entry. All connection costs are zero and POS fields are unset.
 Readings and character conversions can therefore be incorrect in context.
+
+## Experimental lexical annotation
+
+The [Mandarin POS design and research notes](pos/README.md) (Japanese)
+describe the candidate inventory, annotation rules and corpus checks.
+The [prompt template](pos/prompt.md) and [label inventory](pos/inventory.json)
+are in English. This experiment leaves the distributed CSV unchanged.
