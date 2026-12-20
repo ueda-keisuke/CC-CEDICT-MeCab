@@ -1,0 +1,74 @@
+# 繁簡を一組にして Qwen4 に渡す
+
+`pos.full` は [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict)
+の原本を1件ずつ処理する。同じ読みの繁体字・簡体字は一つの JSON に入る。
+「行」の `hang2` と `xing2` は別の入力で、それぞれに
+`"traditional":"行","simplified":"行"` が入る。語釈の違いも原本 ID に含める。
+
+```json
+{"traditional":"蘋果","simplified":"苹果","pinyin":"ping2 guo3","parts":{"1":"apple"}}
+```
+
+これは形式を示すために短くした例。実際には原本の全語釈を番号のまま保持する。
+`parts` は語彙分析、`check` は異体字・略称・姓・量詞注記などの確認用。
+同じ番号が両方に入った場合や元の情報が欠けた場合は送信を中止する。
+[文の注釈を先に作って集計した頻度](../corpus/SCALE.md)と、繁簡両方の表記および
+ピンインを復元できる短単位の選択肢がある場合は同じ入力に添える。
+
+[指示文](paired.md)と[出力制約](paired.py)が品詞と語釈番号を先に確定させる。
+後半の `details` にはその逆順で、語釈番号、品詞・形態、意味分類、項構造、使用域、
+分野、中文の語釈、用例、連語、類義語、反義語、量詞を格納する。
+`~` は見出し語を挿入する場所。出力を復元するときに簡体字を入れる。
+`DEFER` と `NOTE` には語釈番号と判定だけが入る。明示された参照先と
+モデルが推測した品詞は区別する。誤りを含みうる生成例や類義語は MeCab の
+既存の英訳・ピンイン・表記を上書きしない。
+
+## 新規推論と再開
+
+[コーパスの準備](../corpus/SCALE.md#再現)を済ませ、[照合した重み](results/README.md#実行条件)
+を `work/full` に置く。下記は1スロットの基本形。
+モデルは [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) の
+[Q4_K_M](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06)。
+サーバーは外向きのポートを開かない。
+
+```sh
+umask 077
+mkdir -p work/full
+llama-server -m work/full/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
+  --offline --host "$PWD/work/full/q4.sock" --no-webui --no-slots --no-mmproj \
+  --reasoning off --no-context-shift --cache-ram 0 -c 8192 -np 1
+```
+
+別のターミナルで、リポジトリ直下から実行する。使用した重みとランタイムに合わせて
+`model` を設定する。最初のコマンドは既存の2ファイルを再検査するだけで推論しない。
+
+```sh
+umask 077
+db=work/full/annotations.sqlite
+ev=work/evidence-1200.jsonl
+model='Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/8192'
+python3 -m pos.full run "$db" "$ev" --model "$model" \
+  --reuse-answers pos/results/expanded.jsonl --reuse-answers pos/results/sample.jsonl
+python3 -m pos.full run "$db" "$ev" --model "$model" \
+  --socket "$PWD/work/full/q4.sock" --limit 125603 --jobs 1
+python3 -m pos.full status "$db"
+python3 -m pos.full export "$db" "$ev" work/full/export
+```
+
+- `--limit` は今回処理する原本数の上限。省略時は0。`--jobs N` のときはサーバーも
+  `-np N` とし、`-c` に 8192 × N を指定する。複数スロットを使っても
+  [各リクエスト](local.py)は共通の指示と原本1件だけ。直前の別の語の回答は渡さない。
+- 通信前に SQLite に入力と制約のハッシュを保存し、各回答を検査してから個別に確定する。
+  通常の再開は上の推論コマンドを繰り返す。未着手の原本が対象になる。
+  `--retry-failed` は中断と失敗も再検査し、有効な回答がない場合のみ再送する。
+  同じ DB を使う実行が終了してから再開する。
+- `export` は全原本分の回答が必要。進捗を検査する場合は別の新規出力先に
+  `--partial` を付ける。`missing.txt` は未検証の ID。件数・トークン数は `report.json`、
+  復元後のデータは `entries.jsonl`、要確認項目は `review.jsonl` に入る。
+- 原本を更新するときは、新しい DB に `--reuse-answers work/full/export/answers.jsonl.gz`
+  を渡せる。旧版から変わっていない ID の回答を再検査する。入力の仕様や制約が変わり、
+  回答と現行原本の整合がとれない場合は停止する。コーパスの集計の差し替えだけで
+  回答を作り直す必要はない。
+
+辞書と原本の加工データは MDBG 配布の CC-CEDICT に基づく。
+[CC BY-SA 4.0](../LICENSE) で配布する。モデル本体と学習用の原文は含めない。

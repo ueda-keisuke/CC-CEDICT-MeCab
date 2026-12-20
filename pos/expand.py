@@ -1,12 +1,13 @@
 """Join sentence counts and one independent annotation per dictionary entry."""
 import argparse
+import gzip
 import json
 from collections import Counter
 from pathlib import Path
 
 from corpus.prepare import sha256, write_rows
 from corpus.teacher import read_rows
-from . import bound, by_part, enrich, layered
+from . import bound, by_part, enrich, layered, paired
 from .annotation import as_entry
 from .cache import Cache, RequestChanged, arguments, digest, pack
 from .pilot import cases, compare, contrast_coverage, unique_fields
@@ -62,7 +63,8 @@ def observations(path):
 
 def raw_answers(path):
     seen = set()
-    with path.open(encoding="utf-8") as f:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as f:
         for line in f:
             row = json.loads(line, object_pairs_hook=unique_fields)
             if (not isinstance(row, dict) or set(row) != {"id", "answer"}
@@ -74,7 +76,7 @@ def raw_answers(path):
             yield row["id"], row["answer"]
 
 
-def import_answers(cache, source, method, paths):
+def import_answers(cache, source, decode, paths):
     """Keep exported responses separate from locally issued requests.
 
     An export does not include the original observations, prompt or token usage.
@@ -90,7 +92,7 @@ def import_answers(cache, source, method, paths):
                 if key not in source.rows:
                     cache.stats["retired"] += 1
                     continue
-                method.decode(source, key, answer)
+                decode(source, key, answer)
                 attempt = db.execute("SELECT finish,raw FROM attempts WHERE id=? ORDER BY attempt DESC LIMIT 1",
                                      (key,)).fetchone()
                 if attempt:
@@ -109,7 +111,7 @@ def import_answers(cache, source, method, paths):
 
 def process(source, keys, evidence, cache, method=enrich, *, imports=()):
     records, errors, answers = {}, [], []
-    carried = import_answers(cache, source, method, imports)
+    carried = import_answers(cache, source, method.decode, imports)
     for key in keys:
         if key in carried:
             raw, = cache.db.execute("SELECT answer FROM imported WHERE id=?", (key,)).fetchone()
@@ -162,24 +164,31 @@ def process(source, keys, evidence, cache, method=enrich, *, imports=()):
 
 
 def replay(path, source, keys=None):
-    """Validate raw answers. With no subset, include all rule-only records."""
+    """Validate raw answers. Only legacy exports can omit editorial-only entries."""
     records = {}
+    paired_format = False
     order = source.rows if keys is None else list(keys)
     expected = source.rows.keys() if keys is None else set(order)
     for key, answer in raw_answers(path):
         if key not in expected:
             raise ValueError(f"Unexpected entry {key}")
-        method = layered if "senses" in answer else bound if "profiles" in answer else enrich
+        method = (paired if "details" in answer else layered if "senses" in answer
+                  else bound if "profiles" in answer else enrich)
+        paired_format |= method is paired
         records[key] = method.decode(source, key, answer)
     for key in order:
         if key not in records:
+            if paired_format:
+                if keys is not None:
+                    raise ValueError(f"Missing paired answer for {key}")
+                continue
             entry = as_entry(source.rows[key])
             if not all(by_part.fixed(g) for g in entry["parts"].values()):
                 if keys is None:
                     continue
                 raise ValueError(f"Missing answer for {key}")
             records[key] = enrich.decode(source, key)
-    # Rule-only entries have no line in answers.jsonl. Preserve the requested
+    # Legacy rule-only entries have no line in answers.jsonl. Preserve the requested
     # order, including those entries, when restoring an offline export.
     return {key: records[key] for key in order if key in records}
 

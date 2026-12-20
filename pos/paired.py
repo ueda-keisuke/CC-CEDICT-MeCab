@@ -1,0 +1,225 @@
+"""One Mandarin reading and its two source spellings per independent Qwen request."""
+
+from functools import lru_cache
+
+from corpus.evidence import hints
+from short_units import boundaries
+from . import bound, by_part, enrich
+from .annotation import INVENTORY, allowed_forms, as_entry, system_prompt
+from .cache import pack
+
+FIELDS = ("semantic", "frames", "usage", "domain", *enrich.STRINGS)
+KINDS = {
+    "VARIANT": None, "SHORT": None, "SEE": "", "UNSURE": "", "META": "",
+    "BOUND": "X.MORPH/BOUND", "SURNAME": "PROPN.NAME.SURNAME",
+}
+
+
+def prompt():
+    text = system_prompt("paired.md")
+    for key, values in (("semantic", enrich.SEMANTIC), ("usage", enrich.USAGE), ("domain", enrich.DOMAIN)):
+        text = text.replace("{{" + key + "}}", " ".join(values))
+    return text
+
+
+def label(tag, form):
+    return tag if form == "WORD" or tag in ("NOTE", "DEFER") else tag + "/" + form
+
+
+@lru_cache(maxsize=2)
+def proposals(single):
+    return [""] + [label(t, f) for t in INVENTORY["tags"] for f in allowed_forms(t)
+                   if not single or f not in ("SEP", "PHRASE", "IDIOM")]
+
+
+def split_parts(entry):
+    parts, check = {}, {}
+    for n, gloss in entry["parts"].items():
+        (parts if by_part.fixed(gloss) is None else check)[n] = gloss
+    return parts, check
+
+
+def payload(source, key, evidence):
+    row = source.rows[key]
+    entry = as_entry(row)
+    parts, check = split_parts(entry)
+    data = {**entry, "parts": parts}
+    if check:
+        data["check"] = check
+    if observed := hints(evidence):
+        data["observed"] = observed
+    if units := enrich.unit_options(row, source.vocabulary):
+        cuts = list(boundaries(row[:3], row[3], source.vocabulary))
+        data.update(units=list(units), preferred=next(k for k, v in units.items() if v == cuts))
+    return data
+
+
+def grammar(data):
+    """Bind the numbered classification and its detail, with no repeated field names."""
+    multiple = len(data["parts"]) + len(data.get("check", {})) > 1
+    rules = tuple((n, *map(tuple, by_part.options(gloss, multiple))) for n, gloss in data["parts"].items())
+    return _grammar(rules, tuple(data.get("check", ())), tuple(data.get("units", ())),
+                    len(data["traditional"]) == 1)
+
+
+@lru_cache(maxsize=128)
+def _grammar(parts, check, units, single):
+    definitions = bound.definitions()
+    rules = {"root": "", "review": definitions["review"]}
+    end = []
+    if check:
+        rules["proposal"] = bound.one_of(proposals(single))
+        choices = []
+        for kind, value in KINDS.items():
+            if value is None:
+                choices.append(pack("[" + pack(kind) + ",") + " proposal " + pack("]"))
+            else:
+                choices.append(pack(pack([kind, value])))
+        rules["audit"] = " | ".join(choices)
+        end.append(pack(("," if parts else "") + '"check":{'))
+        for i, n in enumerate(check):
+            end.extend([pack(("," if i else "") + pack(n) + ":"), "audit"])
+        end.append(pack("}"))
+    end.extend([pack((',' if check or parts else '') + '"review":'), "review"])
+    if units:
+        end.extend([pack(',"units":'), bound.one_of(units)])
+    end.append(pack(',"details":['))
+    if not parts:
+        rules["root"] = " ".join([pack("{"), *end, pack("]}")])
+    else:
+        rules["root"] = pack("{" + pack(parts[0][0]) + ":[") + " p" + parts[0][0] + " " + pack("]}")
+        rules.update((k, v) for k, v in definitions.items() if k not in ("verb", "other"))
+        for verb in (False, True):
+            fields = ["semantic", "frames" if verb else pack("[]"), "usages", "domain", *enrich.STRINGS]
+            rules["verb" if verb else "other"] = (f" {pack(',')} ").join(fields)
+    ids = {}
+    for i, (n, tags, forms) in enumerate(parts):
+        branches, special = [], []
+        for tag in tags:
+            skip = tag in ("NOTE", "DEFER")
+            for form in forms[:1] if skip else allowed_forms(tag):
+                if form not in forms or (not skip and single and form in ("SEP", "IDIOM", "PHRASE")):
+                    continue
+                text = label(tag, form)
+                ident = ids.setdefault(text, len(ids))
+                rules[f"open{ident}"] = pack(pack(text))
+                close = pack(pack(text) + "]") if skip else " ".join(
+                    [pack(pack(text) + ","), "verb" if tag == "VERB.MAIN" else "other", pack("]")])
+                rules[f"close{ident}"] = close
+                if skip:
+                    special.append(f"open{ident} last{n} close{ident}")
+                else:
+                    branches.append(f"open{ident} next{n} close{ident}")
+        # A note or deferral can only stand alone, never follow a real tag.
+        if branches:
+            rules["tags" + n] = " | ".join(branches)
+            special.append("tags" + n)
+        rules["p" + n] = " | ".join(special)
+        if i + 1 < len(parts):
+            following = parts[i+1][0]
+            tail = [pack("]," + pack(following) + ":["), "p" + following, pack(",")]
+        else:
+            tail = [pack("]"), *end]
+        # After the last label for this part, open the next part. Its details
+        # close before this one, as in the original POS-first grammar.
+        header = pack("[" + n + ",")
+        rules["last" + n] = " ".join([*tail, header])
+        if branches:
+            rules["next" + n] = f'"," tags{n} "," {header} | last{n}'
+    return "".join(f"{name} ::= {value}\n" for name, value in rules.items())
+
+
+def request(source, key, observations):
+    data = payload(source, key, observations)
+    return data, grammar(data)
+
+
+def audit(entry, raw):
+    """Keep Qwen's opinion on references separate from the actual CC-CEDICT source."""
+    check = split_parts(entry)[1]
+    if not isinstance(raw, dict) or set(raw) != set(check):
+        raise ValueError("Missing or unexpected editorial part")
+    decisions = {}
+    for n, item in raw.items():
+        if (not isinstance(item, list) or len(item) != 2 or not all(isinstance(v, str) for v in item)
+                or item[0] not in KINDS):
+            raise ValueError("Malformed editorial judgment")
+        kind, proposal = item
+        required = KINDS[kind]
+        if (proposal != required if required is not None else proposal not in proposals(len(entry["traditional"]) == 1)):
+            raise ValueError("Invalid editorial POS proposal")
+        fixed = by_part.fixed(check[n])
+        agree = {"reference": ("VARIANT", "SHORT", "SEE"), "note": ("META",),
+                 ("X.MORPH", "BOUND"): ("BOUND",), ("PROPN.NAME.SURNAME", "WORD"): ("SURNAME",)}
+        decisions[n] = {"kind": kind, "proposal": proposal, "consistent": kind in agree[fixed]}
+    return decisions
+
+
+def decode(source, key, raw):
+    """Restore the full profile names and validate with the existing lexical contract."""
+    if not isinstance(raw, dict):
+        raise ValueError("Expected a paired object")
+    row = source.rows[key]
+    entry = as_entry(row)
+    parts, check = split_parts(entry)
+    units = enrich.unit_options(row, source.vocabulary)
+    expected = set(parts) | {"review", "details"}
+    if units:
+        expected.add("units")
+    if check:
+        expected.add("check")
+    if set(raw) != expected or not isinstance(raw["details"], list):
+        raise ValueError("Missing or unexpected field for a paired entry")
+    if not enrich.check_choices(raw["review"], ("USAGE", "UNCERTAIN"), 2):
+        raise ValueError("Invalid review")
+    if units and (not isinstance(raw["units"], str) or raw["units"] not in units):
+        raise ValueError("Unknown short-unit choice")
+    normalized = {"review": raw["review"], "profiles": []}
+    if units:
+        normalized["units"] = raw["units"]
+    stack = list(raw["details"])
+    for n, gloss in parts.items():
+        group = raw[n]
+        if not isinstance(group, list) or not 1 <= len(group) <= 4:
+            raise ValueError("Expected one to four classifications")
+        normalized[n] = []
+        for item in group:
+            if not isinstance(item, str) or not stack:
+                raise ValueError("Missing candidate or detail")
+            profile = stack.pop()
+            if (not isinstance(profile, list) or len(profile) < 2 or type(profile[0]) is not int
+                    or profile[:2] != [int(n), item]):
+                raise ValueError("Mismatched detail")
+            tag, _, form = item.partition("/")
+            detail = None
+            if tag in ("NOTE", "DEFER"):
+                form = by_part.options(gloss, len(entry["parts"]) > 1)[1][0]
+                if len(profile) != 2:
+                    raise ValueError("Unexpected profile for a deferral")
+            else:
+                form = form or "WORD"
+                if len(profile) != 2 + len(FIELDS):
+                    raise ValueError("Incomplete profile")
+                detail = dict(zip(FIELDS, profile[2:], strict=True))
+            if item != label(tag, form):
+                raise ValueError("Invalid label encoding")
+            candidate = {"tag": tag, "form": form}
+            normalized[n].append(candidate)
+            normalized["profiles"].append({"part": int(n), **candidate, "detail": detail})
+    if stack:
+        raise ValueError("Extra profile")
+    normalized["profiles"].reverse()
+    if parts:
+        record = bound.decode(source, key, normalized)
+    else:
+        record = enrich.decode(source, key)
+        pos = record["pos"]
+        pos["review"] = sorted(set(pos["review"]) | set(raw["review"]))
+        if units:
+            record["segmentation"] = {
+                "surface": raw["units"], "cuts": units[raw["units"]],
+                "rule_cuts": list(boundaries(row[:3], row[3], source.vocabulary)), "blocked": False,
+            }
+    if check:
+        record["editorial"] = audit(entry, raw["check"])
+    return record

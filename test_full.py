@@ -1,0 +1,202 @@
+import argparse
+import json
+import tempfile
+import threading
+import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+from unittest.mock import patch
+
+from pos import full, paired
+from pos.cache import Cache, pack
+from pos.expand import raw_answers, replay
+from pos.reconcile import checks
+from pos.source import Source
+
+ROWS = [
+    ("研究", "研究", "yan2 jiu1", "research/CL:項|项[xiang4]/to research/"),
+    ("行", "行", "hang2", "row/"),
+    ("行", "行", "xing2", "to walk/"),
+    ("丁", "丁", "Ding1", "surname Ding/"),
+    ("蘋果", "苹果", "ping2 guo3", "apple/"),
+    ("梹", "梹", "bin1", "variant of 檳|槟[bin1]/"),
+    ("北京", "北京", "Bei3 jing1", "Beijing/"),
+    ("大學", "大学", "da4 xue2", "university/"),
+    ("北京大學", "北京大学", "Bei3 jing1 Da4 xue2", "Peking University/"),
+]
+
+
+def detail(n=1, tag="NOUN.COMMON"):
+    return [n, tag, "ACTION" if tag == "VERB.MAIN" else "OBJECT",
+            ["NP"] if tag == "VERB.MAIN" else [], [], "GENERAL", "释义", "我喜欢~。", "~店", "", "", ""]
+
+
+def one(tag="NOUN.COMMON"):
+    return {"1": [tag], "review": [], "details": [detail(1, tag)]}
+
+
+def previous():
+    profile = {"part": 1, "tag": "NOUN.COMMON", "form": "WORD",
+               "detail": dict(zip(paired.FIELDS, detail()[2:], strict=True))}
+    return {"1": [{"tag": "NOUN.COMMON", "form": "WORD"}], "review": [], "profiles": [profile]}
+
+
+class PairedTest(unittest.TestCase):
+    def setUp(self):
+        self.source = Source(ROWS)
+        self.keys = list(self.source.rows)
+
+    def test_one_source_pair_and_all_numbered_parts(self):
+        data, grammar = paired.request(self.source, self.keys[0], {"gsd_upos": {"NOUN": 4}})
+        self.assertEqual(data, {"traditional": "研究", "simplified": "研究", "pinyin": "yan2 jiu1",
+                                "parts": {"1": "research", "3": "to research"},
+                                "check": {"2": "CL:項|项[xiang4]"}, "observed": {"gsd_upos": {"NOUN": 4}}})
+        self.assertIn("last3", grammar)
+        raw = {"1": ["NOUN.COMMON"], "3": ["VERB.MAIN"], "check": {"2": ["META", ""]},
+               "details": [detail(3, "VERB.MAIN"), detail()], "review": []}
+        record = paired.decode(self.source, self.keys[0], raw)
+        self.assertEqual([r["part"] for r in record["generated"]], [1, 3])
+        self.assertEqual(record["pos"]["notes"], [2])
+        self.assertEqual(record["generated"][1]["detail"]["frames"], ["NP"])
+        for update in ({"check": {}}, {"details": list(reversed(raw["details"]))},
+                       {"details": [detail()]}, {"1": []}, {"4": ["VERB.MAIN"]},
+                       {"review": ["SURNAME"]}, {"details": [detail(3, "VERB.MAIN"), detail()[:-1]]}):
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                paired.decode(self.source, self.keys[0], {**raw, **update})
+
+    def test_short_units_and_headword_slot_use_the_correct_spelling(self):
+        k = self.keys[-1]
+        data, _ = paired.request(self.source, k, {})
+        self.assertEqual(data["preferred"], "北京 大學")
+        raw = {**one("PROPN.NAME.ORG"), "units": "北京 大學"}
+        r = paired.decode(self.source, k, raw)
+        self.assertEqual(r["segmentation"]["cuts"], [2])
+        self.assertEqual(r["generated"][0]["detail"]["example"], "我喜欢北京大学。")
+        with self.assertRaisesRegex(ValueError, "short-unit"):
+            paired.decode(self.source, k, {**raw, "units": "北 京 大 学"})
+
+    def test_metadata_is_reviewed_without_inventing_a_reading(self):
+        k = self.keys[5]
+        data, schema = paired.request(self.source, k, {})
+        self.assertFalse(data["parts"])
+        self.assertTrue(data["check"])
+        self.assertIn("proposal", schema)
+        alias = {"check": {"1": ["VARIANT", "NOUN.COMMON"]}, "review": [], "details": []}
+        r = paired.decode(self.source, k, alias)
+        self.assertEqual(r["pos"]["analyses"], [])
+        self.assertEqual(r["pos"]["unresolved"], [1])
+        self.assertTrue(r["editorial"]["1"]["consistent"])
+        disagree = paired.decode(self.source, self.keys[3], alias)
+        self.assertIn("editorial_conflict", [e["kind"] for e in checks(disagree, {})])
+        self.assertEqual(disagree["pos"]["analyses"][0]["tag"], "PROPN.NAME.SURNAME")
+        for value in (["SEE", "X"], ["VARIANT", "BAD"], ["META"], ["BOUND", ""]):
+            with self.assertRaises(ValueError):
+                paired.decode(self.source, k, {**alias, "check": {"1": value}})
+
+    def test_original_and_multi_class_entries_share_the_normalized_contract(self):
+        k = self.keys[4]
+        self.assertEqual(paired.decode(self.source, k, one()), full.bound.decode(self.source, k, previous()))
+        raw = {"1": ["VERB.MAIN", "NOUN.COMMON"], "review": ["USAGE"],
+               "details": [detail(), detail(1, "VERB.MAIN")]}
+        self.assertEqual(len(paired.decode(self.source, k, raw)["pos"]["analyses"]), 2)
+        raw = {"1": ["DEFER"], "review": ["UNCERTAIN"], "details": [[1, "DEFER"]]}
+        self.assertEqual(paired.decode(self.source, k, raw)["pos"]["unresolved"], [1])
+
+    def test_wrong_spelling_or_missing_gloss_cannot_be_used_as_cached_input(self):
+        k = self.keys[4]
+        original = full.source_payload(self.source, k, {})
+        for altered in ({"traditional": "苹果"}, {"simplified": "蘋果"}, {"pinyin": "wrong"}, {"parts": {}}):
+            with self.assertRaises(ValueError):
+                full.source_payload(self.source, k, {}, {**original, **altered})
+
+
+class FullRunTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.source = Source(ROWS[1:5])
+        self.ids = list(self.source.rows)
+        evidence = self.base / "evidence.jsonl"
+        evidence.touch()
+        self.args = argparse.Namespace(cache=self.base / "full.sqlite", evidence=evidence, jobs=2,
+                                       model="test", limit=2, retry_failed=False, socket="mock",
+                                       order="id", every=1, reuse_answers=[])
+        self.out = StringIO()
+        quiet = redirect_stdout(self.out)
+        quiet.__enter__()
+        self.addCleanup(quiet.__exit__, None, None, None)
+
+    def cache(self):
+        return Cache(self.args, full.TASK, paired.prompt(), full.MAX_TOKENS)
+
+    def test_loop_resume_and_complete_export(self):
+        pilot = self.base / "pilot.jsonl"
+        pilot.write_text(pack({"id": self.ids[0], "answer": previous()}) + "\n", encoding="utf-8")
+        self.args.reuse_answers = [pilot]
+        requested = []
+        barrier = threading.Barrier(2, timeout=10)
+
+        def ask(path, system, data, grammar, max_tokens):
+            requested.append((data["traditional"], data["simplified"], data["pinyin"]))
+            if len(requested) <= 2:
+                barrier.wait()
+            if data["traditional"] == "丁":
+                raw = {"check": {"1": ["SURNAME", "PROPN.NAME.SURNAME"]}, "review": [], "details": []}
+            else:
+                raw = one("VERB.MAIN" if data["pinyin"] == "xing2" else "NOUN.COMMON")
+            return pack(raw), "stop", {"prompt_tokens": 100, "completion_tokens": 50}
+
+        with patch("pos.cache.ask", side_effect=ask):
+            with self.cache() as c:
+                stats = full.run(c, self.source, {}, self.args)
+                self.assertEqual(stats["valid"], 2)
+                self.assertEqual(full.report(c, self.source)["coverage"]["pending"], 1)
+                with self.assertRaisesRegex(ValueError, "Missing 1 Qwen"):
+                    full.save(c, self.source, {}, self.base / "incomplete")
+            self.args.reuse_answers.clear()
+            with self.cache() as c:
+                self.assertEqual(full.run(c, self.source, {}, self.args)["calls"], 1)
+                self.assertFalse(full.run(c, self.source, {}, self.args))
+                result = full.save(c, self.source, {}, self.base / "ready")
+                full.save(c, self.source, {}, self.base / "again")
+                self.assertEqual(result["coverage"]["entries"], 4)
+                self.assertEqual(result["usage"]["previous"], 1)
+                self.assertEqual(result["usage"]["paired"], 3)
+        self.assertCountEqual(requested, [row[:3] for row in ROWS[2:5]])
+        a = self.base / "ready/answers.jsonl.gz"
+        self.assertEqual(a.read_bytes(), (self.base / "again/answers.jsonl.gz").read_bytes())
+        self.assertEqual(len(list(raw_answers(a))), 4)
+        self.assertEqual(list(replay(a, self.source, self.source.rows)), self.ids)
+        self.args.cache = self.base / "after-update.sqlite"
+        self.args.reuse_answers = [a]
+        with self.cache() as c:
+            with patch("pos.cache.ask") as rpc:
+                self.assertEqual(full.run(c, self.source, {}, self.args), {})
+                rpc.assert_not_called()
+            full.save(c, self.source, {}, self.base / "imported")
+            self.assertEqual(a.read_bytes(), (self.base / "imported/answers.jsonl.gz").read_bytes())
+
+    def test_failure_isolated_and_only_explicit_retry_can_send_it(self):
+        self.args.jobs = 1
+        self.args.limit = 4
+        self.source = Source([ROWS[4]])
+        usage = {"prompt_tokens": 1, "completion_tokens": 1}
+        with patch("pos.cache.ask", side_effect=[("{}", "stop", usage), (pack(one()), "stop", usage)]) as rpc:
+            with self.cache() as c:
+                self.assertEqual(full.run(c, self.source, {}, self.args)["invalid"], 1)
+                self.assertFalse(full.run(c, self.source, {}, self.args))
+                self.assertEqual(full.save(c, self.source, {}, self.base / "partial", partial=True)["unavailable"], 1)
+                self.args.retry_failed = True
+                self.assertEqual(full.run(c, self.source, {}, self.args)["valid"], 1)
+                self.assertEqual(rpc.call_count, 2)
+                self.assertEqual(c.db.execute("SELECT count(*) FROM attempts").fetchone()[0], 2)
+
+    def test_paired_replay_never_silently_fills_in_missing_surnames(self):
+        path = self.base / "without-surname.jsonl"
+        rows = [pack({"id": k, "answer": one()}) for k in self.ids if k != self.ids[2]]
+        path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+        self.assertNotIn(self.ids[2], replay(path, self.source))
+        with self.assertRaisesRegex(ValueError, "Missing paired answer"):
+            replay(path, self.source, self.source.rows)

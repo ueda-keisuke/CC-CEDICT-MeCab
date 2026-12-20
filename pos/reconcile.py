@@ -12,6 +12,9 @@ def checks(record, evidence):
     forms = {a["tag"] + ":" + a["form"] for a in pos["analyses"]}
     if pos["unresolved"]:
         flags.append({"kind": "unresolved", "parts": pos["unresolved"]})
+    for number, decision in record.get("editorial", {}).items():
+        if not decision["consistent"]:
+            flags.append({"kind": "editorial_conflict", "part": int(number), "value": decision["kind"]})
     for tag, count in evidence.get("gsd_upos", {}).items():
         if count >= 2 and tag not in upos:
             flags.append({"kind": "gsd_pos", "value": tag, "n": count})
