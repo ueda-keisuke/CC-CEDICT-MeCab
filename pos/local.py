@@ -23,14 +23,14 @@ class LocalConnection(http.client.HTTPConnection):
         self.sock.connect(str(self.path))
 
 
-def ask(path, system, entry, contract):
+def ask(path, system, entry, contract, *, max_tokens=1024):
     payload = {
         "model": "local",
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": json.dumps(entry, ensure_ascii=False, separators=(",", ":"))},
         ],
-        "temperature": 0, "seed": 17, "max_tokens": 1024, "cache_prompt": True,
+        "temperature": 0, "seed": 17, "max_tokens": max_tokens, "cache_prompt": True,
         "response_format": {"type": "json_schema", "json_schema": {
             "name": "annotation", "strict": True, "schema": contract,
         }},

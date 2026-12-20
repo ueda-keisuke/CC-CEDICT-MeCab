@@ -1,0 +1,109 @@
+# 先に原文から学習データを作る
+
+1. 原文を一度だけ数え、学習と評価を分ける。
+2. 文に対して Qwen4 で短単位、文中の品詞、形態、読みを同時に求める。
+3. 対応が確認できた出現だけを辞書の原本 ID で集計する。繁簡の複製は作らない。
+4. その結果を使って辞書の原本1行ずつの検討に進む。最後に MeCab 用に投影し、学習する。
+
+## 1. 原文と利用条件
+
+- [UD Chinese GSD](https://universaldependencies.org/treebanks/zh_gsd/index.html) と
+  [GSDSimp](https://universaldependencies.org/treebanks/zh_gsdsimp/index.html) の r2.19 は
+  CC BY-SA 4.0。後者は OpenCC による変換に人手修正を加えた資料。同じ文に
+  `parallel_id` が付くため、異なる書き方の対応を調べるのに使う。
+  GSD の Translit は読みの正解としない。例えば訓練部分の「銀行」24例はいずれも
+  `yínxíng`。辞書の `yin2 hang2` と食い違う。
+- [Tatoeba の Mandarin Chinese](https://downloads.tatoeba.org/exports/per_language/cmn/) は
+  [配布案内](https://tatoeba.org/en/downloads)に従い
+  [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) の詳細版を使用。
+  話者や地域の代表性を仮定しない。著者名のない行を除外し、文 ID、著者名、リンク、
+  ライセンスを原文・注釈と共に残す。`train.txt` は内部で使う入力で、これだけでは
+  帰属表示を含まない。原文を含む派生物を配布する場合は帰属情報・変更点も添える。
+- [OpenCSG のウェブコーパス](https://huggingface.co/datasets/opencsg/Fineweb-Edu-Chinese-V2.2)
+  も検討した。最初の比較には文ごとの出所を追える資料と対応する繁簡の対を選んだ。
+  原文、モデル、個人名を含むローカルの記録はリポジトリに追加しない。
+
+リポジトリ直下で実行。Tatoeba は随時更新される。取得した版はローカルに保管し、
+`sources.json` の SHA-256 を比較する。出力には未使用のディレクトリ名を指定する。
+
+```sh
+mkdir -p work/sources
+cd work/sources
+curl -fLO https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-GSD/r2.19/zh_gsd-ud-train.conllu
+curl -fLO https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-GSD/r2.19/zh_gsd-ud-dev.conllu
+curl -fLO https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-GSDSimp/r2.19/zh_gsdsimp-ud-train.conllu
+curl -fLO https://downloads.tatoeba.org/exports/per_language/cmn/cmn_sentences_detailed.tsv.bz2
+cd ../..
+python3 -m corpus.prepare work/sources/zh_gsd-ud-train.conllu \
+  work/sources/zh_gsdsimp-ud-train.conllu work/sources/cmn_sentences_detailed.tsv.bz2 \
+  work/corpus --exclude-ud work/sources/zh_gsd-ud-dev.conllu
+```
+
+2026-12-20 の照合では 3,997 対、98,614 語。3,988 対で表記が変わった。
+変わった 35,692 語の内訳は次の通り。句読点も含む。
+
+| 同じ位置の繁体表記と簡体表記に完全一致する原本の読み | 語数 |
+|---|---:|
+| 一つ | 25,755 |
+| 複数 | 6,068 |
+| この組み合わせなし | 3,869 |
+
+**学習上の重みは原文1文につき1回。** 繁簡の両方を辞書の表層形として検索できることと、
+訓練文を倍にすることは別の判断になる。「发」は發と髮の両方に対応する。
+単独の文字置換で文を増やすと、正しい単語や読みの判定まで保証できない。
+複製の効果を将来試す場合も、同じ文から作ったものは同一分割に置く。
+
+詳細版 89,484 文から、短い漢字文と指定した句読点に絞る。1文字対と UD の位置対応から
+字形の連結成分を作り、句読点を落とした同一グループをまとめる。この処理は重複を避けるためで
+原文の書き換えには使わない。字形が異なる別語をまとめ過ぎる、意訳の重複を見逃す可能性がある。
+GSD の訓練文、指定した除外ファイル、開発用の対比例と分割例を候補から外す。
+グループのハッシュで学習側と保留側を分ける。GSD の片側だけにある文字を手がかりに
+hant、hans、shared 各100文を学習用、各20文を保留用として採る。両方の特徴がある文は除外。
+shared は由来不明。字形から地域・方言を推測しない。この試行で英数字や長文は測れない。
+
+## 2. 文に注釈を付ける
+
+[Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) の
+[Q4_K_M](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06)
+を3分割とも取得し、[ハッシュ](../pos/results/README.md#実行条件)を確認する。
+llama.cpp build 13368 で確認。MODEL は最初の分割ファイル。ソケットは自分専用の場所に置く。
+
+```sh
+llama-server -m "$MODEL" --offline --host "$PWD/work/q4.sock" --no-webui \
+  --no-slots --no-mmproj --reasoning off -c 12288 -np 1 -t 4
+```
+
+別端末のリポジトリ直下で実行。`--model` は使用者が記録する版の識別子で、実際の重みは
+サーバーの起動時に決まる。診断40文を省略する場合は `--contrasts` を外す。
+プロンプトには正解を含めない。
+
+```sh
+model='Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/12288'
+python3 -m corpus.teacher work/teacher.sqlite work/corpus/train.jsonl work/teacher \
+  --socket "$PWD/work/q4.sock" --model "$model" --limit 340 --contrasts
+```
+
+[指示](teacher.md)と[品詞表](../pos/inventory.json)で文ごとに1回問い合わせる。短単位の候補、
+読みが複数ある綴りの選択肢を添える。同じ読みで繁簡の対が複数ある場合は両方の字形を指定させる。
+数字や大文字も比較する。未知語、未解決の読み、原文のずれ、形式違反のある文は学習に使わない。
+検査を通った結果にも誤りは残る。人手で確定した正解とは区別して扱う。
+
+- `annotations.jsonl` に出典、文字オフセット、候補の原本 ID、除外理由、診断を保持。
+- `train.txt` の1行は表層形、タブ、品詞4欄・読み・繁体・簡体・*。文末に EOS。
+  診断、未完の文、保留分は入らない。`report.json` には除外数と診断の一致数を出す。
+- SQLite は初回の要求を送る前に ID を記録。中断・失敗分を再試行するときだけ
+  `--retry-failed` と新規呼び出し上限 `--limit` を指定する。各試行を保存。
+  成功分は再検査して利用する。設定や同一 ID の要求が変わったら停止する。
+  出力先だけ変えて `--socket`、`--model`、`--limit` を外すとネットワークなしで再生できる。
+
+## 3. 辞書への集計
+
+```sh
+python3 -m corpus.evidence work/sources/zh_gsd-ud-train.conllu \
+  work/sources/zh_gsdsimp-ud-train.conllu work/teacher/annotations.jsonl work/evidence.jsonl
+```
+
+GSD は両表記に完全一致する原本が一つで、両側で UPOS も同じ場合だけ加算。
+Qwen4 の注釈は、訓練文を復元できて読み・字形・原本 ID が一致したものから
+表記、品詞と形態、前後の品詞を数える。集計単位は語義ごとの頻度より粗い。
+訓練用の例文から新しい意味を自動的に確定しない。
