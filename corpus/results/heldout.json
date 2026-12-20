@@ -1,0 +1,122 @@
+{
+  "sha256": {
+    "zh_gsd-ud-test.conllu": "0ec6919aa6250a754f623ba4ac456879385f9f2c8a217dc40a3ae5653ac14cbb",
+    "zh_gsdsimp-ud-test.conllu": "5af5c5b74afb334f2d4f6e95e32764a22569c809726edaa2be59761616452f0b"
+  },
+  "dictionary_sha256": {
+    "cedict.csv": "5cb7c1f64d0dab369259143436df4ffe967d60d5e815c44bfe718f53c4043a4d",
+    "matrix.def": "425b8e8582b2c3cc1c838c0e3580ecdc2a5a81344e8aed1b7bf09809dcb15455"
+  },
+  "pairs": 500,
+  "excluded_pairs": 0,
+  "hant": {
+    "legacy": {
+      "sentences": 500,
+      "exact": 35,
+      "reference": 12010,
+      "predicted": 11973,
+      "correct": 9342,
+      "precision": 0.7802555750438487,
+      "recall": 0.7778517901748543,
+      "f1": 0.7790518283784347,
+      "oov": {
+        "count": 1159,
+        "matched": 393,
+        "recall": 0.33908541846419327
+      }
+    },
+    "short": {
+      "sentences": 500,
+      "exact": 46,
+      "reference": 12010,
+      "predicted": 12249,
+      "correct": 9843,
+      "precision": 0.8035758021062944,
+      "recall": 0.8195670274771024,
+      "f1": 0.8114926419060967,
+      "oov": {
+        "count": 1159,
+        "matched": 393,
+        "recall": 0.33908541846419327
+      }
+    },
+    "trial": {
+      "sentences": 500,
+      "exact": 46,
+      "reference": 12010,
+      "predicted": 12254,
+      "correct": 9875,
+      "precision": 0.8058593112453076,
+      "recall": 0.8222314737718568,
+      "f1": 0.81396307286515,
+      "oov": {
+        "count": 1159,
+        "matched": 393,
+        "recall": 0.33908541846419327
+      }
+    },
+    "short_minus_legacy_interval": [
+      0.026591566194261507,
+      0.038561480602835374
+    ],
+    "trial_minus_short_interval": [
+      0.000395545461529645,
+      0.004565336980808743
+    ]
+  },
+  "hans": {
+    "legacy": {
+      "sentences": 500,
+      "exact": 37,
+      "reference": 12010,
+      "predicted": 11952,
+      "correct": 9351,
+      "precision": 0.7823795180722891,
+      "recall": 0.778601165695254,
+      "f1": 0.7804857691344629,
+      "oov": {
+        "count": 1134,
+        "matched": 388,
+        "recall": 0.3421516754850088
+      }
+    },
+    "short": {
+      "sentences": 500,
+      "exact": 48,
+      "reference": 12010,
+      "predicted": 12229,
+      "correct": 9856,
+      "precision": 0.8059530623926732,
+      "recall": 0.8206494587843464,
+      "f1": 0.8132348694253063,
+      "oov": {
+        "count": 1134,
+        "matched": 388,
+        "recall": 0.3421516754850088
+      }
+    },
+    "trial": {
+      "sentences": 500,
+      "exact": 48,
+      "reference": 12010,
+      "predicted": 12234,
+      "correct": 9887,
+      "precision": 0.8081575935916299,
+      "recall": 0.8232306411323896,
+      "f1": 0.8156244844085134,
+      "oov": {
+        "count": 1134,
+        "matched": 388,
+        "recall": 0.3421516754850088
+      }
+    },
+    "short_minus_legacy_interval": [
+      0.026853844828045093,
+      0.03891601652638765
+    ],
+    "trial_minus_short_interval": [
+      0.00018145213277998007,
+      0.004540610118562216
+    ]
+  }
+}

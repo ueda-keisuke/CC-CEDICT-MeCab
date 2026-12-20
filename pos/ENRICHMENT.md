@@ -5,6 +5,9 @@
 すべての見出しについて例文を作ってから訓練データを組み立てると、架空の頻度や語釈の偏りを
 学習する危険がある。Qwen4 の作例を訓練データに混ぜない。
 
+今回採用したのは [品詞を先に選ぶ指示](bound.md)と `--pos-first` の組み合わせ。
+[比較結果と残った誤り](results/EXPANDED.md)を確認の上、未確認の推定情報は原本と区別して扱う。
+
 ## 何を1件と数えるか
 
 原本の繁体字・簡体字・大文字小文字を含む読み・全語釈の順序から ID を計算する。
@@ -71,7 +74,7 @@ GSD で `xcomp` が見えても、それだけで主語制御か目的語制御�
 [20件の作例](frames.tsv)は文型の候補が残るかを見る開発資料。学習用にもプロンプトにも入れない。
 
 [生成例文の評価研究](https://aclanthology.org/2024.alta-1.5/)も参考にした。
-スロット方式では生成した短文の `~` に原本の簡体字を挿す。これで表記が対応しても、
+スロット方式では生成した短文の `~` または `～` に原本の簡体字を挿す。これで表記が対応しても、
 場面や文意、自然さ、類義語の差、量詞の可否まで正しいとは限らない。
 `review.jsonl` と原本を照らし合わせる。原本・実例と衝突する推定値は要確認。
 
@@ -94,6 +97,26 @@ GSD で `xcomp` が見えても、それだけで主語制御か目的語制御�
 
 ## 実行と再開
 
+### 保存した回答を利用する
+
+原本が同じであれば、モデルなしで回答の検査と再結合ができる。集計し直した場合は
+`restore` に `--evidence work/final-evidence.jsonl` を加える。省略すると観測由来の指摘は出ない。
+
+```sh
+python3 -m pos.expand restore pos/results/expanded.jsonl work/restored
+python3 -m pos.expand score pos/results/expanded.jsonl
+python3 -m pos.frame_score pos/results/expanded.jsonl
+python3 -m pos.expand project pos/results/expanded.jsonl work/tagged --scope pilot
+mecab-dict-index -d work/tagged -o work/tagged -f utf-8 -t utf-8
+echo '研究' | mecab -r /dev/null -d work/tagged -Oinspect -a
+```
+
+`project` は学習前の辞書を作る。今回の132原本では、元の203,749行のうち186行を
+品詞つき295行に展開し、203,563行はそのまま残す。「研究」の名詞と動詞が両方見える。
+学習した候補との結合と検証は[コーパスの手順](../corpus/README.md#heldout)を参照。
+
+### 新規の問い合わせ
+
 [文の注釈、原本による検査、集計](../corpus/README.md)が終わり、同じローカルサーバーを利用できる状態で実行する。
 下の `model` はその手順で定義した重みと実行条件の識別子。結果は新しい出力ディレクトリへ書く。
 
@@ -107,6 +130,7 @@ python3 -m pos.expand run work/pos-first.sqlite work/final-evidence.jsonl work/r
 ```
 
 既定の対象は [100件](pilot.jsonl) と難例を加えた計132原本。
+`--scope sample` はこの集合を除いて原本 ID 昇順の256件。
 `--scope observed` は集計に現れた ID、`--scope all` は全原本。
 頻度順に処理する場合も語釈別に回数を捏造しない。どの範囲でも `--limit` は新規の呼び出し回数で、
 既定は0。上限を超えた未処理分、失敗分、入力が変わった分は `unavailable.jsonl` で区別する。

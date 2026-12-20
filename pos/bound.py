@@ -23,7 +23,9 @@ def one_of(values):
 
 def definitions():
     rules = {
-        "char": r'[^"\\~\x00-\x1F]',
+        "char": r'[^"\\~～\x00-\x1F:：。！？]',
+        "word": r'[a-zA-Z0-9\u3400-\u9FFF]',
+        "slot": '("~" | "～")',
         "semantic": one_of(enrich.SEMANTIC),
         "domain": one_of(enrich.DOMAIN),
         "frame": one_of(enrich.FRAMES),
@@ -34,12 +36,11 @@ def definitions():
         "usages": '"[" (usage ("," usage){0,4})? "]"',
     }
     quote = pack('"')
-    for name, size in enrich.STRINGS.items():
-        if name in ("example", "collocation"):
-            span = "char{0," + ("20" if name == "example" else "7") + "}"
-            rules[name] = f'{quote} ({span} "~" {span})? {quote}'
-        else:
-            rules[name] = f"{quote} char{{0,{size}}} {quote}"
+    rules["zh"] = quote + ' char{1,32} ' + quote
+    rules["example"] = quote + ' (char{0,19} slot char{0,19} [。！？])? ' + quote
+    rules["collocation"] = quote + ' (word{1,7} slot word{0,7} | slot word{1,7})? ' + quote
+    for name in ("synonym", "antonym", "classifier"):
+        rules[name] = f"{quote} word{{0,{enrich.STRINGS[name]}}} {quote}"
     for name, frames in (("verb", "frames"), ("other", pack("[]"))):
         props = {"semantic": "semantic", "frames": frames, "usage": "usages",
                  "domain": "domain", **{k: k for k in enrich.STRINGS}}
@@ -118,6 +119,12 @@ def decode(source, key, raw):
                     or any(item[k] != profile[k] for k in item)):
                 raise ValueError("Mismatched profile identity")
             detail = profile["detail"]
+            if isinstance(detail, dict):
+                detail = dict(detail)
+                for name in ("example", "collocation"):
+                    field = detail.get(name)
+                    if isinstance(field, str) and "~" not in field:
+                        detail[name] = field.replace("～", "~")
             grouped.append(item if detail is None else {**item, "detail": detail})
         answer["senses"][n] = grouped
     if stack:

@@ -1,0 +1,702 @@
+{
+  "source_sha256": "c76b542996d67876a86f8632346db8f2841d2463b605cf8870fc4f8fbe9595c5",
+  "inline": {
+    "coverage": {
+      "entries": 132,
+      "source_parts": 386,
+      "pos_candidates": 214,
+      "unresolved_parts": 6,
+      "flagged_entries": 12,
+      "generated_uses": 367,
+      "zh": 367,
+      "collocation": 308,
+      "example": 343,
+      "synonym": 261,
+      "antonym": 78,
+      "classifier": 38,
+      "frames": 114,
+      "linked_proposals": 4,
+      "unit_decisions": 12,
+      "split": 0,
+      "rule_agreement": 3
+    },
+    "issues": {
+      "absent_headword_example": 10,
+      "absent_headword_collocation": 14,
+      "impossible_form": 1,
+      "self_synonym": 3,
+      "same_pos_alternative": 1
+    },
+    "pos_pilot": {
+      "upos": {
+        "exact": 80,
+        "total": 100,
+        "precision": 0.9251700680272109,
+        "recall": 0.8888888888888888,
+        "f1": 0.9066666666666666
+      },
+      "tag": {
+        "exact": 70,
+        "total": 100,
+        "precision": 0.8554216867469879,
+        "recall": 0.8208092485549133,
+        "f1": 0.8377581120943953
+      },
+      "candidate": {
+        "exact": 67,
+        "total": 100,
+        "precision": 0.8411764705882353,
+        "recall": 0.807909604519774,
+        "f1": 0.8242074927953891
+      },
+      "evidence": {
+        "exact": 66,
+        "total": 100,
+        "precision": 0.8327272727272728,
+        "recall": 0.8120567375886525,
+        "f1": 0.822262118491921
+      },
+      "review": {
+        "exact": 83,
+        "total": 100,
+        "precision": 0.42857142857142855,
+        "recall": 0.1875,
+        "f1": 0.2608695652173913
+      }
+    },
+    "contrasts": {
+      "retained": 36,
+      "total": 40,
+      "missing": [
+        {
+          "sentence": "我[在]北京工作。",
+          "pinyin": "zai4",
+          "tag": "ADP.PREP",
+          "form": "WORD",
+          "id": "a708cb7e1e03f0dda2434ddf"
+        },
+        {
+          "sentence": "我[在]看書。",
+          "pinyin": "zai4",
+          "tag": "ADV.TIME",
+          "form": "WORD",
+          "id": "a708cb7e1e03f0dda2434ddf"
+        },
+        {
+          "sentence": "我[看見]他了。",
+          "pinyin": "kan4 jian4",
+          "tag": "VERB.MAIN",
+          "form": "WORD",
+          "id": "97ffcc7f65e651ae2942606d"
+        },
+        {
+          "sentence": "別再[畫蛇添足]了。",
+          "pinyin": "hua4 she2 tian1 zu2",
+          "tag": "VERB.MAIN",
+          "form": "IDIOM",
+          "id": "7cb41e762c95e559d4a4165e"
+        }
+      ]
+    },
+    "verb_frames": {
+      "checks": 20,
+      "found": 18,
+      "by_frame": {
+        "INTR": [
+          5,
+          5
+        ],
+        "NP": [
+          10,
+          10
+        ],
+        "CLAUSE": [
+          1,
+          1
+        ],
+        "DOUBLE": [
+          1,
+          1
+        ],
+        "OBJECT_VP": [
+          1,
+          1
+        ],
+        "SUBJECT_VP": [
+          0,
+          2
+        ]
+      },
+      "missing": [
+        {
+          "traditional": "打算",
+          "pinyin": "da3 suan4",
+          "part": "1",
+          "required": "SUBJECT_VP",
+          "example": "我打算搬家。",
+          "predicted": [
+            "CLAUSE",
+            "NP"
+          ]
+        },
+        {
+          "traditional": "打算",
+          "pinyin": "da3 suan4",
+          "part": "2",
+          "required": "SUBJECT_VP",
+          "example": "她打算下個月辭職。",
+          "predicted": [
+            "CLAUSE"
+          ]
+        }
+      ]
+    },
+    "usage": {
+      "requests": 121,
+      "fixed": 11,
+      "input": 239662,
+      "output": 25044,
+      "longest_output": 1114
+    },
+    "settings": {
+      "task": "lexical",
+      "max_tokens": 4096,
+      "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/12288",
+      "temperature": 0,
+      "seed": 17,
+      "system_sha256": "7755941e3c1d28f6474690827109aa613df2b973c07e113ea902270f1112e68e"
+    },
+    "hints": {
+      "gsd_upos": 41,
+      "teacher": 31
+    },
+    "answers_sha256": "2e24c795b115837f26d62df98e7267716042489d86b16c598d2f40d0b3eb5c49"
+  },
+  "units_first": {
+    "coverage": {
+      "entries": 132,
+      "source_parts": 386,
+      "pos_candidates": 209,
+      "unresolved_parts": 6,
+      "flagged_entries": 21,
+      "generated_uses": 366,
+      "zh": 366,
+      "collocation": 263,
+      "example": 357,
+      "synonym": 236,
+      "antonym": 83,
+      "classifier": 42,
+      "frames": 124,
+      "linked_proposals": 4,
+      "unit_decisions": 12,
+      "split": 9,
+      "rule_agreement": 12
+    },
+    "issues": {
+      "duplicate_frames": 4,
+      "repeated_example": 23,
+      "unexpected_classifier": 1,
+      "duplicate_review": 2,
+      "repeated_collocation": 2,
+      "self_synonym": 2,
+      "same_pos_alternative": 1
+    },
+    "pos_pilot": {
+      "upos": {
+        "exact": 84,
+        "total": 100,
+        "precision": 0.952054794520548,
+        "recall": 0.9084967320261438,
+        "f1": 0.9297658862876255
+      },
+      "tag": {
+        "exact": 76,
+        "total": 100,
+        "precision": 0.906832298136646,
+        "recall": 0.8439306358381503,
+        "f1": 0.874251497005988
+      },
+      "candidate": {
+        "exact": 73,
+        "total": 100,
+        "precision": 0.8802395209580839,
+        "recall": 0.8305084745762712,
+        "f1": 0.8546511627906976
+      },
+      "evidence": {
+        "exact": 70,
+        "total": 100,
+        "precision": 0.8503649635036497,
+        "recall": 0.8262411347517731,
+        "f1": 0.8381294964028777
+      },
+      "review": {
+        "exact": 78,
+        "total": 100,
+        "precision": 0.21428571428571427,
+        "recall": 0.1875,
+        "f1": 0.2
+      }
+    },
+    "contrasts": {
+      "retained": 37,
+      "total": 40,
+      "missing": [
+        {
+          "sentence": "我[在]看書。",
+          "pinyin": "zai4",
+          "tag": "ADV.TIME",
+          "form": "WORD",
+          "id": "a708cb7e1e03f0dda2434ddf"
+        },
+        {
+          "sentence": "這句話我忘不[了]。",
+          "pinyin": "liao3",
+          "tag": "VERB.RESULT",
+          "form": "WORD",
+          "id": "37a97ac6f8dc9124ea08c907"
+        },
+        {
+          "sentence": "窗戶[被]打破了。",
+          "pinyin": "bei4",
+          "tag": "AUX.PASS",
+          "form": "WORD",
+          "id": "2fbcd1f8689648980bac90ab"
+        }
+      ]
+    },
+    "verb_frames": {
+      "checks": 20,
+      "found": 17,
+      "by_frame": {
+        "INTR": [
+          2,
+          5
+        ],
+        "NP": [
+          10,
+          10
+        ],
+        "CLAUSE": [
+          1,
+          1
+        ],
+        "DOUBLE": [
+          1,
+          1
+        ],
+        "OBJECT_VP": [
+          1,
+          1
+        ],
+        "SUBJECT_VP": [
+          2,
+          2
+        ]
+      },
+      "missing": [
+        {
+          "traditional": "睡覺",
+          "pinyin": "shui4 jiao4",
+          "part": "2",
+          "required": "INTR",
+          "example": "小貓在睡覺。",
+          "predicted": [
+            "SUBJECT_VP"
+          ]
+        },
+        {
+          "traditional": "見面",
+          "pinyin": "jian4 mian4",
+          "part": "1",
+          "required": "INTR",
+          "example": "兩位代表昨天見面了。",
+          "predicted": [
+            "PP",
+            "SUBJECT_VP"
+          ]
+        },
+        {
+          "traditional": "掉",
+          "pinyin": "diao4",
+          "part": "1",
+          "required": "INTR",
+          "example": "樹葉掉了。",
+          "predicted": [
+            "NP"
+          ]
+        }
+      ]
+    },
+    "usage": {
+      "requests": 121,
+      "fixed": 11,
+      "input": 372112,
+      "output": 25609,
+      "longest_output": 1135
+    },
+    "settings": {
+      "task": "lexical",
+      "max_tokens": 4096,
+      "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/12288",
+      "temperature": 0,
+      "seed": 17,
+      "system_sha256": "20c603563f82311a4fbc9fd7e12b6a70d1e8edc37aa09dc44dc427c398a495aa"
+    },
+    "hints": {
+      "gsd_upos": 41,
+      "teacher": 31
+    },
+    "answers_sha256": "c4afb50e3c9a8f3cfaaee4379e831e7dc767f39dca9ce1fa54ab8fe90238818d"
+  },
+  "pos_first": {
+    "coverage": {
+      "entries": 132,
+      "source_parts": 386,
+      "pos_candidates": 221,
+      "unresolved_parts": 6,
+      "flagged_entries": 21,
+      "generated_uses": 372,
+      "zh": 371,
+      "collocation": 232,
+      "example": 278,
+      "synonym": 259,
+      "antonym": 63,
+      "classifier": 39,
+      "frames": 120,
+      "linked_proposals": 5,
+      "unit_decisions": 12,
+      "split": 8,
+      "rule_agreement": 11
+    },
+    "issues": {
+      "repeated_collocation": 42,
+      "mixed_paraphrase": 182,
+      "repeated_example": 22,
+      "unexpected_classifier": 5,
+      "missing_paraphrase": 1,
+      "conflicting_relations": 4,
+      "self_synonym": 2
+    },
+    "pos_pilot": {
+      "upos": {
+        "exact": 89,
+        "total": 100,
+        "precision": 0.954248366013072,
+        "recall": 0.954248366013072,
+        "f1": 0.954248366013072
+      },
+      "tag": {
+        "exact": 79,
+        "total": 100,
+        "precision": 0.8941176470588236,
+        "recall": 0.8786127167630058,
+        "f1": 0.8862973760932945
+      },
+      "candidate": {
+        "exact": 76,
+        "total": 100,
+        "precision": 0.875,
+        "recall": 0.8700564971751412,
+        "f1": 0.8725212464589235
+      },
+      "evidence": {
+        "exact": 75,
+        "total": 100,
+        "precision": 0.8718861209964412,
+        "recall": 0.8687943262411347,
+        "f1": 0.8703374777975134
+      },
+      "review": {
+        "exact": 77,
+        "total": 100,
+        "precision": 0.2,
+        "recall": 0.1875,
+        "f1": 0.1935483870967742
+      }
+    },
+    "contrasts": {
+      "retained": 40,
+      "total": 40,
+      "missing": []
+    },
+    "verb_frames": {
+      "checks": 20,
+      "found": 19,
+      "by_frame": {
+        "INTR": [
+          4,
+          5
+        ],
+        "NP": [
+          10,
+          10
+        ],
+        "CLAUSE": [
+          1,
+          1
+        ],
+        "DOUBLE": [
+          1,
+          1
+        ],
+        "OBJECT_VP": [
+          1,
+          1
+        ],
+        "SUBJECT_VP": [
+          2,
+          2
+        ]
+      },
+      "missing": [
+        {
+          "traditional": "見面",
+          "pinyin": "jian4 mian4",
+          "part": "1",
+          "required": "INTR",
+          "example": "兩位代表昨天見面了。",
+          "predicted": [
+            "SUBJECT_VP"
+          ]
+        }
+      ]
+    },
+    "usage": {
+      "requests": 121,
+      "fixed": 11,
+      "input": 339040,
+      "output": 34421,
+      "longest_output": 1361
+    },
+    "settings": {
+      "task": "lexical",
+      "max_tokens": 4096,
+      "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/12288",
+      "temperature": 0,
+      "seed": 17,
+      "system_sha256": "da67de8829ca63a46209d6d767d0a78c068c8a87b1f1327f9db734f35c6dc584"
+    },
+    "hints": {
+      "gsd_upos": 41,
+      "gsd_complements": 11,
+      "teacher": 31,
+      "gsd_classifiers": 1
+    },
+    "answers_sha256": "c105de79dd90b91f778e5eb39cde7f489982948d063e60070f8474fa9a1f7759"
+  },
+  "pos_first_slots": {
+    "coverage": {
+      "entries": 132,
+      "source_parts": 386,
+      "pos_candidates": 212,
+      "unresolved_parts": 6,
+      "flagged_entries": 14,
+      "generated_uses": 366,
+      "zh": 366,
+      "collocation": 280,
+      "example": 322,
+      "synonym": 244,
+      "antonym": 68,
+      "classifier": 39,
+      "frames": 120,
+      "linked_proposals": 4,
+      "unit_decisions": 12,
+      "split": 8,
+      "rule_agreement": 11
+    },
+    "issues": {
+      "repeated_collocation": 7,
+      "repeated_example": 13,
+      "self_synonym": 1,
+      "conflicting_relations": 3
+    },
+    "pos_pilot": {
+      "upos": {
+        "exact": 89,
+        "total": 100,
+        "precision": 0.9662162162162162,
+        "recall": 0.934640522875817,
+        "f1": 0.9501661129568106
+      },
+      "tag": {
+        "exact": 79,
+        "total": 100,
+        "precision": 0.9141104294478528,
+        "recall": 0.861271676300578,
+        "f1": 0.8869047619047619
+      },
+      "candidate": {
+        "exact": 76,
+        "total": 100,
+        "precision": 0.8690476190476191,
+        "recall": 0.8248587570621468,
+        "f1": 0.8463768115942029
+      },
+      "evidence": {
+        "exact": 76,
+        "total": 100,
+        "precision": 0.8654545454545455,
+        "recall": 0.8439716312056738,
+        "f1": 0.8545780969479354
+      },
+      "review": {
+        "exact": 82,
+        "total": 100,
+        "precision": 0.375,
+        "recall": 0.1875,
+        "f1": 0.25
+      }
+    },
+    "contrasts": {
+      "retained": 39,
+      "total": 40,
+      "missing": [
+        {
+          "sentence": "窗戶[被]打破了。",
+          "pinyin": "bei4",
+          "tag": "AUX.PASS",
+          "form": "WORD",
+          "id": "2fbcd1f8689648980bac90ab"
+        }
+      ]
+    },
+    "verb_frames": {
+      "checks": 20,
+      "found": 19,
+      "by_frame": {
+        "INTR": [
+          4,
+          5
+        ],
+        "NP": [
+          10,
+          10
+        ],
+        "CLAUSE": [
+          1,
+          1
+        ],
+        "DOUBLE": [
+          1,
+          1
+        ],
+        "OBJECT_VP": [
+          1,
+          1
+        ],
+        "SUBJECT_VP": [
+          2,
+          2
+        ]
+      },
+      "missing": [
+        {
+          "traditional": "見面",
+          "pinyin": "jian4 mian4",
+          "part": "1",
+          "required": "INTR",
+          "example": "兩位代表昨天見面了。",
+          "predicted": [
+            "PP"
+          ]
+        }
+      ]
+    },
+    "usage": {
+      "requests": 121,
+      "fixed": 11,
+      "input": 378849,
+      "output": 30662,
+      "longest_output": 1402
+    },
+    "settings": {
+      "task": "lexical",
+      "max_tokens": 4096,
+      "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/12288",
+      "temperature": 0,
+      "seed": 17,
+      "system_sha256": "7106c9a9ddfddbbe9205452da7e8ee121a3eeb328d6fd8d26c21be4d26d1e35c"
+    },
+    "hints": {
+      "gsd_upos": 41,
+      "gsd_complements": 11,
+      "teacher": 31,
+      "gsd_classifiers": 1
+    },
+    "answers_sha256": "35eeab81f49e3d6a7446ad8d3a3429fadb6d7b251e3a3533c4f11ddfea213847",
+    "evidence_sha256": "308a09199b2aa434b9cbee803d460d04c2e916072d85fe85852d82d70546431d",
+    "review_queue": {
+      "entries": 45,
+      "source_region": 2,
+      "gsd_pos": 14,
+      "repeated_collocation": 7,
+      "repeated_example": 11,
+      "short_units": 1,
+      "gsd_complement": 5,
+      "unresolved": 6,
+      "teacher_pos": 5,
+      "self_synonym": 1,
+      "conflicting_relations": 1
+    }
+  },
+  "sample": {
+    "coverage": {
+      "entries": 256,
+      "source_parts": 410,
+      "pos_candidates": 280,
+      "unresolved_parts": 10,
+      "flagged_entries": 46,
+      "generated_uses": 399,
+      "zh": 399,
+      "collocation": 296,
+      "example": 333,
+      "synonym": 203,
+      "antonym": 65,
+      "classifier": 105,
+      "frames": 107,
+      "linked_proposals": 1,
+      "unit_decisions": 52,
+      "split": 21,
+      "rule_agreement": 45
+    },
+    "issues": {
+      "self_synonym": 4,
+      "repeated_collocation": 1,
+      "unexpected_classifier": 3
+    },
+    "usage": {
+      "requests": 245,
+      "fixed": 11,
+      "input": 762869,
+      "output": 35320,
+      "longest_output": 504
+    },
+    "settings": {
+      "task": "lexical",
+      "max_tokens": 4096,
+      "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/12288",
+      "temperature": 0,
+      "seed": 17,
+      "system_sha256": "7106c9a9ddfddbbe9205452da7e8ee121a3eeb328d6fd8d26c21be4d26d1e35c"
+    },
+    "hints": {
+      "gsd_upos": 11,
+      "gsd_complements": 2,
+      "teacher": 1
+    },
+    "answers_sha256": "3c6a55a663c5a253775951dca0a3fd2fddb6f9a0a4339e70912aa0dc2573130e",
+    "evidence_sha256": "308a09199b2aa434b9cbee803d460d04c2e916072d85fe85852d82d70546431d",
+    "review_queue": {
+      "entries": 63,
+      "self_synonym": 4,
+      "unresolved": 10,
+      "short_units": 8,
+      "source_region": 3,
+      "repeated_collocation": 1,
+      "gsd_pos": 1,
+      "unexpected_classifier": 3,
+      "circular_paraphrase": 2
+    }
+  }
+}

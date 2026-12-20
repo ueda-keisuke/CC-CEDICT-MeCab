@@ -8,7 +8,7 @@ from corpus.prepare import sha256, write_rows
 from corpus.teacher import read_rows
 from . import bound, by_part, enrich, layered
 from .annotation import as_entry
-from .cache import Cache, RequestChanged, arguments, digest
+from .cache import Cache, RequestChanged, arguments, digest, pack
 from .pilot import cases, compare, contrast_coverage, unique_fields
 from .reconcile import checks
 from .source import Source
@@ -30,9 +30,17 @@ def pilot_keys(source):
     return list(dict.fromkeys([*(k for ids in by_head.values() for k in ids), *cases()]))
 
 
+def sample_keys(source):
+    """A reproducible cross-section outside the hand-picked development entries."""
+    excluded = set(pilot_keys(source))
+    return sorted(source.rows.keys() - excluded)[:256]
+
+
 def select(source, evidence, scope):
     if scope == "pilot":
         return pilot_keys(source)
+    if scope == "sample":
+        return sample_keys(source)
     keys = source.rows if scope == "all" else (k for k in source.rows if k in evidence)
 
     def rank(key):
@@ -97,11 +105,13 @@ def process(source, keys, evidence, cache, method=enrich):
 def replay(path, source, keys=None):
     """Validate raw answers. With no subset, include all rule-only records."""
     records = {}
-    expected = source.rows.keys() if keys is None else set(keys)
+    order = source.rows if keys is None else list(keys)
+    expected = source.rows.keys() if keys is None else set(order)
     with path.open(encoding="utf-8") as f:
         for line in f:
             row = json.loads(line, object_pairs_hook=unique_fields)
-            if (not isinstance(row, dict) or set(row) != {"id", "answer"} or row["id"] not in expected
+            if (not isinstance(row, dict) or set(row) != {"id", "answer"}
+                    or not isinstance(row["id"], str) or row["id"] not in expected
                     or row["id"] in records or row["answer"] is None):
                 raise ValueError("Invalid or duplicated prediction")
             method = enrich
@@ -111,7 +121,7 @@ def replay(path, source, keys=None):
                 elif "profiles" in row["answer"]:
                     method = bound
             records[row["id"]] = method.decode(source, row["id"], row["answer"])
-    for key in source.rows if keys is None else keys:
+    for key in order:
         if key not in records:
             entry = as_entry(source.rows[key])
             if not all(by_part.fixed(g) for g in entry["parts"].values()):
@@ -119,7 +129,9 @@ def replay(path, source, keys=None):
                     continue
                 raise ValueError(f"Missing answer for {key}")
             records[key] = enrich.decode(source, key)
-    return records
+    # Rule-only entries have no line in answers.jsonl. Preserve the requested
+    # order, including those entries, when restoring an offline export.
+    return {key: records[key] for key in order if key in records}
 
 
 def join(records, evidence):
@@ -160,6 +172,25 @@ def summarize(records, pilot=False):
     return result
 
 
+def export(out, records, evidence, result):
+    flagged = Counter()
+    with (out / "entries.jsonl").open("x", encoding="utf-8") as entries, (
+            out / "review.jsonl").open("x", encoding="utf-8") as review:
+        for row in join(records, evidence):
+            print(pack(row), file=entries)
+            signals = row["checks"]
+            if signals or row["pos"]["review"]:
+                flagged["entries"] += 1
+                flagged.update(set(i["kind"] for i in signals))
+                item = {"id": row["id"], "word": row["entry"]["traditional"],
+                        "pinyin": row["entry"]["pinyin"], "review": row["pos"]["review"],
+                        "checks": signals}
+                print(pack(item), file=review)
+    result["review_queue"] = flagged
+    (out / "report.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -167,7 +198,7 @@ def main():
     arguments(run)
     run.add_argument("evidence", type=Path)
     run.add_argument("out", type=Path)
-    run.add_argument("--scope", choices=("pilot", "observed", "all"), default="pilot")
+    run.add_argument("--scope", choices=("pilot", "sample", "observed", "all"), default="pilot")
     modes = run.add_mutually_exclusive_group()
     modes.add_argument("--layered", action="store_true", help="decide short units before generating senses")
     modes.add_argument("--pos-first", action="store_true", help="bind a profile to each POS with GBNF")
@@ -176,21 +207,34 @@ def main():
     project = sub.add_parser("project", help="build a tagged MeCab seed from saved responses")
     project.add_argument("answers", type=Path)
     project.add_argument("out", type=Path)
-    project.add_argument("--scope", choices=("available", "pilot", "all"), default="available",
-                         help="available preserves untagged rows, pilot and all require complete answers")
+    project.add_argument("--scope", choices=("available", "pilot", "sample", "all"), default="available",
+                         help="available preserves untagged rows, other scopes require complete answers")
+    restore = sub.add_parser("restore", help="join saved answers to sources and new counts without a model")
+    restore.add_argument("answers", type=Path)
+    restore.add_argument("out", type=Path)
+    restore.add_argument("--evidence", type=Path)
+    restore.add_argument("--scope", choices=("available", "pilot", "sample", "all"), default="pilot")
     args = parser.parse_args()
     source = Source.bundled()
     if args.action == "score":
         result = summarize(replay(args.answers, source, pilot_keys(source)), pilot=True)
-    elif args.action == "project":
-        from corpus.train import write_seed
+    elif args.action in ("project", "restore"):
         keys = source.rows if args.scope == "all" else None
-        if args.scope == "pilot":
-            keys = pilot_keys(source)
+        if args.scope in ("pilot", "sample"):
+            keys = select(source, {}, args.scope)
         records = replay(args.answers, source, keys)
         args.out.mkdir(parents=True, exist_ok=False)
-        counts = write_seed(args.out, source, [], records)
-        result = {"entries": len(records), "csv": counts}
+        if args.action == "project":
+            from corpus.train import write_seed
+            counts = write_seed(args.out, source, [], records)
+            result = {"entries": len(records), "csv": counts}
+        else:
+            result = summarize(records, args.scope == "pilot")
+            evidence = observations(args.evidence) if args.evidence else {}
+            result["answers_sha256"] = sha256(args.answers)
+            if args.evidence:
+                result["evidence_sha256"] = sha256(args.evidence)
+            export(args.out, records, evidence, result)
     else:
         evidence = observations(args.evidence)
         keys = select(source, evidence, args.scope)
@@ -203,23 +247,9 @@ def main():
                       "usage": cache.stats, "model": cache.spec["model"],
                       "scope": args.scope, "selected": len(keys), "unavailable": len(errors),
                       "config_digest": digest(cache.spec), "evidence_sha256": sha256(args.evidence)}
-        write_rows(args.out / "entries.jsonl", join(records, evidence))
         write_rows(args.out / "answers.jsonl", answers)
         write_rows(args.out / "unavailable.jsonl", errors)
-        flagged = Counter()
-        with (args.out / "review.jsonl").open("x", encoding="utf-8") as f:
-            for row in read_rows(args.out / "entries.jsonl"):
-                signals = row["checks"]
-                if signals or row["pos"]["review"]:
-                    flagged["entries"] += 1
-                    flagged.update(set(i["kind"] for i in signals))
-                    item = {"id": row["id"], "word": row["entry"]["traditional"],
-                            "pinyin": row["entry"]["pinyin"], "review": row["pos"]["review"],
-                            "checks": signals}
-                    print(json.dumps(item, ensure_ascii=False), file=f)
-        result["review_queue"] = flagged
-        (args.out / "report.json").write_text(
-            json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        export(args.out, records, evidence, result)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

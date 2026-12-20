@@ -1,0 +1,517 @@
+{
+  "base_csv_sha256": "edc2382b2964e4d635be87eceeb79ddeb248ee5c7a622c89d69795692382def8",
+  "dev_sha256": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68",
+  "fit": {
+    "dimensions": [
+      73,
+      73
+    ],
+    "nonzero_connections": 4704,
+    "nonzero_word_costs": 203945,
+    "cost": 1.0,
+    "sentences": 258,
+    "tokens": 2002,
+    "csv": {
+      "base": 203749,
+      "untagged": 202621,
+      "tagged": 1319,
+      "punctuation": 5
+    },
+    "train_sha256": "f567592fe4d5fb6da474ac98375a6eb490831d9887ada84b91182588b5bf39af",
+    "pilot_sha256": "35eeab81f49e3d6a7446ad8d3a3429fadb6d7b251e3a3533c4f11ddfea213847"
+  },
+  "selected": "plus-0.002",
+  "results": {
+    "seed": {
+      "dev": {
+        "sentences": 500,
+        "exact": 52,
+        "reference": 12665,
+        "predicted": 12836,
+        "correct": 10403,
+        "precision": 0.8104549703957619,
+        "recall": 0.8213975523095144,
+        "f1": 0.8158895729579232
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 40,
+        "reference": 85,
+        "predicted": 85,
+        "correct": 85,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 35,
+        "pinyin": 19,
+        "pos_form": 14,
+        "all": 12
+      }
+    },
+    "learned": {
+      "dev": {
+        "sentences": 500,
+        "exact": 20,
+        "reference": 12665,
+        "predicted": 13154,
+        "correct": 9686,
+        "precision": 0.7363539607723886,
+        "recall": 0.7647848401105408,
+        "f1": 0.750300166544018
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 20,
+        "reference": 85,
+        "predicted": 65,
+        "correct": 42,
+        "precision": 0.6461538461538462,
+        "recall": 0.49411764705882355,
+        "f1": 0.56
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 39,
+        "pinyin": 32,
+        "pos_form": 25,
+        "all": 24
+      }
+    },
+    "plus-0.0005": {
+      "dev": {
+        "sentences": 500,
+        "exact": 55,
+        "reference": 12665,
+        "predicted": 12836,
+        "correct": 10421,
+        "precision": 0.8118572764100966,
+        "recall": 0.8228187919463087,
+        "f1": 0.8173012823026548
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 40,
+        "reference": 85,
+        "predicted": 85,
+        "correct": 85,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 35,
+        "pinyin": 29,
+        "pos_form": 23,
+        "all": 20
+      }
+    },
+    "plus-0.001": {
+      "dev": {
+        "sentences": 500,
+        "exact": 54,
+        "reference": 12665,
+        "predicted": 12836,
+        "correct": 10426,
+        "precision": 0.8122468058585229,
+        "recall": 0.8232135807343072,
+        "f1": 0.8176934237873025
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 40,
+        "reference": 85,
+        "predicted": 85,
+        "correct": 85,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 35,
+        "pinyin": 29,
+        "pos_form": 20,
+        "all": 19
+      }
+    },
+    "plus-0.002": {
+      "dev": {
+        "sentences": 500,
+        "exact": 54,
+        "reference": 12665,
+        "predicted": 12836,
+        "correct": 10430,
+        "precision": 0.812558429417264,
+        "recall": 0.8235294117647058,
+        "f1": 0.8180071369750206
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 40,
+        "reference": 85,
+        "predicted": 85,
+        "correct": 85,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 35,
+        "pinyin": 30,
+        "pos_form": 20,
+        "all": 20,
+        "misses": [
+          {
+            "id": "contrast:4",
+            "actual": [
+              "VERB",
+              "MAIN",
+              "*",
+              "WORD",
+              "da3 suan4"
+            ]
+          },
+          {
+            "id": "contrast:7",
+            "actual": [
+              "X",
+              "MORPH",
+              "*",
+              "BOUND",
+              "heng2"
+            ]
+          },
+          {
+            "id": "contrast:8",
+            "actual": [
+              "PROPN",
+              "NAME",
+              "SURNAME",
+              "WORD",
+              "Guan4"
+            ]
+          },
+          {
+            "id": "contrast:9",
+            "actual": [
+              "PROPN",
+              "NAME",
+              "SURNAME",
+              "WORD",
+              "Guan4"
+            ]
+          },
+          {
+            "id": "contrast:10",
+            "actual": null
+          },
+          {
+            "id": "contrast:12",
+            "actual": null
+          },
+          {
+            "id": "contrast:14",
+            "actual": [
+              "PROPN",
+              "NAME",
+              "ORG",
+              "WORD",
+              "Ping2 guo3"
+            ]
+          },
+          {
+            "id": "contrast:16",
+            "actual": [
+              "ADV",
+              "GENERAL",
+              "*",
+              "WORD",
+              "hao3"
+            ]
+          },
+          {
+            "id": "contrast:17",
+            "actual": [
+              "ADP",
+              "PREP",
+              "*",
+              "WORD",
+              "zai4"
+            ]
+          },
+          {
+            "id": "contrast:19",
+            "actual": [
+              "ADP",
+              "PREP",
+              "*",
+              "WORD",
+              "zai4"
+            ]
+          },
+          {
+            "id": "contrast:21",
+            "actual": [
+              "AUX",
+              "ASPECT",
+              "PERF",
+              "WORD",
+              "le5"
+            ]
+          },
+          {
+            "id": "contrast:22",
+            "actual": null
+          },
+          {
+            "id": "contrast:24",
+            "actual": null
+          },
+          {
+            "id": "contrast:27",
+            "actual": null
+          },
+          {
+            "id": "contrast:30",
+            "actual": [
+              "ADP",
+              "DISPOSAL",
+              "*",
+              "WORD",
+              "ba3"
+            ]
+          },
+          {
+            "id": "contrast:32",
+            "actual": [
+              "ADP",
+              "PASS",
+              "*",
+              "WORD",
+              "bei4"
+            ]
+          },
+          {
+            "id": "contrast:34",
+            "actual": [
+              "AUX",
+              "MODAL",
+              "*",
+              "WORD",
+              "hui4"
+            ]
+          },
+          {
+            "id": "contrast:35",
+            "actual": [
+              "PRON",
+              "PERSONAL",
+              "*",
+              "WORD",
+              "zhe4"
+            ]
+          },
+          {
+            "id": "contrast:36",
+            "actual": [
+              "DET",
+              "DEM",
+              "*",
+              "WORD",
+              "zhe4"
+            ]
+          },
+          {
+            "id": "contrast:39",
+            "actual": [
+              "VERB",
+              "MAIN",
+              "*",
+              "SEP",
+              "kan4 jian4"
+            ]
+          }
+        ]
+      }
+    },
+    "plus-0.005": {
+      "dev": {
+        "sentences": 500,
+        "exact": 52,
+        "reference": 12665,
+        "predicted": 12836,
+        "correct": 10420,
+        "precision": 0.8117793705204114,
+        "recall": 0.822739834188709,
+        "f1": 0.8172228540057253
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 40,
+        "reference": 85,
+        "predicted": 85,
+        "correct": 85,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 35,
+        "pinyin": 29,
+        "pos_form": 21,
+        "all": 20
+      }
+    },
+    "plus-0.01": {
+      "dev": {
+        "sentences": 500,
+        "exact": 52,
+        "reference": 12665,
+        "predicted": 12836,
+        "correct": 10413,
+        "precision": 0.8112340292926146,
+        "recall": 0.8221871298855112,
+        "f1": 0.8166738559272185
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 39,
+        "reference": 85,
+        "predicted": 85,
+        "correct": 83,
+        "precision": 0.9764705882352941,
+        "recall": 0.9764705882352941,
+        "f1": 0.9764705882352941
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 35,
+        "pinyin": 29,
+        "pos_form": 21,
+        "all": 20
+      }
+    },
+    "plus-0.025": {
+      "dev": {
+        "sentences": 500,
+        "exact": 52,
+        "reference": 12665,
+        "predicted": 12836,
+        "correct": 10413,
+        "precision": 0.8112340292926146,
+        "recall": 0.8221871298855112,
+        "f1": 0.8166738559272185
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 39,
+        "reference": 85,
+        "predicted": 85,
+        "correct": 83,
+        "precision": 0.9764705882352941,
+        "recall": 0.9764705882352941,
+        "f1": 0.9764705882352941
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 35,
+        "pinyin": 29,
+        "pos_form": 21,
+        "all": 20
+      }
+    },
+    "plus-0.05": {
+      "dev": {
+        "sentences": 500,
+        "exact": 53,
+        "reference": 12665,
+        "predicted": 12834,
+        "correct": 10413,
+        "precision": 0.8113604488078542,
+        "recall": 0.8221871298855112,
+        "f1": 0.8167379112906389
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 38,
+        "reference": 85,
+        "predicted": 84,
+        "correct": 81,
+        "precision": 0.9642857142857143,
+        "recall": 0.9529411764705882,
+        "f1": 0.9585798816568047
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 35,
+        "pinyin": 29,
+        "pos_form": 21,
+        "all": 20
+      }
+    },
+    "plus-0.1": {
+      "dev": {
+        "sentences": 500,
+        "exact": 50,
+        "reference": 12665,
+        "predicted": 12841,
+        "correct": 10257,
+        "precision": 0.7987695662331594,
+        "recall": 0.8098697196999605,
+        "f1": 0.8042813455657493
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 37,
+        "reference": 85,
+        "predicted": 83,
+        "correct": 79,
+        "precision": 0.9518072289156626,
+        "recall": 0.9294117647058824,
+        "f1": 0.9404761904761905
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 35,
+        "pinyin": 29,
+        "pos_form": 21,
+        "all": 20
+      }
+    },
+    "plus-0.25": {
+      "dev": {
+        "sentences": 500,
+        "exact": 28,
+        "reference": 12665,
+        "predicted": 12881,
+        "correct": 9867,
+        "precision": 0.7660119555935099,
+        "recall": 0.7790761942360837,
+        "f1": 0.7724888436545839
+      },
+      "short": {
+        "sentences": 40,
+        "exact": 26,
+        "reference": 85,
+        "predicted": 68,
+        "correct": 53,
+        "precision": 0.7794117647058824,
+        "recall": 0.6235294117647059,
+        "f1": 0.6928104575163399
+      },
+      "contrast": {
+        "total": 40,
+        "boundaries": 37,
+        "pinyin": 30,
+        "pos_form": 22,
+        "all": 21
+      }
+    }
+  }
+}

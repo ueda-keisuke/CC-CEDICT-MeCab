@@ -117,13 +117,20 @@ class Source:
 
 
 def audit(source):
+    from .enrich import unit_options
     stats = Counter()
     labels, relations, redirects = Counter(), Counter(), Counter()
     for key, row in source.rows.items():
         entry = as_entry(row)
         stats["entries"] += 1
         stats["parts"] += len(entry["parts"])
-        stats["fixed_only"] += all(fixed(g) for g in entry["parts"].values())
+        parts = [g for g in entry["parts"].values() if not fixed(g)]
+        if parts:
+            stats["requests"] += 1
+            stats["requested_parts"] += len(parts)
+            stats["with_unit_options"] += bool(unit_options(row, source.vocabulary))
+        else:
+            stats["fixed_only"] += 1
         for n, facts in source.facts(key).items():
             stats["parts_with_metadata"] += 1
             labels.update(item["kind"] for item in facts.get("labels", []))

@@ -8,7 +8,7 @@ from unittest.mock import patch
 from pos import enrich
 from pos.annotation import as_entry, entry_id, parse_entry
 from pos.cache import Cache
-from pos.expand import process, replay
+from pos.expand import pilot_keys, process, replay, sample_keys, summarize
 from pos.source import Source, explicit
 
 ROWS = [
@@ -110,7 +110,7 @@ class SourceTests(unittest.TestCase):
             args = argparse.Namespace(cache=Path(tmp) / "lex.sqlite", limit=1, socket="mock",
                                       model="debug", retry_failed=False)
             rpc.return_value = json.dumps(answer), "stop", {"prompt_tokens": 1, "completion_tokens": 1}
-            keys = [k, self.ids[3]]
+            keys = [self.ids[3], k]
             old = {k: {"gsd_upos": {"PROPN": 2}}}
             with Cache(args, "lexical", enrich.prompt(), 4096) as cache:
                 good = process(self.s, keys, old, cache)
@@ -122,6 +122,7 @@ class SourceTests(unittest.TestCase):
             saved = Path(tmp) / "answers.jsonl"
             saved.write_text(json.dumps(good[2][0]) + "\n", encoding="utf-8")
             self.assertEqual(replay(saved, self.s, keys), good[0])
+            self.assertEqual(list(replay(saved, self.s, iter(keys))), keys)
             with self.assertRaises(ValueError):
                 replay(saved, self.s, keys + [self.ids[8]])
             rpc.assert_called_once()
@@ -169,6 +170,30 @@ class SlotTests(unittest.TestCase):
 
 
 class BindingTests(unittest.TestCase):
+    def test_saved_pilot_covers_each_requested_gloss_in_order(self):
+        from pos.annotation import HERE
+        from pos.frame_score import score
+        source = Source.bundled()
+        keys = pilot_keys(source)
+        sample = sample_keys(source)
+        self.assertEqual((len(keys), len(sample)), (132, 256))
+        self.assertFalse(set(keys) & set(sample))
+        path = HERE / "results" / "expanded.jsonl"
+        records = replay(path, source, keys)
+        self.assertEqual(list(records), keys)
+        report = summarize(records, pilot=True)
+        published = json.loads((path.parent / "expansion.json").read_text(
+            encoding="utf-8"))["pos_first_slots"]
+        for name, data in report.items():
+            self.assertEqual(data, published[name])
+        self.assertEqual(score(records), published["verb_frames"])
+        more = replay(path.parent / "sample.jsonl", source, sample)
+        sample_report = json.loads((path.parent / "expansion.json").read_text(
+            encoding="utf-8"))["sample"]
+        self.assertEqual(list(more), sample)
+        for name, data in summarize(more).items():
+            self.assertEqual(data, sample_report[name])
+
     def test_reverse_binding_preserves_multiple_uses_and_part_numbers(self):
         from copy import deepcopy
         from pos import bound
@@ -192,6 +217,16 @@ class BindingTests(unittest.TestCase):
         self.assertEqual(record["pos"]["notes"], [2])
         self.assertEqual([t["part"] for t in record["generated"]], [1, 1, 3])
         self.assertEqual(record["pos"]["analyses"][1]["parts"], [1, 3])
+        slots = deepcopy(answer)
+        detail = slots["profiles"][-1]["detail"]
+        detail.update(example="他喜欢～。", collocation="~成果")
+        decoded = bound.decode(s, k, slots)["generated"][0]["detail"]
+        self.assertEqual(decoded["example"], "他喜欢研究。")
+        self.assertEqual(decoded["collocation"], "研究成果")
+        self.assertEqual(detail["example"], "他喜欢～。")
+        detail["example"] = "他喜欢。"
+        with self.assertRaises(ValueError):
+            bound.decode(s, k, slots)
         for invalid in ([], answer["profiles"][1:], answer["profiles"][::-1],
                         answer["profiles"] * 2):
             with self.assertRaises(ValueError):

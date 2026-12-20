@@ -96,7 +96,10 @@ python3 -m corpus.teacher work/teacher.sqlite work/corpus/train.jsonl work/teach
   成功分は再検査して利用する。設定や同一 ID の要求が変わったら停止する。
   出力先だけ変えて `--socket`、`--model`、`--limit` を外すとネットワークなしで再生できる。
 
-## 3. 辞書への集計
+## 3. 制約と中間集計
+
+この節は処理途中の集計。同じ文に二重に重みを付けないため、辞書に渡すのは
+次節の検査済み `work/final-evidence.jsonl` だけにする。
 
 ```sh
 python3 -m corpus.evidence work/sources/zh_gsd-ud-train.conllu \
@@ -108,7 +111,7 @@ Qwen4 の注釈は、訓練文を復元できて読み・字形・原本 ID が�
 表記、品詞と形態、前後の品詞を数える。集計単位は語義ごとの頻度より粗い。
 訓練用の例文から新しい意味を自動的に確定しない。
 
-## 入力の順序を守る制約
+### 入力の順序を守る制約
 
 最初の実験で、自由な文字列を許す JSON Schema では「一／套」の直後に同じ「一套」を
 生成する例があった。[llama.cpp の GBNF](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md)
@@ -208,3 +211,47 @@ GSD の頻度をそのまま読み・語義つきの訓練データにはしな�
 その後、GSD の訓練部分から動詞の目的語・補文の組み合わせと量詞も集計に加えた。
 依存関係を使える見出しは補文・目的語が1,917件、量詞が620件。補文は動詞単位で記録し、
 量詞は clf → 数詞・限定詞 → 被修飾語の経路をたどる。これらの観測は語義の一意な判定には使わない。
+
+<a id="heldout"></a>
+## 5. 辞書の拡張後に固定したモデルの評価
+
+上の集計の後に[132原本の品詞などを取得](../pos/results/EXPANDED.md)し、その候補を追加して
+同じ258文で学習し直した。語釈から生成した例文や類義語は学習に使っていない。
+学習値の接続表は73×73、非ゼロ4,704。CRF の学習値だけでは GSD 開発 F1 は .7503、
+短単位の回帰例は20/40。短単位コストに学習値の0.002倍を加えた条件を開発用の基準で選び、
+係数を固定した。開発 F1 は .8180、短単位40/40、対比例で境界と読みは30/40、
+品詞・形態を含む全一致は20/40。[学習条件と9点の比較](results/training.json)を参照。
+
+UD r2.19 のテスト用500文対。学習・開発・回帰例と同じ文のグループを両表記で照合して
+ペアごとに除外する設定で、今回は該当0件。各表記12,010語の完全一致区間で F1 を測った。
+両表記は同じ文に由来するので、独立の1,000文とは数えない。
+
+| 分割 F1 | 文字数優先 | 短単位 | 短単位＋学習値 | 学習版と短単位の差の95%区間 |
+|---|---:|---:|---:|---:|
+| 繁体字 GSD | .7791 | .8115 | .8140 | [+.00040, +.00457] |
+| 簡体字 GSDSimp | .7805 | .8132 | .8156 | [+.00018, +.00454] |
+
+区間は同じ文を対応させた2,000回のブートストラップ。学習のやり直しによる変動は含まない。
+主な改善は短単位化による。学習版には品詞追加や句読点の登録も含まれ、CRF 単独の効果は分離できない。
+文全体の一致は短単位と学習版で繁体46文、簡体48文と同数。未登録語の再現率は3方式で変わらず、
+繁体393/1,159、簡体388/1,134。ここでの未登録語は句読点を除き、原本のどちらの表記にもない語。
+短文中心の少量の教師と、限定した品詞候補での結果なので、学習版の配布は見送る。
+[全測定値とハッシュ](results/heldout.json)には適合率・再現率・対象語数も収録した。
+
+### 再現
+
+第4節までを終えたら、[保存済みの回答](../pos/results/expanded.jsonl)で辞書の候補を増やす。
+開発用の基準で選んだ辞書は `work/evaluation-extended/selected` に保存される。
+
+```sh
+python3 -m corpus.train work/screen/annotations.jsonl work/train-extended --answers pos/results/expanded.jsonl
+python3 -m corpus.evaluate work/train-extended work/sources/zh_gsd-ud-dev.conllu work/evaluation-extended
+curl -fL https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-GSDSimp/r2.19/zh_gsdsimp-ud-dev.conllu \
+  -o work/sources/zh_gsdsimp-ud-dev.conllu
+curl -fL https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-GSD/r2.19/zh_gsd-ud-test.conllu \
+  -o work/sources/zh_gsd-ud-test.conllu
+curl -fL https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-GSDSimp/r2.19/zh_gsdsimp-ud-test.conllu \
+  -o work/sources/zh_gsdsimp-ud-test.conllu
+python3 -m corpus.heldout work/sources work/screen/annotations.jsonl \
+  work/evaluation-extended/selected work/heldout.json
+```
