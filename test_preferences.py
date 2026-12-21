@@ -4,8 +4,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from corpus.correct import DATA, load
-from corpus.preferences import (BORDER, classes, context_side, cpp_neighbors, cue_features,
-                                cue_rows, majorities, neighbor_cost, preferences)
+from corpus.preferences import (BORDER, FORMS, FORM_DEV, classes, context_side, cpp_neighbors,
+                                cue_features, cue_rows, cue_texts, majorities, neighbor_cost, preferences)
 from corpus.prepare import entries, script_tools
 from corpus.teacher import contrasts
 from pos.annotation import HERE
@@ -28,6 +28,26 @@ class ContextPreferencesTest(unittest.TestCase):
             self.assertTrue(any(neighbors))
             self.assertNotIn(family(text), banned, text)
             banned.add(family(text))
+        for path, probe in ((FORMS, False), (FORM_DEV, True)):
+            for text, at, w, label, neighbors in cue_rows(path, spelling=True, probe=probe):
+                self.assertIn(label, source.ids)
+                self.assertEqual(label[1], text[at:at+1])
+                self.assertEqual(w, label[1])
+                self.assertEqual(any(neighbors), not probe)
+                self.assertNotIn(family(text), banned, text)
+                banned.add(family(text))
+        self.assertTrue(all(family(text) in banned for text in cue_texts()))
+
+    def test_traditional_alternatives_with_identical_pinyin(self):
+        alternatives = {"面": {("麵", "面", "mian4"), ("面", "面", "mian4")}}
+        rows = [("面", ("麵", "面", "mian4"), ("=碗", None)),
+                ("面", ("面", "面", "mian4"), (None, "=墙"))]
+        learned = preferences(rows, alternatives, marked=False)
+        before, after = learned["面", ("麵", "面", "mian4")]
+        self.assertLess(before["=碗"], 0)
+        self.assertGreater(after["=墙"], 0)
+        with self.assertRaises(ValueError):
+            preferences([("面", ("麵", "面", "mian2"), ("=碗", None))], alternatives, marked=False)
 
     def test_reject_invalid_training_examples(self):
         with tempfile.TemporaryDirectory() as d:

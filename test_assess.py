@@ -3,8 +3,9 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
-from corpus.assess import exclusions, keep, reading_span, unpack
+from corpus.assess import exclusions, form_scores, keep, reading_span, unpack
 from corpus.bench import workload
 from corpus.bundle import SOURCES
 from corpus.prepare import sha256
@@ -19,6 +20,18 @@ class ReleaseComparisonTest(unittest.TestCase):
             "pud": {"n": [("行",)], "x": [("銀",)], "y": [("銀",)]},
         }
         self.cpp = [("读", 0, "du2"), ("飛", 0, "fei1"), ("去", 0, "qu4"), ("去", 0, "qu4")]
+
+    def test_same_reading_can_have_wrong_spelling_and_vice_versa(self):
+        rows = [("吃面", 1, "面", ("麵", "面", "mian4"), (None, None)),
+                ("干了", 0, "干", ("幹", "干", "gan4"), (None, None)),
+                ("头发", 1, "发", ("髮", "发", "fa5"), (None, None))]
+        results = ["吃面\t,,,,chi1 mian4,吃面,吃面,\n",
+                   "干\t,,,,gan1,幹,干,\n了\t,,,,le5,了,了,\n",
+                   "头发\t,,,,tou2 fa5,頭髮,头发,\n"]
+        with patch("corpus.assess.blocks", return_value=results):
+            score = form_scores(None, rows)
+        self.assertEqual((score["traditional"], score["pinyin"], score["both"]), (2, 2, 1))
+        self.assertEqual([r["text"] for r in score["misses"]], ["吃面", "干了"])
 
     def test_keep_pair_order_and_deduplicate_across_splits_and_scripts(self):
         omit = exclusions(self.views, self.cpp, str, {"读"})

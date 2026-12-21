@@ -18,7 +18,7 @@ from .heldout import oov
 from .parallel import paired_interval
 from .evaluate import contextual
 from .polyphones import blocks, examples, hashes, nodes, predict, score, spelling_scores
-from .preferences import cue_rows
+from .preferences import FORM_DEV, cue_rows, cue_texts
 from .prepare import entries, script_tools, sha256, ud
 from .tags import measure, predict as predict_tags, tag_options
 from .teacher import contrasts, read_rows
@@ -122,7 +122,7 @@ def partition(directory, split, teachers, protected, views, cpp):
     for p in [*DATA.glob("*.txt"), HERE / "short.txt", protected]:
         used.update(family("".join(words)) for words in load(p))
     used.update(family(r["text"]) for r in contrasts())
-    used.update(family(text) for text, *_ in cue_rows())
+    used.update(family(text) for text in cue_texts())
     used.update(family(line.split("\t")[4]) for line in
                 (HERE / "frames.tsv").read_text(encoding="utf-8").splitlines()[1:])
     for part in (("train", "dev") if split == "test" else ("train",)):
@@ -201,6 +201,29 @@ def reading_span(text, i, target, analysis):
     return " ".join(result) if len(result) == len(target) else None
 
 
+def form_scores(directory, cases):
+    """Check the inferred traditional character and its syllable at the marked position."""
+    correct_form = correct_pin = 0
+    misses = []
+    for row, block in zip(cases, blocks(directory, cases), strict=True):
+        text, i, word, (traditional, _, pin), _ = row
+        if len(word) != 1 or len(traditional) != 1:
+            raise ValueError("Expected one marked character")
+        actual = None
+        for start, end, fields in nodes(text, block):
+            if start <= i < end:
+                converted = fields.split(",", 7)[5]
+                if len(converted) == end - start:
+                    actual = converted[i-start]
+        reading = reading_span(text, i, word, block)
+        correct_form += actual == traditional
+        correct_pin += reading == pin
+        if actual != traditional or reading != pin:
+            misses.append({"text": text, "position": i, "traditional": actual, "pinyin": reading})
+    return {"total": len(cases), "traditional": correct_form, "pinyin": correct_pin,
+            "both": len(cases) - len(misses), "misses": misses}
+
+
 def diagnostics(paths):
     # Local examples used for model development, separate from test metrics.
     probes = [HERE / "short.txt", *sorted(DATA.glob("*dev.txt"))]
@@ -219,7 +242,9 @@ def diagnostics(paths):
             if pin != exp["pinyin"]:
                 misses.append({"id": r["id"], "pinyin": pin})
         agreement[name] = {"correct": len(cases) - len(misses), "total": len(cases), "misses": misses}
+    forms = list(cue_rows(FORM_DEV, spelling=True, probe=True))
     return {"short_units": local, "pinyin_at_target": agreement,
+            "forms": {name: form_scores(d, forms) for name, d in paths.items()},
             "qwen4_strict": contextual(paths["qwen4"])}
 
 
@@ -230,7 +255,7 @@ def sample(directory, archive, split, teachers=None, protected=None, replay=None
                                                              "char.def", "dicrc")},
               "evaluation_sha256": checksums,
               "diagnostic_sha256": {p.name: sha256(p) for p in [
-                  HERE / "contrasts.tsv", HERE / "short.txt", *sorted(DATA.glob("*dev.txt"))]}}
+                  HERE / "contrasts.tsv", HERE / "short.txt", FORM_DEV, *sorted(DATA.glob("*dev.txt"))]}}
     if replay:
         previous = json.loads(replay.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
         if previous["inputs"] != checks:

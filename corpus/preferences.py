@@ -11,20 +11,26 @@ from .polyphones import blocks, nodes
 from .prepare import sha256, ud
 
 CUES = DATA / "readings.tsv"
+FORMS = DATA / "forms.tsv"
+FORM_DEV = DATA / "forms-dev.tsv"
 UPOS = {tag.split(".")[0] for tag in INVENTORY["tags"]}
 BORDER = "#"
 
 
-def cue_rows(path=CUES):
+def cue_rows(path=CUES, *, spelling=False, probe=False):
     """A bracketed word has one target analysis and up to two adjacent observations."""
     seen = set()
     with path.open(encoding="utf-8", newline="") as f:
         reader = csv.reader(f, delimiter="\t")
-        if next(reader, None) != ["sentence", "pinyin", "tag", "previous", "next"]:
+        header = ["sentence", "pinyin", "traditional" if spelling else "tag"]
+        if not probe:
+            header.extend(("previous", "next"))
+        if next(reader, None) != header:
             raise ValueError("Expected contextual reading examples")
-        for sentence, pin, tag, previous, following in reader:
+        for fields in reader:
+            sentence, pin, target, previous, following = fields + (["-", "-"] if probe else [])
             match = re.fullmatch(r"([^\[\]]*)\[([^\[\]]+)\]([^\[\]]*)", sentence)
-            if not match or not pin or previous == following == "-":
+            if not match or not pin or not target or (not probe and previous == following == "-"):
                 raise ValueError(f"Missing target or neighbors in {sentence}")
             prefix, word, suffix = match.groups()
             text = prefix + word + suffix
@@ -40,7 +46,14 @@ def cue_rows(path=CUES):
                 if not surface or not adjacent(surface) or label not in UPOS | {"CLF", "LEX"}:
                     raise ValueError(f"Invalid neighbor {item} in {sentence}")
                 sides.append("=" + surface if label == "LEX" else label)
-            yield text, len(prefix), word, (*features(tag, "WORD"), pin), tuple(sides)
+            label = (target, word, pin) if spelling else (*features(target, "WORD"), pin)
+            yield text, len(prefix), word, label, tuple(sides)
+
+
+def cue_texts():
+    for path, spelling, probe in [(CUES, False, False), (FORMS, True, False), (FORM_DEV, True, True)]:
+        for text, *_ in cue_rows(path, spelling=spelling, probe=probe):
+            yield text
 
 
 def cpp_neighbors(directory, examples):
@@ -145,9 +158,9 @@ def classes(path):
     return result
 
 
-def cue_features(cues, groups):
+def cue_features(cues, groups, *, spelling=False):
     """LEX singles out an adjacent word, sharing only reciprocal spellings."""
-    for _, _, word, label, neighbors in cue_rows(cues):
+    for _, _, word, label, neighbors in cue_rows(cues, spelling=spelling):
         keys = []
         for value in neighbors:
             if value and value.startswith("="):
@@ -155,7 +168,7 @@ def cue_features(cues, groups):
                     raise ValueError(f"No dictionary neighbor for {value[1:]}")
                 value = "=" + key_of(groups, value[1:])
             keys.append(value)
-        yield key_of(groups, word), label, tuple(keys)
+        yield word if spelling else key_of(groups, word), label, tuple(keys)
 
 
 def context_side(costs, identity):
@@ -170,8 +183,10 @@ def neighbor_cost(state, other, category):
     return costs.get(other[1] if other else None, costs.get(category, 0))
 
 
-def fit(directory, out, source, paths, cpp, cues=CUES):
+def fit(directory, out, source, paths, cpp, cues=CUES, forms=FORMS):
     groups = spellings(source.rows.values())
+    paired = list(cue_features(forms, groups, spelling=True))
+    surface_forms = {w: set() for w, _, _ in paired}
     upos, readings, labels = (defaultdict(set) for _ in range(3))
     with (directory / "cedict.csv").open(encoding="utf-8", newline="") as f:
         for row in csv.reader(f):
@@ -180,19 +195,26 @@ def fit(directory, out, source, paths, cpp, cues=CUES):
             if len(word) == 1:
                 readings[word].add(row[8].casefold())
             labels[word].add(tuple(row[4:9]))
+            if row[0] in surface_forms:
+                surface_forms[row[0]].add((row[9], row[10], row[8]))
     prior = majorities(paths, groups, upos)
     single = [(key_of(groups, w), pin, neighbors) for w, pin, neighbors in cpp_neighbors(directory, cpp)]
     marked = preferences(single, readings, marked=True)
     authored = list(cue_features(cues, groups))
     corrections = preferences(authored, labels, marked=False)
-    cue_words = [{k[i] for _, _, k in authored if k[i] and k[i].startswith("=")} for i in (0, 1)]
+    # Same POS and pinyin can still denote different originals, e.g. 麵 and 面.
+    # Only adjust entries reached through the observed input spelling.
+    form_costs = preferences(paired, surface_forms, marked=False)
+    cue_words = [{k[i] for _, _, k in authored + paired if k[i] and k[i].startswith("=")} for i in (0, 1)]
     left, right = (classes(directory / name) for name in ("left-id.def", "right-id.def"))
 
     def context(row):
         word = key_of(groups, row[0])
         before, after = Counter(), Counter()
-        for table, key in [(marked, row[8].casefold()), (corrections, tuple(row[4:9]))]:
-            if offsets := table.get((word, key)):
+        for table, surface, key in [(marked, word, row[8].casefold()),
+                                    (corrections, word, tuple(row[4:9])),
+                                    (form_costs, row[0], (row[9], row[10], row[8]))]:
+            if offsets := table.get((surface, key)):
                 before.update(offsets[0])
                 after.update(offsets[1])
         identity = "=" + word
@@ -206,5 +228,6 @@ def fit(directory, out, source, paths, cpp, cues=CUES):
 
     stats = extend(directory, out, context, transition)
     return {**stats, "single": len(single), "examples": len(authored), "example_sha256": sha256(cues),
+            "form_examples": len(paired), "form_sha256": sha256(forms), "form_contexts": len(form_costs),
             "gsd_upos_costs": len(prior), "cpp_reading_contexts": len(marked),
             "manual_contexts": len(corrections), "lexical_neighbors": len(set.union(*cue_words))}

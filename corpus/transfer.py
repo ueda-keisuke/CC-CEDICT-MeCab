@@ -14,6 +14,7 @@ from .evaluate import evaluate
 from .heldout import oov
 from .parallel import paired_interval
 from .polyphones import examples
+from .preferences import cue_texts
 from .prepare import entries, script_tools, sha256, ud
 from .teacher import read_rows
 from .train import ROOT
@@ -69,6 +70,7 @@ def independent(directory, annotations, source):
         if f.endswith(".tsv"):
             lines = lines[1:]
         used.update(family(line.split("\t")[column]) for line in lines)
+    used.update(family(text) for text in cue_texts())
     for path in DATA.glob("*.txt"):
         used.update(family("".join(words)) for words in load(path))
 

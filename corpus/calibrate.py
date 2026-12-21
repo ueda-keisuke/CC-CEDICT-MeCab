@@ -15,7 +15,7 @@ from short_units import reading_ranks
 from .evaluate import evaluate, mix
 from .evidence import complete_sentences
 from .polyphones import examples, family, hashes, predict, score, standalone
-from .preferences import cue_rows, fit as fit_preferences
+from .preferences import cue_texts, fit as fit_preferences
 from .prepare import sha256, ud
 from .tags import measure as tag_metrics, predict as predict_tags
 from .teacher import read_rows
@@ -103,7 +103,7 @@ def study(directory, annotations, answers, out, *, scope="pilot", balance_punctu
     used = {family(text) for text, _, _ in training_rows}
     used.update(family(r["text"]) for r in rows)
     if disambiguate:
-        used.update(family(text) for text, *_ in cue_rows())
+        used.update(family(text) for text in cue_texts())
     cpp = [r for r in examples(folder, "dev") if family(r[0]) not in used]
     if not cpp or not gold:
         raise ValueError("Missing development examples")
