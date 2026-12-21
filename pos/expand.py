@@ -223,6 +223,8 @@ def summarize(records, pilot=False):
         if paired.supported_reference(r, records):
             counts["reference_pos"] += 1
         counts["unresolved_parts"] += len(r["pos"]["unresolved"])
+        if r.get("pending_uses"):
+            counts["reviewed_uses_withheld"] += len(r["pending_uses"])
         counts["flagged_entries"] += bool(r["pos"]["review"])
         issues.update(issue["issue"] for issue in r.get("alignment_issues", []))
         if r.get("segmentation"):

@@ -5,12 +5,61 @@ import re
 from collections import Counter
 from functools import lru_cache
 
-from .annotation import HERE
+from .annotation import HERE, features, validate
 from .enrich import STRINGS
 
 FORMAT = re.compile(r"[{}\[\]<>\\|\x60]|'{2}|%[sd]|[,，]{2}|(?:let me|tool_call|未知字段)"
                     r"|(?:NOUN|VERB|PROPN|GENERAL|UNKNOWN|ADJ\.|ADV\.|MAIN|colloc|synonym|classifier)")
 PAIRS = ("（）", "「」", "『』", "《》", "“”", "()")
+INCOMPLETE = re.compile(r"[,，、；（《“「]$|(?:相当于|本字为|意思是|又称为|也称为|参见条目|常用来|"
+                        r"常与|多与|也与|通常与|[,，、；]与|[,，、；]表示|[,，、；]指|[,，、；]即)$")
+
+
+@lru_cache(maxsize=1)
+def reviewed():
+    """An exclusion is specific to a source ID, gloss, label and exact generated value."""
+    result = {}
+    with (HERE / "reviewed.tsv").open(encoding="utf-8", newline="") as f:
+        rows = csv.reader(f, delimiter="\t")
+        if next(rows, None) != ["id", "part", "tag", "form", "field", "value", "reason"]:
+            raise ValueError("Invalid reviewed field header")
+        for key, n, tag, form, field, value, reason in rows:
+            features(tag, form)
+            index = (int(n), tag, form, field, value)
+            if (not re.fullmatch("[0-9a-f]{24}", key) or int(n) <= 0 or not value or not reason
+                    or field not in (*STRINGS, "analysis") or index in result.setdefault(key, {})):
+                raise ValueError(f"Invalid or duplicate reviewed field for {key}/{n}")
+            result[key][index] = reason
+    return result
+
+
+def curate(record):
+    """Withhold reviewed proposals without dropping a POS supported by another part."""
+    decisions = reviewed().get(record["id"])
+    if not decisions:
+        return record
+    uses, pending, removed, kept = [], [], set(), set()
+    for item in record["generated"]:
+        key = (item["part"], item["tag"], item["form"])
+        if reason := decisions.get((*key, "analysis", item["detail"]["zh"])):
+            pending.append({**item, "reason": reason})
+            removed.add(key)
+        else:
+            kept.add(key)
+            uses.append(item)
+    if not pending:
+        return record
+    pos = record["pos"]
+    analyses = []
+    for item in pos["analyses"]:
+        parts = [n for n in item["parts"] if (n, item["tag"], item["form"]) not in removed - kept]
+        if parts:
+            analyses.append({**item, "parts": parts})
+    missing = {n for n, *_ in removed} - {n for item in analyses for n in item["parts"]}
+    pos = {**pos, "analyses": analyses, "unresolved": sorted(set(pos["unresolved"]) | missing),
+           "review": sorted(set(pos["review"]) | {"UNCERTAIN"})}
+    validate(record["entry"], pos)
+    return {**record, "pos": pos, "generated": uses, "pending_uses": pending}
 
 
 @lru_cache(maxsize=1)
@@ -50,6 +99,10 @@ def suspect(entry, item):
             residual = text.replace(forms[1], "", 1)
         if FORMAT.search(residual) or "\ufffd" in text:
             yield field, "format_in_text"
+        elif field == "zh" and INCOMPLETE.search(text.strip()):
+            yield field, "incomplete_paraphrase"
+        elif field in ("synonym", "antonym", "classifier") and text in ("暂无", "暂无信息", "不适用", "无对应词"):
+            yield field, "empty_relation"
         elif field in ("zh", "example") and any(text.count(x) != text.count(y) for x, y in PAIRS):
             yield field, "unbalanced_punctuation"
         elif field == "example" and re.search(r"[a-z]{3,}", residual):
@@ -76,7 +129,9 @@ def screen(row):
     if seg := row.get("segmentation"):
         row = {**row, "segmentation": project_units(row["entry"], seg)}
     notes = usage_notes().get(row["id"], {})
-    pending_uses = []
+    pending_uses = list(row.get("pending_uses", []))
+    for item in pending_uses:
+        flags.append({"kind": "reviewed_analysis", "part": item["part"], "reason": item["reason"]})
     for n, note in notes.items():
         if (n not in row["entry"]["parts"] or any(
                 note[k] != row["entry"][k] for k in ("traditional", "simplified", "pinyin"))):
@@ -87,11 +142,20 @@ def screen(row):
             pending_uses.append(item)
             continue
         reasons = dict(suspect(row["entry"], item))
+        held = {}
+        if decisions := reviewed().get(row["id"]):
+            for field in STRINGS:
+                key = item["part"], item["tag"], item["form"], field, item["detail"][field]
+                if key in decisions:
+                    held[field] = decisions[key]
+                    reasons[field] = "reviewed_field"
         if reasons:
             detail = dict(item["detail"])
             pending = {}
             for field, reason in reasons.items():
                 pending[field] = {"value": detail[field], "reason": reason}
+                if field in held:
+                    pending[field]["note"] = held[field]
                 detail[field] = ""
                 if not any(f["kind"] == reason and f.get("part") == item["part"] for f in flags):
                     flags.append({"kind": reason, "part": item["part"], "field": field, "use": index})
@@ -111,7 +175,7 @@ def count_fields(summary, row):
         for field in STRINGS:
             if item["detail"][field]:
                 summary["withheld"][field] += 1
-                summary["reasons"]["editorial_note"] += 1
+                summary["reasons"]["reviewed_analysis" if "reason" in item else "editorial_note"] += 1
     for item in row["generated"]:
         for field in STRINGS:
             summary["shown"][field] += bool(item["detail"][field])

@@ -9,6 +9,7 @@ from short_units import boundaries
 from . import bound, by_part, enrich
 from .annotation import INVENTORY, allowed_forms, as_entry, system_prompt
 from .cache import pack
+from .quality import curate
 
 FIELDS = ("semantic", "frames", "usage", "domain", *enrich.STRINGS)
 RELATIONS = {"近义词": "synonym", "反义词": "antonym", "量词": "classifier"}
@@ -334,4 +335,4 @@ def decode(source, key, raw):
             }
     if check:
         record["editorial"] = audit(entry, raw["check"])
-    return record
+    return curate(record)

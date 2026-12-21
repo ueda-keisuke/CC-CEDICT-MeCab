@@ -1,9 +1,11 @@
 import copy
 import unittest
+from unittest.mock import patch
 
 from pos.annotation import as_entry, entry_id
 from pos.enrich import STRINGS
-from pos.quality import count_fields, project_units, screen, totals, usage_notes
+from pos.quality import count_fields, curate, project_units, reviewed, screen, totals, usage_notes
+from pos.source import Source
 
 
 class PublicationTest(unittest.TestCase):
@@ -55,6 +57,46 @@ class PublicationTest(unittest.TestCase):
         row.pop("segmentation")
         row["generated"][0]["detail"].update(example="我用Mac工作。")
         self.assertEqual(screen(row)["generated"][0]["detail"]["example"], "我用Mac工作。")
+
+    def test_reviewed_use_does_not_remove_another_part_or_a_new_answer(self):
+        row = self.row()
+        row["entry"]["parts"]["2"] = "handcart"
+        row["generated"][0].update(tag="NOUN.COMMON", form="WORD")
+        row["generated"].append({**row["generated"][0], "part": 2})
+        row["pos"] = {"analyses": [{"tag": "NOUN.COMMON", "form": "WORD", "parts": [1, 2]}],
+                      "notes": [], "review": [], "unresolved": []}
+        decision = (1, "NOUN.COMMON", "WORD", "analysis", "用手推动的小车")
+        with patch("pos.quality.reviewed", return_value={row["id"]: {decision: "確認待ち"}}):
+            result = screen(curate(row))
+            self.assertEqual(result["pos"]["analyses"][0]["parts"], [2])
+            self.assertEqual(result["pos"]["unresolved"], [1])
+            self.assertEqual(result["pending_uses"][0]["reason"], "確認待ち")
+            self.assertEqual(len(row["generated"]), 2)
+            row["generated"][0]["detail"]["zh"] = "小推车"
+            self.assertEqual(curate(row), row)
+
+    def test_suspect_text_and_edited_values_remain_recoverable(self):
+        row = self.row()
+        item = row["generated"][0]
+        item.update(tag="NOUN.COMMON", form="WORD")
+        item["detail"].update(zh="一种车，相当于", antonym="暂无")
+        key = (1, "NOUN.COMMON", "WORD", "example", "手推车坏了。")
+        with patch("pos.quality.reviewed", return_value={row["id"]: {key: "確認待ち"}}):
+            output = screen(row)["generated"][0]
+            self.assertEqual(output["pending_fields"]["example"]["note"], "確認待ち")
+            self.assertEqual(output["pending_fields"]["zh"]["reason"], "incomplete_paraphrase")
+            self.assertEqual(output["pending_fields"]["antonym"]["reason"], "empty_relation")
+            self.assertEqual(output["detail"]["classifier"], "辆")
+        for gloss in ("手指", "一个，不定指或泛指", "一种植物的俗称"):
+            item["detail"]["zh"] = gloss
+            self.assertEqual(screen(row)["generated"][0]["detail"]["zh"], gloss)
+
+    def test_reviewed_ids_and_part_numbers(self):
+        source = Source.bundled()
+        for key, decisions in reviewed().items():
+            entry = as_entry(source.rows[key])
+            for n, *_ in decisions:
+                self.assertIn(str(n), entry["parts"])
 
     def test_editorial_note_preserves_previous_proposal_for_review(self):
         row = self.row()

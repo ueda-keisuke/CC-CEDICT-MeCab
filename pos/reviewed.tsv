@@ -1,0 +1,15 @@
+id	part	tag	form	field	value	reason
+2b14fab3b04252c216be4a76	1	NOUN.COMMON	BOUND	collocation	竹编肉笋	竹を使った自然な連語として確認できない
+2b14fab3b04252c216be4a76	1	NOUN.COMMON	BOUND	example	竹子林。	語を含む名詞句だけで、用例文として不十分
+8bf0f0af98bc361e1a915369	1	NUM.CARD	WORD	example	二加三等于四。	加算結果が誤っている
+8bf0f0af98bc361e1a915369	3	SCONJ.SUB	WORD	analysis	相当于	北京の方言で愚かさを表す語釈に接続詞の根拠がない
+8bf0f0af98bc361e1a915369	3	ADV.GENERAL	WORD	analysis	用于强调程度之深	原文の語釈と異なる程度強調の用法
+8a40ecc595eea5a4aee7bc48	1	NOUN.COMMON.LANG	WORD	analysis	高尔夫球运动	競技名を言語名と取り違えた
+8a40ecc595eea5a4aee7bc48	1	NOUN.COMMON.ORG	WORD	analysis	高尔夫球运动的组织机构	原文の競技名に組織の意味を付加した
+8a40ecc595eea5a4aee7bc48	1	PROPN.NAME.ORG	WORD	analysis	美国高尔夫球协会	競技名を特定団体の固有名詞と取り違えた
+6b2e278605606db3a5fd64c2	1	NOUN.COMMON.LANG	WORD	analysis	巴洛克语（一种巴布亚新几内亚语言）	原文の芸術様式に言語名の根拠がない
+74d44a334bb8782fe844a2c1	3	NUM.CARD	WORD	example	多一百块钱。	原文の数詞の直後に付く用法を示さない
+74d44a334bb8782fe844a2c1	3	NUM.CARD	WORD	collocation	多十来人	原文の数詞の直後に付く用法を示さない
+74d44a334bb8782fe844a2c1	1	ADJ.QUAL	WORD	example	少相对；能作谓语、补语等，如很多、太多多得多。	文法説明と用例が混在している
+02e6f94d633df7ac1ac88512	1	AUX.MODAL	WORD	analysis	处于（某位置）	原文で所在を表す語にモダリティの根拠がない
+02e6f94d633df7ac1ac88512	2	X.MORPH	BOUND	analysis	参见条目，本字为	標準中国語での対応語の注記であり独立した用法ではない
