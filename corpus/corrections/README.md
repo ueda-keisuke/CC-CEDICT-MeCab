@@ -4,7 +4,38 @@
 「把手」をいつも分割すると、取っ手を表す名詞まで壊れる。そこで「我 把 手 放 在 桌 上」と
 「门 上 的 把手 坏 了」の両方を教える。元の単語・異読・語釈は全て保持する。
 
-## 自分の例を追加する
+## Qwen4 版に自分の例を追加する
+
+Python 3.10 以上と MeCab 0.996 の `mecab`、`mecab-dict-index`、`mecab-cost-train`、
+`mecab-dict-gen` を PATH に置く。Qwen4 の再実行や学習用コーパスの取得は不要。
+たとえば大学の名称を一語で取り出したいときの[追加例](institutions.example)を用意した。
+この例は短単位を優先する配布辞書の学習には含めない。
+
+```sh
+mkdir -p work
+cp corpus/corrections/institutions.example work/edits.txt
+python3 -m corpus.adapt work/local --add work/edits.txt
+for dic in before after
+do
+  printf '%s\n' '我在北京大學學習中文。' '他在北京工作。' | mecab -r /dev/null -d "work/local/$dic" -Owakati
+done
+```
+
+- [追加学習](../adapt.py)は毎回 [ZIP](../../pos/results/qwen4.zip) の原本と各ファイルの
+  ハッシュを確認し、未変更の `before` と新規の `after` を作る。出力先は新しいディレクトリを使う。
+  自分で例を足すときは `edits.txt` を更新するか、`--add` を複数回指定する。
+- UTF-8 の1行に1文を書き、原本にある漢字語を空白で区切る。同じ文の繁簡は片方だけを渡す。
+  「我 在 北京大學 讀書」と「我 在 北京 工作」のように前後が似た対照例も加える。
+  `--check` で別のファイルを指定すれば、追加学習から外して分割を照合する。
+- 学習に使うのは新たに渡した例だけ。MeCab の CRF が推定した語と語の接続コストを
+  既存のコストに加えるため、以前の学習結果と競合して希望通りにならない場合もある。
+  元の品詞候補、読み、単語コストを残し、表記が一対一に対応する場合は繁簡で差分を共有する。
+  結果は `report.json` に記録する。`metrics.added.misses` は直らなかった例、
+  `metrics.development.misses` はプロジェクトの短単位の基準から外れた例。
+  大学名を一語にした場合も後者に入る。追加した文と同じ文は開発用の確認から外す。
+  `model.tsv` は差分だけなので、ルートの辞書再生成には使わない。
+
+## 品詞なしの辞書に自分の例を追加する
 
 Python 3.10 以上と MeCab 0.996 の `mecab`、`mecab-dict-index`、`mecab-cost-train`、
 `mecab-dict-gen` を PATH に置く。リポジトリ直下で実行する。モデルのダウンロードや API は不要。
