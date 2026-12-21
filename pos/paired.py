@@ -10,6 +10,7 @@ from . import bound, by_part, enrich
 from .annotation import INVENTORY, allowed_forms, as_entry, system_prompt
 from .cache import pack
 from .quality import curate
+from .variants import verified
 
 FIELDS = ("semantic", "frames", "usage", "domain", *enrich.STRINGS)
 RELATIONS = {"近义词": "synonym", "反义词": "antonym", "量词": "classifier"}
@@ -276,9 +277,12 @@ def supported_reference(record, records):
                 or a["pinyin"] != b["pinyin"]):
             return None
         if not decision["proposal"]:
-            if relation != "variant of":
+            proof = verified().get(record["id"])
+            if proof and proof[0] == target["id"]:
+                basis = "unihan_variant"
+            elif relation != "variant of":
                 return None
-            if any(a[k] == b[k] for k in ("traditional", "simplified")):
+            elif any(a[k] == b[k] for k in ("traditional", "simplified")):
                 basis = "shared_variant"
             elif "substitution_index" in record:
                 basis = "aligned_variant"

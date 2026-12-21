@@ -33,10 +33,15 @@
 提案した場合、どちらも補わない。
 
 - 異体字の明示があり、判定が `VARIANT` で、大文字と声調を含めて読みが完全に同じ。
-  品詞の提案が空の場合は `variant of` に限り、繁体字・簡体字の片方が一致する
+  品詞の提案が空の `variant of` は、繁体字・簡体字の片方が一致する
   「發佈／发布 → 發布／发布」か、同じ長さで一字だけが違う「佳賓 → 嘉賓」のような
   二字以上の組を補う。一字の置換では、変化した位置の繁簡と読みが、前後それぞれ
   単字でも原本にあることを確認する。
+- 単字で品詞の提案がない「伱 → 你」のような `variant of` または `old variant of` は、
+  [Unihan](https://www.unicode.org/reports/tr38/#Variants) にも繁体字どうしの対応が
+  `kSemanticVariant` または `kZVariant` の同じ属性で双方向にあることを条件に加える。
+  上と同様に `VARIANT` 判定と読みの一致が必要。意味が一部重なるだけの
+  `kSpecializedSemanticVariant` や見た目の類似は根拠にしない。
 - `erhua variant of` の判定が `VARIANT` で、二字以上の語に「兒／儿」と
   `r5` だけを加えた形が一致する。例は「小孩兒 → 小孩」。接辞や拘束形態素を除く。
 - `see` の判定が `SEE` で、四字以上で一字だけが上と同じ条件で変化し、
@@ -53,6 +58,20 @@
 `report.json` の `pos_sources` に直接の品詞、参照元と参照先の合意、上記の各規則での
 補完、編集注による補正、品詞保留の内訳を原本単位で記録する。
 コーパスでのみ得た品詞はここに含めない。
+
+[単字の照合表](verified-variants.tsv)には、両表記が異なる原本同士について、
+照合した原本 ID と参照先 ID、属性だけを保存した。209組が字形と読みの検査を通った。
+実際に品詞を補った件数は、Qwen4 の判定と参照先の候補を確認した後の
+`pos_sources.unihan_variant` を参照。語義や用例は転記しない。照合表の再生成には
+[Unicode 18.0.0](https://www.unicode.org/Public/18.0.0/ucd/) を使用する。
+[Unicode License v3](UNICODE-LICENSE.txt) 参照。辞書の利用時にダウンロードは不要。
+
+```sh
+mkdir -p work
+curl -fL https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip -o work/Unihan.zip
+python3 -m pos.variants work/Unihan.zip work/verified-variants.tsv
+cmp work/verified-variants.tsv pos/verified-variants.tsv
+```
 
 ### 途中で見つけた列のずれ
 
