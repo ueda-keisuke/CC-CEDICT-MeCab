@@ -31,6 +31,29 @@
 python3 -m pos.expand restore pos/results/paired.jsonl.gz work/enriched --scope all
 ```
 
+### MeCab で使う
+
+[学習済みの辞書ソース](results/qwen4.zip)を UTF-8 でコンパイルする。
+Python と Qwen4 は解析時に不要。[導入手順](../README.md#build)と
+[評価結果](../corpus/EVALUATION.md)を参照。
+
+| [辞書の照合結果](../corpus/results/bundle.json) | 件数 |
+|---|---:|
+| 原本 | 125,603 |
+| 語彙情報から品詞候補を付与 | 122,650 |
+| コーパスだけで品詞候補を補完 | 6 |
+| 品詞を保留 | 2,947 |
+| 複数の品詞・形態候補を持つ原本 | 15,534 |
+| 繁簡展開後、品詞候補を展開する前の行 | 203,749 |
+| 品詞付きの行 | 227,535 |
+| 品詞を保留した行 | 4,594 |
+| 句読点の行 | 25 |
+| **配布版 CSV の合計** | **232,154** |
+
+中文の説明や用例は [検索](#生成された語彙情報を調べる)と JSONL で利用できる。
+MeCab の素性には従来の英語の語釈を使う。複数品詞・複数語義のある原本で、
+第一候補の品詞が一つ選ばれても、その原本の英語の語釈はすべて表示される。
+
 ## 1件ずつ渡す情報
 
 `pos.full` は [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict)

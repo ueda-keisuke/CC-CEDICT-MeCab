@@ -1,0 +1,4101 @@
+{
+  "scope": "all",
+  "answers_sha256": "6108a117c49d058f53ffd0a6cd4c135d6bd53043567359f2fdc696e71b01e3c3",
+  "source_sha256": "c76b542996d67876a86f8632346db8f2841d2463b605cf8870fc4f8fbe9595c5",
+  "base_sha256": {
+    "cedict.csv": "3fb5155ac9a03f3e5245830c85d3fcde9960b7b6418cdc5a8641478106fbc4ed",
+    "dicrc": "c280bf8f10ff811a89866895bbf363b2a07f40ee33cc9ff986688d631e4e04c4",
+    "char.def": "66ead2c8a66eacf0f8ea102fe1019dc473674e2cf5120fa1d91286041ae469a1",
+    "unk.def": "d1ac07918b18f46c89b41778364dd15767a1923d8fe0d618aa69566acd7e41fa",
+    "matrix.def": "ede50ad2d1cec74d6527f525723f24233f2dc0557b95b9372cf6d16bd67a783a",
+    "pos-id.def": "b984828c56252d579192ee370591911356dfab89d3f37b70594f81756d7f4eab"
+  },
+  "training_sha256": {
+    "zh_gsd-ud-train.conllu": "e49c17c615b3492073825a5c2abcd68b5087d58686db0f314553ba103d3c65e9",
+    "zh_gsdsimp-ud-train.conllu": "afa9d230acde5173c779d9a1b270a1da0c2174df47fbc74151c4c9958d113d02"
+  },
+  "whole_sha256": "17f707b4828635a4ee1ad6a4d603068b162cbd0610a56a3b5a49d78700381054",
+  "divisions_sha256": "2ad0ad4f4fefc94347981ed3caec6b81c2e7e7b57da468f22ea825ae3fd8e7d1",
+  "reviewed_boosts": [
+    2.0,
+    2.5,
+    3.25
+  ],
+  "reinforced": [
+    "004591ede6b2839b62dc3ea9",
+    "1a62821979694810583ba618",
+    "2f3324b8933fa714f8f5b080",
+    "425d46a90e1c713f06e68f26",
+    "772bad0e6aea5991da85e9f3",
+    "7b76e1383d5cc4101765fb7b",
+    "b7601be2aded7864689fb7b9",
+    "bf71e988fddca3b4266fcff8",
+    "c56a25ad937a36654c8fae4b",
+    "d11220e569833f55e4ae8566",
+    "d2a8b448016ac996f7d59ddc",
+    "d39c254e65c28d742df43dc8",
+    "d3e3d22452e86786ce9f9239",
+    "ee38c76ae8e97ebd4a817d03",
+    "fa73128e87324a396c5ca8d1",
+    "feaa50f800de1abaad321417"
+  ],
+  "cost": 5.0,
+  "factor": 1.5,
+  "eligible": {
+    "idiom": 498,
+    "whole": 48,
+    "split": 180,
+    "state": 13,
+    "name": 3
+  },
+  "trained_entries": 735,
+  "accepted": {
+    "idiom": 495,
+    "split": 176,
+    "name": 3,
+    "whole": 46,
+    "state": 11
+  },
+  "rejected_direction": 0,
+  "rejected_paths": 4,
+  "verified_entries": 738,
+  "remaining": [
+    "07121efa01a4401d9d7e2c08",
+    "0d457021a7e5c4b70752b39e",
+    "43eec8ca5556266dfa6613fa",
+    "a8e30d786bbdce2070021bb8"
+  ],
+  "adjusted_spellings": 1302,
+  "csv_sha256": "64df885bd212cc8b32b4a85d042b3ea9547dde4214a479862054cc9879da0d8c",
+  "adjustments": {
+    "000e414d5b7e8ab791e051d8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1005
+    },
+    "001959c6740e789a97f32fdc": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -712
+    },
+    "004591ede6b2839b62dc3ea9": {
+      "kind": "state",
+      "cuts": [
+        3
+      ],
+      "delta": 585
+    },
+    "00f080681decbabc680c121e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -783
+    },
+    "00f7f6683077286f9e99adde": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -484
+    },
+    "0152fe190659e0c4edf5ac02": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -924
+    },
+    "016fc6bbb4c50cb320cd3897": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 532
+    },
+    "0257971d6d7486632e9c4b90": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -957
+    },
+    "02c0df650f4edb798f9df46f": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 368
+    },
+    "02dfa1c7198f08fa93ad9423": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -918
+    },
+    "03429fc908826d43352a9f4a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -932
+    },
+    "0396e04b32006432668f4603": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 324
+    },
+    "03ea39723af7f5d39e315dc4": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 537
+    },
+    "04be534148aa7eac9d769c56": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -926
+    },
+    "0554423a50bfaa379b261167": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -908
+    },
+    "056a8500b85035d5d5e557f7": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1030
+    },
+    "057cce79d6f14e47b25ba942": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1156
+    },
+    "05b62340c64b038a681641e6": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1146
+    },
+    "05d5b9554c07be1ef2fe8879": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 608
+    },
+    "05e42a78aa711434d60c01de": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -813
+    },
+    "05f4054b99484e52845de701": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 620
+    },
+    "065bb7438d927efc08e3978a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -922
+    },
+    "06c7155005eea242068fd800": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 526
+    },
+    "06eb832edacb4b96ab1e1363": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 502
+    },
+    "06f9a85f46d56210ea5c1ad5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -753
+    },
+    "073c643a6ff498efe87d90d8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -888
+    },
+    "0780ba758b28141e42220cca": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -888
+    },
+    "078985806def906df094d78e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1068
+    },
+    "07a19b22a458935972cdfef3": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 574
+    },
+    "07abd4a489098e8547dc2225": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -996
+    },
+    "07eb733dbc8c9a1264f0e4f6": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -939
+    },
+    "0812840114412d684c884a8b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1068
+    },
+    "083576c3930a9ccca0492e66": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 652
+    },
+    "0848b5eb1635befab38b7265": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -900
+    },
+    "08782af54136d2c75041ee71": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -990
+    },
+    "08a25c4d5c3a48929eeaaa87": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 900
+    },
+    "08ef2fcec8da173ab7128d44": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1030
+    },
+    "0900170bddfe8f1057c11458": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -890
+    },
+    "0945a76d16b7c8067642cc98": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -862
+    },
+    "09542cd9af1c9602472279f0": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 624
+    },
+    "09c077b1a3aca11df8abcdba": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -892
+    },
+    "09d819cbe9954017c0681077": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -696
+    },
+    "0a49a3448147560342420804": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -976
+    },
+    "0bc81a6268ff141d96810b87": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1028
+    },
+    "0c1d23b095c85416c8796bc1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -970
+    },
+    "0cb33e12563b395d5b8d8bc3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1353
+    },
+    "0cb75c8c313bce8b232537d5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -850
+    },
+    "0cc6ed92035b5856951e5750": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -934
+    },
+    "0cfee000b91f96a40dc89904": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -966
+    },
+    "0d12e93b3e00860c2483076c": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 303
+    },
+    "0d2b476dcfa028d9f9569319": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1132
+    },
+    "0d5a5b9c24bd0c581b647419": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1053
+    },
+    "0d6d42defb88d9b18a0867af": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1020
+    },
+    "0e9a1f31d2f4f611ccba1001": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -978
+    },
+    "0eff4495bad121d0ee45d1b5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -849
+    },
+    "0f0761e7b07243ac4c42175c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -906
+    },
+    "0f812a25561c81490ac178b3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1011
+    },
+    "0fd6e3c5f5745662e1ad1b5e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1017
+    },
+    "0fe1d07913297e1e69820361": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 828
+    },
+    "10b64c071fa214c38c1d8a1b": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 1308
+    },
+    "1117a508627e4cd6cbc685f6": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1058
+    },
+    "1123abb605886f6553af74db": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 810
+    },
+    "12f0e7671bb0a40331e6b695": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -918
+    },
+    "12f41fb81c5242e9959b0f94": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -886
+    },
+    "1384061a3a94a8ae4a171775": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -844
+    },
+    "14210591205fe74617a374cf": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1034
+    },
+    "14b60a279cf65c66a0c738a2": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 410
+    },
+    "14e8f2195c8aa59298971e35": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 549
+    },
+    "15200e4c599caa436c926c90": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1071
+    },
+    "15dc1beabb366b181bf2c864": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -826
+    },
+    "168e83d38064559ffbb36f7a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -836
+    },
+    "1758f7439a66ae10887c581e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -986
+    },
+    "176129ebcf1e6cf6be5fc2b7": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 678
+    },
+    "1851ce2c4a50a5d2b52a3f2e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -884
+    },
+    "19c912797a8c79ff5308d396": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -800
+    },
+    "1a0bc635178cb9f03bc66666": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 486
+    },
+    "1a414526756267ec94baad77": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 584
+    },
+    "1a62821979694810583ba618": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1572
+    },
+    "1b0bc3e3380ed51bb94709b7": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -993
+    },
+    "1b3da0a6a566b94a718396a0": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 501
+    },
+    "1b43885c2325f3ea930590d0": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 849
+    },
+    "1b4ba9f29a90e740755dd585": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -956
+    },
+    "1bdbefeca6a8399ff2df01ba": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1246
+    },
+    "1c7732b376ec12b491a3e9b1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -900
+    },
+    "1ca365da101d8ec7bbd96f0b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1089
+    },
+    "1ca9e1e45505b943196fcd6f": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -900
+    },
+    "1cb1f0f0de837a452b94d290": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 1010
+    },
+    "1cba4be5410e35a015a63737": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 832
+    },
+    "1ce869681facb73f0eb11fba": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 864
+    },
+    "1d4cb9bc697d7fa3850632a1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -954
+    },
+    "1d92e903b52fe285f4a8479e": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 556
+    },
+    "1dc90fb02454e673b90cd664": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -896
+    },
+    "1dd8b4fd30254f07f871f38d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1034
+    },
+    "1e357f2f23a3fea88785b40b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1071
+    },
+    "1ece190fa720421bac854f03": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -990
+    },
+    "1f0ca2380660942e3beecad6": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -882
+    },
+    "1f6e4d434f3e6e76905c6296": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 574
+    },
+    "1faba90925cebe8328f9cc24": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -922
+    },
+    "1fc328bb9c534e941493631c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -768
+    },
+    "1fcdc3524d16543849ee3524": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -896
+    },
+    "1ffe8be0d5a3753e98173685": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -597
+    },
+    "20acba8274de37437d7dfbce": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 480
+    },
+    "20ce3013ef20e64273449fde": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 386
+    },
+    "20d121223dd5479e9acbeb96": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1089
+    },
+    "2162b216e231c4b158c7cc88": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 1144
+    },
+    "22586734aa0a9f3279fba988": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -902
+    },
+    "22e203c27c26a7ce6e82eb08": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -846
+    },
+    "231f587efc48c6964a515604": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -864
+    },
+    "239175b08438a7cbc0752403": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 828
+    },
+    "23b6871995e2cc9776ea3d1b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -798
+    },
+    "240ce99a2e0a303802c78f7b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1098
+    },
+    "24341d732b1056ba5b35cc0b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -890
+    },
+    "24f50941474c0641eec195f4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1124
+    },
+    "250888256571124d6be2a3d3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -762
+    },
+    "25e5b2f5b6484fa97c97535d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1005
+    },
+    "25f196551795db85621740f2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1020
+    },
+    "2652e62a179d1b3a24f4de77": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -842
+    },
+    "2689735aa037a1764af41ead": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 708
+    },
+    "26974e0c21298c6438dc0767": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 584
+    },
+    "27474e1c198996d09f0ed5e1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -825
+    },
+    "2766d36ccf9e3f2d49950b4d": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -698
+    },
+    "27731b2defdd8a32e5efb246": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -956
+    },
+    "27a3cd7ed08b836f501279b8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -922
+    },
+    "27d358625bc7dce813bc72df": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -854
+    },
+    "286c5304644fbaf797e1aaf2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -891
+    },
+    "28c4a98c3e280f78036aeada": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -578
+    },
+    "28c95a3a643a5d7560d11048": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -790
+    },
+    "28e42e34989ed10ed4fdcf81": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 482
+    },
+    "291bcbbc2c32a82ff045f693": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 612
+    },
+    "2928dc063796846e0453189c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -858
+    },
+    "2964d43ba1707b5391e14266": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 579
+    },
+    "29923e11e0209c6d17740c59": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -948
+    },
+    "29af60d6b09866889325c596": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -786
+    },
+    "2b27f2c2a32be95c57b445a6": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1048
+    },
+    "2b90e93db1e731a404a3228c": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 520
+    },
+    "2ba44fd681d849e4bed8c22b": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 470
+    },
+    "2ba9dc1b974968174bbe9ccd": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -956
+    },
+    "2be77142e29b563260e70638": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -914
+    },
+    "2d7115c1ecd680b453616500": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1040
+    },
+    "2de7c427c81e572165efeb67": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1104
+    },
+    "2e3becef8562a8ab5aab6f46": {
+      "kind": "split",
+      "cuts": [
+        3
+      ],
+      "delta": 716
+    },
+    "2e54b9e6bb489f79de64cc61": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -964
+    },
+    "2e81058694fb0dd670ac425b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -852
+    },
+    "2f1c9704fe7e675ebd3b9795": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 578
+    },
+    "2f1e9310d03137f2c7ba9e4a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -964
+    },
+    "2f3324b8933fa714f8f5b080": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1476
+    },
+    "2fbb828be7ed65828cb43903": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1002
+    },
+    "2fbd929eedadfe38f3e5da42": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -717
+    },
+    "2fd39fb3fa3bdc268f9f0cf8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -708
+    },
+    "3015287935cdd5a9acd2ed96": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1060
+    },
+    "301a9db9ead5d673f387bd72": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1060
+    },
+    "301ca633ad4724832f51f429": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1005
+    },
+    "305e6a4042f8bcf9d3ee896b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -922
+    },
+    "306cce9932052af558354dc5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -964
+    },
+    "315e9af13e1e3172788e4268": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -915
+    },
+    "31823eef40ad92aad808a5c2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1038
+    },
+    "322a067f1624586923a99d73": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -974
+    },
+    "324efc2fe82de2f60f44b063": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -794
+    },
+    "331cfeba7b6d7acf05d73633": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -956
+    },
+    "339cd064e82f0e6a4d497cbd": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1138
+    },
+    "33e4cb174d6918ad1d9d2f8f": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 363
+    },
+    "34f8e7657abeef2683230774": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1084
+    },
+    "35102a807be06cb16dc6a008": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -909
+    },
+    "3535f744e5780cb7d80e7e91": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1118
+    },
+    "35b11142fb9dba739f771f71": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -766
+    },
+    "36ad37c59b4b24ab8ae91dd8": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -976
+    },
+    "372e149dbcb27115146f3dc0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -918
+    },
+    "377313c90e9fc340fd5e8291": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 600
+    },
+    "37f625b96155d334cdb834ce": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -928
+    },
+    "383d6a5c160aec8f3590837d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -759
+    },
+    "389c1dee1059f59a99dbbe54": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -912
+    },
+    "38cb2261819951a816e408cb": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -880
+    },
+    "3958481e26cf59531d516e0e": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 890
+    },
+    "39c9aa773dfb46dff3f6939e": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 536
+    },
+    "39e8d111e36d544c1d91be32": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -876
+    },
+    "3aac7b6bae7d772b7fbcaaed": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -808
+    },
+    "3b1c2724d615124124c7a5be": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -676
+    },
+    "3b5b1fe13509ff4d8f7d58d5": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1038
+    },
+    "3c8b789841dc8dd40452503f": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 556
+    },
+    "3ce15eed47549afedeba4e65": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 510
+    },
+    "3d7e9a6a7495815b4a1f22b6": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1095
+    },
+    "3d8c8d3c91b164f7325f0998": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 576
+    },
+    "3dacaa84a2f3f63519376f9b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1018
+    },
+    "3e65e5a4cb7994f5807a2ec3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -802
+    },
+    "3eb199de4569c0f58cbe3177": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -807
+    },
+    "3eeafcb2e5e138c448bced7b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -882
+    },
+    "3f368426ab5ea901db80041c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -922
+    },
+    "3f41a8aecba2056e8e59bab8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1100
+    },
+    "3fb57f396b042ea8478ef471": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -968
+    },
+    "3fdd62adf95fd55fe762628f": {
+      "kind": "state",
+      "cuts": [
+        5
+      ],
+      "delta": 238
+    },
+    "4030efd461bea85caab715a4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -894
+    },
+    "40a2acb9cd9086355c4198e7": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1089
+    },
+    "41609bc85698a05b9f0e6e38": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -964
+    },
+    "417a89d282615dc0aef750d9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -948
+    },
+    "418500a8b6620e2ada73dbdb": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -724
+    },
+    "418f53b8b029f1000d15d3cf": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1156
+    },
+    "41afb40262de6b4e458fb3b4": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1107
+    },
+    "41fd387cddd86088639c5baf": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -800
+    },
+    "4226bb2b6a7d47dbd30e932e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -960
+    },
+    "425d46a90e1c713f06e68f26": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -2876
+    },
+    "425e832d5b07888803bc38b8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -950
+    },
+    "43238535c9d2d07ba2c3aed8": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 591
+    },
+    "4338a6b8ceb001e38b3f2a0b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -698
+    },
+    "438a9ee4f6d804a28eb2c7b9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -736
+    },
+    "43c67ff221c09d310d21ceae": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -930
+    },
+    "43cac3239f8ed604ec829c8d": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 574
+    },
+    "43d25ca2181fae2e56345cd2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1160
+    },
+    "4414303089e87b78b73ce2b8": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 450
+    },
+    "444c9b20af379173ab04f7a0": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 588
+    },
+    "445b0f3bc4614c7c6593fecf": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 518
+    },
+    "449fa3836f976097e5954924": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -844
+    },
+    "44e8cbf15084807e5ed46c0d": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 664
+    },
+    "456db131226245489f070cdd": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1012
+    },
+    "45a93183cc550820bd36a4c7": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -844
+    },
+    "467b6a9320943917571b40c0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -706
+    },
+    "46d3f9270ce711a7e30c32fc": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 564
+    },
+    "470d54b06622ac07fd27d684": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -698
+    },
+    "4752bee654ff5b847360b3e1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1101
+    },
+    "47ba395a0d7a3eb40a79367c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -734
+    },
+    "481c985099b2b79e010386cf": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1071
+    },
+    "48932a8001e3d71a25e501cf": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1004
+    },
+    "48beff2d1e5c525d0ebf58ce": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -993
+    },
+    "48e35929942b662b67006bde": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -975
+    },
+    "48f49b664791f363ad38fba0": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 874
+    },
+    "49bcb75fdf33df4db33e23b6": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -724
+    },
+    "49c7e0c4793aa257b0bf315f": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -963
+    },
+    "49f2268cf99d3b9d935ac334": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 567
+    },
+    "4a17f24b88e9ef50cbc92d69": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1012
+    },
+    "4a6fc92829634d6d06329b28": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 404
+    },
+    "4ab55578964d4c00402a464e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1058
+    },
+    "4afe2f11930b1054d2d853b0": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 633
+    },
+    "4b10817493851af824f72a6f": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -976
+    },
+    "4b598a4d186e2bec4462aaa4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -952
+    },
+    "4b614bafe134281f16531941": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1100
+    },
+    "4b6dc4ca520bba44953ae3ef": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -969
+    },
+    "4b7ddd64eb10a46dfd058fd6": {
+      "kind": "split",
+      "cuts": [
+        4
+      ],
+      "delta": 472
+    },
+    "4b91ab3d093d63a1d1e24c7b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -818
+    },
+    "4ba1829ab692260e20ae785c": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -842
+    },
+    "4ba36555e4d8602b5f857d4a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -978
+    },
+    "4bf98b50ccbedf88b5878b0d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -904
+    },
+    "4cab2fb112dc89fe58653813": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1035
+    },
+    "4d04db63eaff432a7fbbbc5f": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1234
+    },
+    "4d283ff3204145fd669182fa": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -814
+    },
+    "4d688eeddf2f97c43bce79c8": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 414
+    },
+    "4de0d09a7748287957d6f6ac": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -664
+    },
+    "4ea4c893759bafd237f6d5e4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -770
+    },
+    "4ebbc262f81afaa58e5b9187": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -976
+    },
+    "4efbd6f00aaf6598858ad0ab": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -944
+    },
+    "4f23be6255c62d6f5a8a7ef4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -858
+    },
+    "4f30573693b63e3286511dde": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -880
+    },
+    "505776af817f955fd89bb753": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -756
+    },
+    "50616dfc3b1b772992bc22d5": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 990
+    },
+    "50af9418520df31a4a40522b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -898
+    },
+    "5125b44c1a06343db2bf0033": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1092
+    },
+    "5137decae59747b161c0f03f": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1120
+    },
+    "514c0bafa89864a32e3b7b63": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -874
+    },
+    "52654205c7fee2517da0f8a0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1156
+    },
+    "52940a2b1b7aaba5e1b5448d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1026
+    },
+    "52fea83eabc1e26fd39401d0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -914
+    },
+    "533173b2d01e6263f001c326": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 418
+    },
+    "539af072876df54c51002753": {
+      "kind": "split",
+      "cuts": [
+        3
+      ],
+      "delta": 596
+    },
+    "53a2f228a1e4dfbb9755f216": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1065
+    },
+    "53d67086008793f562271e1a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -714
+    },
+    "540fcb194952406bde9fb091": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -906
+    },
+    "545a274ab120f0ac0328aeb4": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 918
+    },
+    "546bbcf6f6c41d00aef2e690": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -981
+    },
+    "5482898b22dca7f543c4adb3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1156
+    },
+    "54c74be3e6bcf18ecf9b35e4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -843
+    },
+    "550ae76e11459ff0a323fed1": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1140
+    },
+    "55165195fdea542d170220ce": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 423
+    },
+    "558f7bcbbd4cc674aca5b0ef": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 760
+    },
+    "560c6574ec8ecd6a1c5e3da1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -730
+    },
+    "562248fdc84ddde2f9f4c12d": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 362
+    },
+    "56991dc45dae04f80c3eeb52": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -753
+    },
+    "5752f0262281b975eace51ff": {
+      "kind": "name",
+      "cuts": [],
+      "delta": -918
+    },
+    "575b65c6671bfdb67e6b18ce": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 495
+    },
+    "579efd16fef1c1681c3d7302": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 573
+    },
+    "58f875668a0a87af07a2b292": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -912
+    },
+    "593ba8f0850bb2f4d578bb71": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -804
+    },
+    "5953d05a97cec723d6abc4a9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -740
+    },
+    "5963f379622cd6e1b9825e61": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -858
+    },
+    "599a101aab0f4acf9c5f980d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1108
+    },
+    "5a5a86c08a5d094163eee74b": {
+      "kind": "state",
+      "cuts": [
+        4
+      ],
+      "delta": 182
+    },
+    "5a6782038bd1bd7fed286448": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -972
+    },
+    "5ae7aabfce8ef9298242d53f": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 840
+    },
+    "5becbc85d158aabddd972cff": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -894
+    },
+    "5bf6f375f34ae51ca4334861": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1040
+    },
+    "5c0312395a7b0f5c61cfa5eb": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -975
+    },
+    "5c16277d442bcc3bcc97bc18": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -978
+    },
+    "5c3d04c8432907697d67aac8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -928
+    },
+    "5d31acf9a8fd07ef29cbee45": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -902
+    },
+    "5d91540d26cd4df32bded235": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -885
+    },
+    "5dbba34b6ba08160c82cac70": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1164
+    },
+    "5e29273e18a6e7c5dd97db34": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -860
+    },
+    "5e305cb402b0077cc619e8f8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1156
+    },
+    "5e58b228ffd15d351bf56bfe": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1113
+    },
+    "5f0ae208e9767bd2e11dabf2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -890
+    },
+    "5f3f6b32b671d6209b827996": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1047
+    },
+    "605374aaaa7328ba9c2c1c43": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -723
+    },
+    "60a62b7ebf08ddf5821a79ee": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -684
+    },
+    "60e208e9d5a9f81430d51f04": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1000
+    },
+    "611e17a6eaee3aea4e39e415": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1143
+    },
+    "638013aeeb4c5e2c0dff6f99": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -886
+    },
+    "6391c981bebd7b860f92cb2b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -442
+    },
+    "64684cf25ed55fb2e2636aba": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1080
+    },
+    "64982013df548628e8e1a839": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -964
+    },
+    "649d463d64d2aeb4e974f576": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 636
+    },
+    "64ede39a0236eb3e9eb0071a": {
+      "kind": "split",
+      "cuts": [
+        3
+      ],
+      "delta": 434
+    },
+    "65578a79ee2611f88a33fd3e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -800
+    },
+    "65e06fbbcdd0018fcc149c7b": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 639
+    },
+    "669763cb23b9dc28f1f19c26": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -808
+    },
+    "6834c5e7e491f5b9009e02eb": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1052
+    },
+    "68522439698efd2d4ea2b02c": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -741
+    },
+    "6876a9864f1235b6b5180901": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -962
+    },
+    "6887dd2f5ea4ecf4777d3526": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -928
+    },
+    "695b0a1d2b50ba2492649b24": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -894
+    },
+    "695b4d2a0e56f8e60766f8f4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1008
+    },
+    "6973dc3a179fc5d31afbd858": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1082
+    },
+    "6a6ac6f7c4744aabf8c3badc": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -603
+    },
+    "6ae6d387122f056803e616f5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1156
+    },
+    "6b10c382610d93712bbe10ce": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -957
+    },
+    "6b2d196b0513ba60cb6e7da7": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 406
+    },
+    "6b4cf55395c1d35a0793bd34": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 914
+    },
+    "6c3c812beb6784f8c2e6ee62": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -950
+    },
+    "6c44b6de55523e79f5bb2225": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 756
+    },
+    "6d53a732c074231f7f3d4fae": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1112
+    },
+    "6d69f91aa0025be6f6190561": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -724
+    },
+    "6dcc202d4ef9a63f77bee7bb": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -430
+    },
+    "6f0f8396dccc84952963c1f1": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -986
+    },
+    "6fe66bda007904b5fa240e94": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -957
+    },
+    "70bcef0cd0b51268d6f6a7aa": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -818
+    },
+    "70ca08b1c189c208a2b10ba9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -980
+    },
+    "70dc38112e20bce03492e31b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -981
+    },
+    "70f7bbdd427bfd3545da5bee": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 488
+    },
+    "70f8355312bbd2160d5bea61": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 848
+    },
+    "71762ea211bfc0ed06352c2c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1088
+    },
+    "7236c8ce22fd3a5cdfcd8576": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 375
+    },
+    "7287a40279ac14a6998b91e1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1122
+    },
+    "7299eeeb69241e7512d62f32": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 902
+    },
+    "733f2e6e458bffe6e1e48a9c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -850
+    },
+    "7428f407c39d7dde33ff8728": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1119
+    },
+    "74c49bf552677feb82496766": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -934
+    },
+    "75a49abe6d9ff4b1961d245a": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 782
+    },
+    "75d6341e96fefa99c73c2f9d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -812
+    },
+    "7615a4078953ecbf08df6905": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -818
+    },
+    "772bad0e6aea5991da85e9f3": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -2800
+    },
+    "77354b981916e8c40f41e2ad": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 858
+    },
+    "773dc11b77f8965994f055d1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -828
+    },
+    "7773b555f0119829ffaad2d4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -945
+    },
+    "77c78d38f2c8d70c9b464809": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -861
+    },
+    "77f05431824a2cf1c19a5988": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 996
+    },
+    "77ffccf6e6e78a37fdb6eef9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -705
+    },
+    "787a89f46db9e848f6590000": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 598
+    },
+    "78b7c238913e9407243b44f2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -870
+    },
+    "78c7b353ff33a660ddfa5e22": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -999
+    },
+    "78dd0f6f9998d207ee2b90a4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -993
+    },
+    "794c087a6ae546e4f5448b38": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -682
+    },
+    "7960e3e6f2a27ee2c9241944": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -592
+    },
+    "797da85f8d76b77260934afd": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1041
+    },
+    "7985756031699f359b77407b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -796
+    },
+    "799c036e0c68ca6c5f6c4797": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -834
+    },
+    "7a1c0140650cf07c38bcaebf": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1040
+    },
+    "7a47e11a33231ca8e53d97e7": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -752
+    },
+    "7b50ba0b7dfc732566968bca": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1035
+    },
+    "7b76e1383d5cc4101765fb7b": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1908
+    },
+    "7ba7386565b8cf69530a6e46": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -969
+    },
+    "7bc97701294277f98331b41d": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -976
+    },
+    "7c02039b687f5bd8113fa7eb": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 585
+    },
+    "7c9bd4dcaa8ce618d09f0795": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 946
+    },
+    "7cdfcbf0b9461ba21f4ab127": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1258
+    },
+    "7cebc40d283c818424c67989": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -992
+    },
+    "7d019d0476e964aecb7d4d19": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 576
+    },
+    "7ea5af22bb975f842ec5f6ac": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1022
+    },
+    "7ee92f8f2750768125672a87": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 518
+    },
+    "7fa671a345dbfadfdb1ca287": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -939
+    },
+    "7fc744c24c45443476325b77": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1138
+    },
+    "7fcaea20d3f778e883d2eaa0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -852
+    },
+    "7fdcd2e10a4f99e3fa668a36": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -801
+    },
+    "80e570a051f9acb513ed202d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -910
+    },
+    "812b5ef09e42af1f2feb19d1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1070
+    },
+    "812fb8e8dd7ae287c313b6b2": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 1040
+    },
+    "8158268dfe019983c1281338": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 591
+    },
+    "81c702d8246ba096389fbcb1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -818
+    },
+    "821a6b8f2335d562109d452a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1084
+    },
+    "824030cf32bb9a962ded0c97": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1006
+    },
+    "8355b29e63d8193fb03cdd80": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 633
+    },
+    "837f53cb2e106b14ad91ca9b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -918
+    },
+    "84a769ba7b748ebc6ad1ec7b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -873
+    },
+    "84e6c57a215674c9d91eb7c4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -862
+    },
+    "852e68735ac12e3d54a9d2f6": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 484
+    },
+    "8577f560ae1f66a58638d3e7": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -963
+    },
+    "85816445918aca865b39e0c9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -918
+    },
+    "85aa57eec099f0543e4d3018": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1100
+    },
+    "85d08d89fb26e76f1551e002": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 693
+    },
+    "8601c8e4f862487b996e4e73": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 498
+    },
+    "868955a61f3a559be1c30218": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -818
+    },
+    "86bdcd6b58adbbd222e36566": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1156
+    },
+    "86ca216ab2264dd5bbd37563": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1090
+    },
+    "87ad650d61258ffdf0ab073f": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -864
+    },
+    "8925cc75797472963f84a9bf": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -500
+    },
+    "892d0cda4425a40bd2928338": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1120
+    },
+    "8a323e16d0153c9a3d1bdb73": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 896
+    },
+    "8a5b0aba2668a8e6f0d24656": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -933
+    },
+    "8ac698b17f4efc77408d9cb5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -981
+    },
+    "8b7d61b0453b94dc10b60671": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -888
+    },
+    "8b867b1c4ba5b414409855e2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -940
+    },
+    "8be51a8027a421cf258fd39a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -885
+    },
+    "8c84746d77c2f8df750d541b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1084
+    },
+    "8c9b30494228dd81dc688d61": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 387
+    },
+    "8d61e35b49696ca74b39b243": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -800
+    },
+    "8d75ea9c5d3fa15e0cdbac69": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -770
+    },
+    "8d9e24ae1b8e6ceeee5c861c": {
+      "kind": "name",
+      "cuts": [],
+      "delta": -1150
+    },
+    "8da8a6ec187d9742063a005b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1011
+    },
+    "8dac134f86797e31e201bbcb": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -942
+    },
+    "8e0a74fd43d85288c0296ac6": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 536
+    },
+    "8e35e6343d959e7d1eb0cf62": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1041
+    },
+    "8f3e97860dc2ba5956c3d7de": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -882
+    },
+    "8f5e265b213a9d4ca0272f6d": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 884
+    },
+    "9041bb4f900af0b8ec35b2b3": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 588
+    },
+    "904bfe0d00042a2f1a5d8c41": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1102
+    },
+    "904e9e262881f7943e677e12": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1012
+    },
+    "908c48873f64b03125cd24fd": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -891
+    },
+    "911505fb11c6b521e8709c2c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -940
+    },
+    "91336400c0b8fc960fb4e598": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1054
+    },
+    "92189e274d9226b8bc874752": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -786
+    },
+    "92e36ac1cf6f6aef0d524a25": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -516
+    },
+    "93602912cd410f43c81656f0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -918
+    },
+    "941978c51f910db51735cc70": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -972
+    },
+    "94b4e639699865b74a96396b": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 418
+    },
+    "94c0f28cb717efd87c1b492b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -862
+    },
+    "94e61937826c035814a2c801": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -738
+    },
+    "958939f311863169ed962431": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 594
+    },
+    "97ae0b6f8c6e75f9b19912f0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1095
+    },
+    "980f50975531a25388744dca": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 537
+    },
+    "98eeeee2fd01a52af64127e1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -844
+    },
+    "98fc170dcf5db5acf98c05d2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -824
+    },
+    "98fdb0c61d70a0f3fada3bac": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1011
+    },
+    "9a40ac60191bd43c25916b5a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -798
+    },
+    "9adeab9f9d32ca97e37bbec5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -632
+    },
+    "9b4fd363d09588428c9bd2d3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -873
+    },
+    "9b510b70d4da379bcf319743": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -850
+    },
+    "9c316e88e7c01613e608f066": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -896
+    },
+    "9c8c0c1a07aeee1e0d9f5fef": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 807
+    },
+    "9c9c197250df34f2fe713774": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1059
+    },
+    "9d7a1310c5c6f60f5f44eb41": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -939
+    },
+    "9d7a3e5e17616263ef2cea5f": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -938
+    },
+    "9d7e168a3a48622b2c876c28": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 404
+    },
+    "9d9430b0891d3cce376be675": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -969
+    },
+    "9e2beb93108eb680f4980cab": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -915
+    },
+    "9f79bdfc9d75dc4f9f75cbb8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -969
+    },
+    "9f923292138cd3140d2d58f9": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 436
+    },
+    "9f9336dd7fe34ab3d51e8f4e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -836
+    },
+    "9fc471c5fa9663977af08ce8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -898
+    },
+    "9fc9a04ea75f957d6ddabfed": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1070
+    },
+    "a09ec306c0810d0ce982881a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1046
+    },
+    "a0a72355535108975aada8d2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -939
+    },
+    "a16f1833695921f16626db6c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -846
+    },
+    "a1bb666ed6ca0147d1b7ab36": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1017
+    },
+    "a24ec8ecf3a81ca2ca5f99a2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -812
+    },
+    "a25be45dffed4d17f4d9312a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1012
+    },
+    "a34f71cd19ad44a27f716a45": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -810
+    },
+    "a4a9b0d96aed55fdc30abd7a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -927
+    },
+    "a6d0c14b7133ce474853b0c8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -842
+    },
+    "a6f6403643bcd53fd7c626d1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -944
+    },
+    "a6f6d54385675ab65104a41f": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 628
+    },
+    "a7110b1a9a304e9dacce3f11": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -462
+    },
+    "a736708bac99f4376ffa3f31": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -860
+    },
+    "a74f3d6482b1e96271ecef24": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -891
+    },
+    "a75431b0273da21186a20216": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -936
+    },
+    "a7b3987dce9221cee0c7c461": {
+      "kind": "split",
+      "cuts": [
+        4
+      ],
+      "delta": 622
+    },
+    "a82cb878861662c702cf018d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -916
+    },
+    "a87fae6ae5f6dee9d6687952": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 438
+    },
+    "a88a1ca9a1f81ab9da7b3989": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1044
+    },
+    "a8f97412827636c01f9595e9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -969
+    },
+    "a936db4f57547286c592eb6a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -927
+    },
+    "a98c64f0eef47b456a4079dd": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -862
+    },
+    "aa143459c6d19acf0d796412": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1064
+    },
+    "aa1e35736dcd67b191425799": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -938
+    },
+    "aa932415095e7b915a80c5f3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -975
+    },
+    "aae2cebdb35672994e96058f": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 472
+    },
+    "aaf56dd0e02a90c4cc27b791": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -903
+    },
+    "ab184bb7775f44fc2c768fa9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -914
+    },
+    "ab79fa30ae5cfa1b22ea89b1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -902
+    },
+    "aba1aac37791cd964668a18d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -915
+    },
+    "abc86198e839e9b87bf9fb93": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 798
+    },
+    "ac94d240e0e1bee0026cdd13": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -800
+    },
+    "acf4bd536ed8a6271a04bc89": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -969
+    },
+    "ad0703b0ab98c05a508656fc": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 501
+    },
+    "ad262d9fccbde8b93da76483": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -986
+    },
+    "ad90b132c7a29be8853d2c0c": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 537
+    },
+    "adfd213ed170734aeb698614": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -796
+    },
+    "ae0d6c22e776ae49742109dd": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -999
+    },
+    "ae4cdc79cb970cdd5c489373": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 550
+    },
+    "ae8b5b6a6861e3391285a901": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 474
+    },
+    "ae8f99c17e11f87fdd26f1c3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -870
+    },
+    "aeb7a8d05c64f5a5e02838e2": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -747
+    },
+    "aee4f328e409db6269fed95d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -882
+    },
+    "af6eeea4145ee7bb591cc18c": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -891
+    },
+    "afb6f52395a5351b0f68bcd1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -885
+    },
+    "afbe4c856ce625b278a0c081": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -663
+    },
+    "b0355613a08ad268634dccb6": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 676
+    },
+    "b03d7a6ce51b9c5ea1fa8e11": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 520
+    },
+    "b0518aae1a3283ba5fbd840d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -818
+    },
+    "b0e6ddb56a54acd3f3f5e3be": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 698
+    },
+    "b155a217a70c7bab3cbc9036": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 484
+    },
+    "b19e375162cb57ea36925983": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -984
+    },
+    "b1dcdc764d345c61377e4a5a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -832
+    },
+    "b2189ca56e081d4e5ee8bfdf": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -933
+    },
+    "b2467c093dca53547893dfe6": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -872
+    },
+    "b35c557ed87238c9c31836cc": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1004
+    },
+    "b3e06064012de09a16154e24": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1156
+    },
+    "b41a03e14c0233958c09dc8d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -933
+    },
+    "b4fea208876700807b94d4a9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1014
+    },
+    "b4fef21a9ce1dd97377deca5": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 729
+    },
+    "b583d4ee7fc03827597e3228": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1107
+    },
+    "b5dab4b242eefa0022577473": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 448
+    },
+    "b5f3405a1b80111a6effc561": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1017
+    },
+    "b6a26da1ff22a0d3ee86d562": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -784
+    },
+    "b6ba78c76d3bf74dc4923faf": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -732
+    },
+    "b70a34ee492f34e636c642d6": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -778
+    },
+    "b723a5c51213e42aa5386475": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -706
+    },
+    "b72c1a3d8ad3866b51a0f8d8": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 440
+    },
+    "b7601be2aded7864689fb7b9": {
+      "kind": "state",
+      "cuts": [
+        3
+      ],
+      "delta": 312
+    },
+    "b801ed574d08c88d979a6632": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 411
+    },
+    "b815e8b3324e8efd2a7dd220": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1053
+    },
+    "b85354b3a139ae0e2ea4140a": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 747
+    },
+    "b88bc12a9c2f5d548cd9d432": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -758
+    },
+    "b8ce0d41f42a9f848841c3aa": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -842
+    },
+    "b905b99370944c2ecdb9196f": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -939
+    },
+    "b94eb05ec78bccf3d7b783b0": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 500
+    },
+    "b985dcf8c47ac6dd37797398": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -888
+    },
+    "b994a687d684fa576bad65c9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -981
+    },
+    "ba0ac41363cc8ca4cdd9a795": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 776
+    },
+    "ba926605799520d95ca9aaf7": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -864
+    },
+    "baa5332c631f500963969d14": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -981
+    },
+    "bab51f6e294ae8d3e5d3280c": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 747
+    },
+    "bab7a9ba1cb807371024d443": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -906
+    },
+    "badf6133dcd5ff03a05120dc": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 418
+    },
+    "bbfcafa927ec2f8066df816a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -843
+    },
+    "bc62693d633654dd6208067f": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 602
+    },
+    "bcb7120dd2dc530951eac975": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1102
+    },
+    "bcd39657f16edfd4982f42b5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1012
+    },
+    "bd21e4ebe771b77bf4dc9256": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1032
+    },
+    "bd4debb83e2b4a2d982ef9e9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -807
+    },
+    "bdc305030706d97a5abada60": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 954
+    },
+    "bdd514d89e9f14f718675380": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -874
+    },
+    "be2b3686282f0067322c29af": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -740
+    },
+    "be54f247360572a95ecb1222": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -750
+    },
+    "be752f358cf3224c009efe18": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 1052
+    },
+    "be8b1eb084a1cd1d698d4c0b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1004
+    },
+    "bec5838706c4b19918c27c31": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1032
+    },
+    "beea691fc80767edaa76d911": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1017
+    },
+    "bf17287e6115f97e36b1197a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1098
+    },
+    "bf71e988fddca3b4266fcff8": {
+      "kind": "state",
+      "cuts": [
+        5
+      ],
+      "delta": 342
+    },
+    "bf7ebb854b167c9323d1c959": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -867
+    },
+    "c0f82bc76e8540ce3b2472ce": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 762
+    },
+    "c30c5ea9580ecd2ed4a2f99e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1068
+    },
+    "c48a9c13a4384b91243aea77": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 831
+    },
+    "c4d836ae548c830ad91a0801": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1095
+    },
+    "c4ddf73a6fe8c961a43a7b8d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -932
+    },
+    "c51fa2576594f24db1820b6a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1156
+    },
+    "c540273532c508c998fd649b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -830
+    },
+    "c558f2e6c9ec2a1973d9cb74": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 868
+    },
+    "c56a25ad937a36654c8fae4b": {
+      "kind": "state",
+      "cuts": [
+        3
+      ],
+      "delta": 525
+    },
+    "c58c108bbb384e78eff08a52": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -676
+    },
+    "c60d0df440dea7c623422e5e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -454
+    },
+    "c64aab6bae13edc748fe8595": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -657
+    },
+    "c65e2a5f58e2e1824621f79d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -592
+    },
+    "c66a7a7c6ee1e8217ab9f476": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 334
+    },
+    "c6b9de60be5046b984cdf7a9": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 454
+    },
+    "c6f3cefaed61785bc132616c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -777
+    },
+    "c7c9e9c38294d0943dc0dd75": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -916
+    },
+    "c7dfbbee0ed8079cf269d4e4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -912
+    },
+    "c80a0ac656f49fd30173a6d9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1126
+    },
+    "c8bb8fd9395f422dca49033f": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 510
+    },
+    "c9073809b91299753ffa0bdb": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 789
+    },
+    "c929e26963aea93b55087c6a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -966
+    },
+    "c95b2a13416ccadba07e1225": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 444
+    },
+    "c9a3af86567520da853ae7de": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -810
+    },
+    "cb531afa874e949918d52802": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -975
+    },
+    "cb84272483136dd33f08b265": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -952
+    },
+    "cb8fe858a2401e04e34aa357": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -957
+    },
+    "cc171c1a7d6e86b810bc3ed1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -890
+    },
+    "cc1882b60dbcb92f4759c6c7": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 596
+    },
+    "cc6344316aafbe97d3ee9aac": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -908
+    },
+    "ce1fe17e8fe54371fd988b8b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1034
+    },
+    "ce4558ec46b06516b69fa69f": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 1318
+    },
+    "ce45e1e749ca361941794857": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -954
+    },
+    "ce806c53015348bda073e0a1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1018
+    },
+    "cee430283aa09bb26bac1903": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -778
+    },
+    "d0405c8ffad5d7be175104da": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 813
+    },
+    "d093e3116678e7d16d02ca46": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -782
+    },
+    "d0dbfa803a08489cfba350f7": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 976
+    },
+    "d11220e569833f55e4ae8566": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -2202
+    },
+    "d1a38ff05f642e5f0e77fa0f": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1068
+    },
+    "d2027aa3b35473fc74515043": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -780
+    },
+    "d2658eac332224edaa96b27d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1042
+    },
+    "d2a19ee2484a41ec76606866": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1088
+    },
+    "d2a8b448016ac996f7d59ddc": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -2172
+    },
+    "d32c8bf274b74f28e4801ada": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -986
+    },
+    "d349288e2f7745ec61b3b704": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -776
+    },
+    "d361f8b5b250d1b15ff5c9fb": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1000
+    },
+    "d39c254e65c28d742df43dc8": {
+      "kind": "state",
+      "cuts": [
+        2
+      ],
+      "delta": 360
+    },
+    "d3e3d22452e86786ce9f9239": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1320
+    },
+    "d4bac190129c131f26b9cc66": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1034
+    },
+    "d57fe2ffa7dda8a886e77e41": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -818
+    },
+    "d5cd878585964ceb703c42ba": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1060
+    },
+    "d5eb6e459caa98a08bc57e7d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1070
+    },
+    "d649bfc4d1867563f7c1dd46": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1017
+    },
+    "d6f0d7f54845f72fd73e0021": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 494
+    },
+    "d704bc927e678870b1d299c2": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 748
+    },
+    "d79632da981a8be9a9e1a7bf": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 872
+    },
+    "d7c3b10e94bee6a6c154b421": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 1212
+    },
+    "d83bc86d8056fdbb9de203d0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -912
+    },
+    "d933ae6a7b91ded34a50c709": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -900
+    },
+    "d937dde2ab9b195cbc250e86": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -872
+    },
+    "d9b2448fe294f5e1720944c3": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -681
+    },
+    "d9fbd91a75ed9571331a8ff9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -704
+    },
+    "d9fcf51b20c5629075a29cbb": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1062
+    },
+    "da213159d3f910af2cd43681": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1011
+    },
+    "da8ee0e0f6485addb13509f3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -874
+    },
+    "daa57fe9e8c990154e90f3dc": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1042
+    },
+    "dabf0e6b16027ca3c0d91935": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 958
+    },
+    "db169f54ffc46c3d6f0e568d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -904
+    },
+    "db1f7fea9f588c3b25eddcac": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -980
+    },
+    "db7d4c55909fcc0671f06dd2": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 585
+    },
+    "db998ac74c446df4ac0507df": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1092
+    },
+    "dbee699c22b0b2dfcfd9c18b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1022
+    },
+    "dbf081e6cee36885a02b338e": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 744
+    },
+    "dcbcacd6a65a114fc434053d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -912
+    },
+    "dd17f5fcfa9252f2f7ba5e61": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -932
+    },
+    "dd568e234c9a1b7ea5d014bc": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 738
+    },
+    "dde3fd5709b386a842282e32": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -964
+    },
+    "de1febd1448de75b0c1cede7": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -836
+    },
+    "debf5dbb61a9127286124fa7": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -904
+    },
+    "dee7e195229b459498a12d2d": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -900
+    },
+    "df19e8c49789b5a9489e0d2b": {
+      "kind": "state",
+      "cuts": [
+        4
+      ],
+      "delta": 176
+    },
+    "e06e529616e49f576cb25be9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1092
+    },
+    "e13746b1ec260905fa6338e8": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 606
+    },
+    "e16ee10eac4103341b72ec90": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -906
+    },
+    "e1b1304218ed70ee071ec752": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -976
+    },
+    "e1c66aceae640d14716f5a6b": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 492
+    },
+    "e2f45b8d6ed562ca09d972ae": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1114
+    },
+    "e34270db7643ca7089e20fc6": {
+      "kind": "split",
+      "cuts": [
+        3
+      ],
+      "delta": 447
+    },
+    "e387e9460cc5e0d225dee51e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1170
+    },
+    "e40e2082914dff10b64f2f84": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 404
+    },
+    "e41b516553481976d29c6c98": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 382
+    },
+    "e44156c2fffd60d29d258b42": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -927
+    },
+    "e50a8e06511f24bdc276b3af": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1156
+    },
+    "e5294b82fb518a1bee55b961": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -930
+    },
+    "e54a5d5f554feac00a393d03": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1166
+    },
+    "e55db547c898f966729e2161": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -579
+    },
+    "e5b226af9f1fefe9ccabd52c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -454
+    },
+    "e5eb1532cce792fd05c347d5": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 462
+    },
+    "e61dbc330d6bb35acce8e9f1": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -981
+    },
+    "e62b44f4edb6edd505692c08": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 472
+    },
+    "e7ad02834491c1d95843c4dd": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -878
+    },
+    "e8f72b837a9272593a90a42a": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1053
+    },
+    "e91fc09839e3afbb6f2b7265": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -832
+    },
+    "e95c03d5d0d98eb632e5c236": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -747
+    },
+    "e9676a4e00607d2043413584": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 526
+    },
+    "e99144b1e85fc40f780eccb8": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 477
+    },
+    "e9b0fa135ece7ff2899b9af5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -432
+    },
+    "e9fdb67386940d9ca49b7567": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -906
+    },
+    "ea9a412d6d523f7bd3f3c1b1": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 562
+    },
+    "eae04fa8ee2c7efd3f028d9b": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 504
+    },
+    "eb2402ad1c1c88bce3b83fad": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -861
+    },
+    "eb8d82bd6c8861f403e3e4a3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -873
+    },
+    "ebf930f710c476bf834269a5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -900
+    },
+    "ec86ed288db507a2c28fdaab": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -952
+    },
+    "ec9fa7e5fccd46787906e3fd": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -795
+    },
+    "ecccf2668547c89c25ed6a09": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 471
+    },
+    "ece0217109e2915f1e39a6d3": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -966
+    },
+    "ed13883e3f60544cc023dc7e": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -970
+    },
+    "ed4029397af3d8f9cc46ffce": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -982
+    },
+    "edd7a5e3c5c40a5de3b99349": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -834
+    },
+    "ee23fafe5bac65e9948f2eef": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -830
+    },
+    "ee38c76ae8e97ebd4a817d03": {
+      "kind": "state",
+      "cuts": [
+        5
+      ],
+      "delta": 472
+    },
+    "ee9f833ce1cf68f7aac35873": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -790
+    },
+    "eed945ff03df54f7dc1c4ebc": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -981
+    },
+    "ef7849bb68f5b7c7b20ea26b": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 592
+    },
+    "f02b44d2d85018914072ef8b": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 534
+    },
+    "f04f9ff57fef1a6dec81cb26": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -856
+    },
+    "f159a7ed12be896667a8203f": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1076
+    },
+    "f1f639657d686aaa2589a2b4": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 748
+    },
+    "f209b34c0c2deda4aabd0a70": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1000
+    },
+    "f34415dd0939844d4d6c35fa": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 418
+    },
+    "f371666071c576976bd573d9": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 870
+    },
+    "f3b18327aa7eb7cde4d05adf": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -754
+    },
+    "f3c3ceaffb87cafa921c2c3b": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -874
+    },
+    "f410a154ca2846ab7b4885d1": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -969
+    },
+    "f43c310f628369ee3704d2ac": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -669
+    },
+    "f45d3a04ac64178bfb8f3228": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -874
+    },
+    "f514fcd76c30fb7bcf2578ed": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -724
+    },
+    "f558ed2b5b12d150436afa14": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -898
+    },
+    "f58a691f710656ae23dbf412": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -906
+    },
+    "f5afd0036ff42f43a3947e15": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 482
+    },
+    "f661c0769ae1221419d81db6": {
+      "kind": "name",
+      "cuts": [],
+      "delta": -1275
+    },
+    "f6c2ac4cde2203dea3dc4ecf": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 536
+    },
+    "f6ff03dc68ef5d428750c478": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1156
+    },
+    "f73df514515041ccc4bef4b4": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -756
+    },
+    "f78bce08e36f01ce260e4f9f": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1138
+    },
+    "f80dfcbc7bb5ede51c1fd5a3": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 448
+    },
+    "fa3d4e18a936a090e6517344": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -860
+    },
+    "fa73128e87324a396c5ca8d1": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1268
+    },
+    "fad95c6d2c5643dd96894ed8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -882
+    },
+    "fb8e77def269511b4ef040a3": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -1035
+    },
+    "fc46955a05b7f677fd9d2401": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -818
+    },
+    "fc6d41bd1bc5ca6346cc19b0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -843
+    },
+    "fd125471c64c51250833e61c": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -872
+    },
+    "fd4257499be97a797e2906e8": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1000
+    },
+    "fd61b90cdc2a7f20ec3bafac": {
+      "kind": "whole",
+      "cuts": [],
+      "delta": -951
+    },
+    "fd8d0032f16e5cee4900cae0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1053
+    },
+    "fd9764148573540aa332ee10": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1077
+    },
+    "fda07d522861b8c59582ef50": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -876
+    },
+    "fdaa6b4edc61951ee5e7f648": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 795
+    },
+    "fe0fcea46a93a9692be13be5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1080
+    },
+    "fea311be0757a492d01ca0f9": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1072
+    },
+    "feaa50f800de1abaad321417": {
+      "kind": "state",
+      "cuts": [
+        3
+      ],
+      "delta": 424
+    },
+    "ff12cf4ff4cbc774d2dbeb03": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -729
+    },
+    "ff23dab43d9ae0ab0d14a8c0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -702
+    },
+    "ff256f1748963fb7fa125729": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -525
+    },
+    "ff3be2fa3244c2736dd31bfc": {
+      "kind": "split",
+      "cuts": [
+        1
+      ],
+      "delta": 444
+    },
+    "ff787502587cc5c9e2f81eb5": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1125
+    },
+    "ff81716104ade87244254bec": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -902
+    },
+    "ff8f6cdf5a5ecd3cd891798a": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 818
+    },
+    "ff9570c42bb491b7b1f564e7": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 680
+    },
+    "ffb3cfafb75141b49caa1f4f": {
+      "kind": "state",
+      "cuts": [
+        4
+      ],
+      "delta": 230
+    },
+    "ffc4fa2ac67dfc93a7bc17bf": {
+      "kind": "split",
+      "cuts": [
+        2
+      ],
+      "delta": 363
+    },
+    "ffd7d0ff1cd229168e6de3d6": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -1209
+    },
+    "ffe119ac20e1c10cb55f46e0": {
+      "kind": "idiom",
+      "cuts": [],
+      "delta": -704
+    }
+  }
+}

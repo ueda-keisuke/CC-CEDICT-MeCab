@@ -1,0 +1,148 @@
+{
+  "source_sha256": "c76b542996d67876a86f8632346db8f2841d2463b605cf8870fc4f8fbe9595c5",
+  "answers_sha256": "6108a117c49d058f53ffd0a6cd4c135d6bd53043567359f2fdc696e71b01e3c3",
+  "annotations_sha256": "367e53b997328248e2b858b56faec8fd6cfa392364bf368864179b2f87f8fff4",
+  "sentences": 1055,
+  "tokens": 7948,
+  "lexicon": {
+    "coverage": {
+      "entries": 125603,
+      "source_parts": 199607,
+      "pos_candidates": 136367,
+      "unresolved_parts": 8130,
+      "flagged_entries": 18227,
+      "generated_uses": 191839,
+      "zh": 191839,
+      "collocation": 133105,
+      "example": 182044,
+      "synonym": 83863,
+      "antonym": 3835,
+      "classifier": 21739,
+      "frames": 51940,
+      "linked_proposals": 9501,
+      "unit_decisions": 27383,
+      "split": 14747,
+      "rule_agreement": 20418,
+      "reference_pos": 4324,
+      "reviewed_uses_withheld": 8
+    },
+    "issues": {
+      "self_synonym": 5018,
+      "repeated_collocation": 683,
+      "unexpected_classifier": 4,
+      "positional_relations": 33,
+      "repeated_example": 1914,
+      "conflicting_relations": 26,
+      "same_pos_alternative": 144,
+      "unicode_space": 2,
+      "self_antonym": 34,
+      "duplicate_usage": 11,
+      "duplicate_profile": 8,
+      "duplicate_frames": 12
+    }
+  },
+  "punctuation_training": {
+    "inputs": {
+      "zh_gsd-ud-train.conllu": "e49c17c615b3492073825a5c2abcd68b5087d58686db0f314553ba103d3c65e9",
+      "zh_gsdsimp-ud-train.conllu": "afa9d230acde5173c779d9a1b270a1da0c2174df47fbc74151c4c9958d113d02"
+    },
+    "fragments": 41,
+    "tokens": 72,
+    "patterns": [
+      "·",
+      "”、",
+      "”。",
+      "”（",
+      "”）",
+      "”，",
+      "…",
+      "‧",
+      "、“",
+      "、《",
+      "、「",
+      "。”",
+      "。」",
+      "〈",
+      "〉",
+      "》、",
+      "》。",
+      "》（",
+      "》，",
+      "」、",
+      "」。",
+      "」（",
+      "」）",
+      "」，",
+      "『",
+      "』，",
+      "・",
+      "！",
+      "（）",
+      "（，",
+      "）、",
+      "）。",
+      "），",
+      "，“",
+      "，《",
+      "，「",
+      "，）",
+      "：“",
+      "：「",
+      "；",
+      "？"
+    ]
+  },
+  "csv": {
+    "rows": 232154,
+    "tagged_rows": 227535,
+    "untagged_rows": 4594,
+    "punctuation_rows": 25,
+    "originals": 125603,
+    "identical_spelling": 47457,
+    "lexical_pos": 122650,
+    "with_pos": 122656,
+    "multiple_candidates": 15534,
+    "spelling_rows": 203749,
+    "distinct_spellings": 78146
+  },
+  "matrix": [
+    4964,
+    4940
+  ],
+  "training": {
+    "study_sha256": "ac3eaba13a524ab9fa5296f161c98dc87961275b09173efdc58e0182c97a4b8d",
+    "selected": "C10.0-reading2.0-context",
+    "context_sha256": "fe530249c50b0d61032db3cfbd2cecfe3691c7a6dc0104412d0617f867af240f",
+    "projection": {
+      "total": 232154,
+      "rows_with_pair_context": 7706,
+      "uncompressed": [
+        5720,
+        5425
+      ],
+      "reachable": [
+        5292,
+        5045
+      ],
+      "matrix": [
+        4964,
+        4940
+      ],
+      "verified_transitions": 26698140
+    },
+    "unit_sha256": "86986fc1cc2ec5a9c310959c630340b4f9fbd1bddec6d8c31351d422aa15e9b9",
+    "unit_entries": 731,
+    "unit_spellings": 1302,
+    "cpp_observed": 28867,
+    "cpp_single": true
+  },
+  "source_files": {
+    "cedict.csv": "64df885bd212cc8b32b4a85d042b3ea9547dde4214a479862054cc9879da0d8c",
+    "char.def": "66ead2c8a66eacf0f8ea102fe1019dc473674e2cf5120fa1d91286041ae469a1",
+    "dicrc": "c280bf8f10ff811a89866895bbf363b2a07f40ee33cc9ff986688d631e4e04c4",
+    "matrix.def": "ede50ad2d1cec74d6527f525723f24233f2dc0557b95b9372cf6d16bd67a783a",
+    "pos-id.def": "b984828c56252d579192ee370591911356dfab89d3f37b70594f81756d7f4eab",
+    "unk.def": "d1ac07918b18f46c89b41778364dd15767a1923d8fe0d618aa69566acd7e41fa"
+  },
+  "archive_sha256": "fb98aa57274452fd81f362b04388d7d463c791273269da3c1e3ba298be475719"
+}
