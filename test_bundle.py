@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 
 from corpus.bundle import check_inputs, complete_answers, verify_csv
+from corpus.prepare import sha256
+from corpus.units import WHOLE
 from pos.cache import pack
 from pos.source import Source
 
@@ -64,13 +66,13 @@ class DictionaryAuditTest(unittest.TestCase):
         calibration = {"scope": "all", "lexical_entries": 2, "annotations_sha256": "labels",
                        "answers_sha256": "answers", "training": {"1.0": sentences}}
         units = {"scope": "all", "source_sha256": "original", "answers_sha256": "answers",
-                 "training_sha256": {"gsd": "ud"}}
+                 "training_sha256": {"gsd": "ud"}, "whole_sha256": sha256(WHOLE)}
         report = {"lexicon": {"coverage": {"entries": 2}}, "source_sha256": "original",
                   "answers_sha256": "answers", "annotations_sha256": "labels", **sentences}
         check_inputs(calibration, units, report)
         for key in ("answers_sha256", "source_sha256", "annotations_sha256", "tokens", "sentences"):
             with self.assertRaises(ValueError):
                 check_inputs(calibration, units, {**report, key: "changed"})
-        for key in ("answers_sha256", "source_sha256", "training_sha256", "scope"):
+        for key in ("answers_sha256", "source_sha256", "training_sha256", "whole_sha256", "scope"):
             with self.assertRaises(ValueError):
                 check_inputs(calibration, {**units, key: "changed"}, report)

@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from corpus.correct import spellings
-from corpus.units import mismatches, observations, rewrite, select
+from corpus.units import mismatches, observations, rewrite, select, whole_words
 from pos.source import Source
 
 
@@ -80,6 +80,24 @@ class WordUnitTests(unittest.TestCase):
             view["zhgsd/dev1"] = []
         with self.assertRaises(ValueError):
             self.selection()
+
+    def test_whole_word_corrections_are_reciprocal_and_never_double_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "words.txt"
+            for w in ("耳聞目睹", "耳闻目睹"):
+                path.write_text(w + "\n", encoding="utf-8")
+                self.assertEqual(whole_words(self.source, self.groups, path),
+                                 {self.keys[0]: ("whole", ())})
+            for text in ("耳聞 目睹", "耳聞目睹\n耳闻目睹", "耳聞目睹\n耳聞目睹", "未知語", "雷州"):
+                path.write_text(text + "\n", encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    whole_words(self.source, self.groups, path)
+            path.write_text("耳聞目睹\n", encoding="utf-8")
+            for rival in (("耳聞目睹", "耳闻目睹", "er3 wen2 mu4 du4", "other reading/"),
+                          ("耳聞目覩", "耳闻目睹", "er3 wen2 mu4 du3", "other spelling/")):
+                rows = [*self.rows, rival]
+                with self.assertRaises(ValueError):
+                    whole_words(Source(rows), spellings(rows), path)
 
     def test_both_spellings_must_decode_and_receive_identical_delta(self):
         key = self.keys[4]

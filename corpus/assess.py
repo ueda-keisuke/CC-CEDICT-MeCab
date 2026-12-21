@@ -204,7 +204,7 @@ def reading_span(text, i, target, analysis):
 def diagnostics(paths):
     # Local examples used for model development, separate from test metrics.
     probes = [HERE / "short.txt", *(DATA / (name + ".txt") for name in
-                                  ("dev", "short-dev", "links-dev", "homographs-dev"))]
+                                  ("dev", "short-dev", "links-dev", "homographs-dev", "whole-dev"))]
     local = {}
     for path in probes:
         gold = load(path)
