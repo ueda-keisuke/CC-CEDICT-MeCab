@@ -13,6 +13,7 @@ from cedict_to_csv import convert
 from pos.annotation import HERE
 from pos.segments import analyze, conllu_sentences, scores, spans
 from word_context import MODEL, contexts, read, save
+from .compact import compact as compact_matrix, read_matrix
 from .evaluate import scaled
 from .prepare import entries, script_tools, sha256
 from .train import ROOT, compile_dictionary, run
@@ -158,7 +159,7 @@ def weighted(pairs, factor):
     return {k: scaled(v * factor) for k, v in pairs.items() if scaled(v * factor)}
 
 
-def project(base, out, pairs):
+def project(base, out, pairs, *, compact=False, sparse=False):
     """Combine word-pair states with existing POS states, never dropping a reading."""
     previous = {w: x for x, _ in pairs for w in x}
     following = {w: y for _, y in pairs for w in y}
@@ -169,10 +170,10 @@ def project(base, out, pairs):
     def transition(r, prev, l, nxt):
         return pairs.get((prev, nxt), 0)
 
-    return extend(base, out, context, transition)
+    return extend(base, out, context, transition, compact=compact, sparse=sparse)
 
 
-def extend(base, out, context, transition):
+def extend(base, out, context, transition, *, compact=False, sparse=False):
     """Refine MeCab states while retaining each input ID's transitions and unknown rows."""
     out.mkdir(parents=True, exist_ok=False)
     for name in ("dicrc", "char.def", "unk.def", "pos-id.def"):
@@ -183,14 +184,8 @@ def extend(base, out, context, transition):
             f.write("\nnode-format-spans = %m\\t\nunk-format-spans = %m\\t\n"
                     "bos-format-spans =\neos-format-spans = \\n\n")
 
-    lines = (base / "matrix.def").read_text(encoding="utf-8").splitlines()
-    nr, nl = map(int, lines[0].split())
-    original = {}
-    for row in lines[1:]:
-        r, l, score = map(int, row.split())
-        original[r, l] = score
-    if len(original) != nr * nl:
-        raise ValueError("Incomplete original matrix")
+    original = read_matrix(base / "matrix.def", sparse=sparse)
+    nr, nl = len(original), len(original[0])
     right = {(i, None): i for i in range(nr)}
     left = {(i, None): i for i in range(nl)}
     changed = total = 0
@@ -212,14 +207,24 @@ def extend(base, out, context, transition):
             writer.writerow(row)
     if max(len(left), len(right)) > 65535:
         raise ValueError("Too many context IDs")
+    stats = {"total": total, "rows_with_pair_context": changed}
+    if compact:
+        prev_states, next_states = list(right), list(left)
+
+        def cost(i, j):
+            r, prev = prev_states[i]
+            l, nxt = next_states[j]
+            return scaled(original[r][l] + transition(r, prev, l, nxt))
+
+        return {**stats, **compact_matrix(out, len(right), len(left), cost)}
     with (out / "matrix.def").open("x", encoding="utf-8") as matrix:
         print(len(right), len(left), file=matrix)
         for (r, prev), i in right.items():
             for (l, nxt), j in left.items():
-                value = original[r, l] + transition(r, prev, l, nxt)
+                value = original[r][l] + transition(r, prev, l, nxt)
                 print(i, j, scaled(value), file=matrix)
     compile_dictionary(out.parent, out.name)
-    return {"matrix": [len(right), len(left)], "total": total, "rows_with_pair_context": changed}
+    return {"matrix": [len(right), len(left)], **stats}
 
 
 def changes(reference, before, after):
@@ -326,6 +331,7 @@ if __name__ == "__main__":
     apply.add_argument("model", type=Path)
     apply.add_argument("base", type=Path, help="a compiled POS directory with CSV, defs and no pair adjustments")
     apply.add_argument("out", type=Path)
+    apply.add_argument("--compact", action="store_true", help="share equivalent context IDs and verify all costs")
     args = parser.parse_args()
     if args.action == "train":
         report = experiment(args.out, args.train, args.check, args.gsd_dev, args.cost, args.factor, args.add)
@@ -335,4 +341,4 @@ if __name__ == "__main__":
             for split, values in report[name]["metrics"].items():
                 print(split, values["exact"], "/", values["sentences"], values["f1"])
     else:
-        print(project(args.base, args.out, read(args.model)))
+        print(project(args.base, args.out, read(args.model), compact=args.compact))

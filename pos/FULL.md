@@ -256,11 +256,11 @@ python3 -m corpus.unigram apply "$corr/splits.json" work/prior.csv
 python3 -m corpus.calibrate "$src" "$train" "$ans" work/study --scope all \
   --base-csv work/prior.csv --balance-punctuation --punctuation-train "$t" "$s" \
   --aligned --cpp-single --disambiguate
-python3 -m corpus.correct apply "$corr/lexical.tsv" work/study/selected work/combined
+python3 -m corpus.correct apply "$corr/lexical.tsv" work/study/selected work/combined --compact
 python3 -m corpus.units work/combined "$ans" "$t" "$s" work/units
 python3 -m corpus.bundle work/units/dictionary "$train" "$ans" work/qwen4.zip \
   --punctuation-train "$t" "$s" --study work/study \
-  --context "$corr/lexical.tsv" --units work/units/units.json
+  --context "$corr/lexical.tsv" --units work/units/units.json --compact
 ```
 
 - [学習](../corpus/train.py)は、同じ繁簡・読みから複数の品詞を出せるようにし、
@@ -273,6 +273,16 @@ python3 -m corpus.bundle work/units/dictionary "$train" "$ans" work/qwen4.zip \
 - [開発用データによる選択](../corpus/calibrate.py)の後、
   [語の組と短単位の学習値](../corpus/corrections/PAIRED.md)を順番に加える。
   学習後の接続 ID は辞書全体で決まる。別の版の CSV と行列を混ぜて使わない。
+- [接続表の整理](../corpus/compact.py)では、辞書本体・未知語・文頭文末のどれも
+  使っていない ID を外す。すべての接続先でコストが等しい行、すべての接続元で
+  コストが等しい列だけをまとめる。文頭と文末の ID 0 は他と共有しない。
+  [MeCab の読込処理](https://github.com/taku910/mecab/blob/master/mecab/src/connector.cpp)
+  が初期値を 0 にするので、接続表に値 0 の記載を省ける。コンパイル後は
+  [接続コストの参照順](https://github.com/taku910/mecab/blob/master/mecab/src/connector.h)
+  に沿って、使用する全 ID の組で整理前の値と一致するか検査する。
+  見出し101,408件を反映した途中版では、1,835万組以上が一致し、
+  接続表のバイナリが39.3 MiB から31.9 MiB になった。全表記と分割例、開発用の文を
+  合わせた200,977件で、第一候補も全候補の表記・コスト・素性も変わらなかった。
 - [配布前の検査](../corpus/bundle.py)では、全原本の回答を検証し、表記・読み・
   英語の語釈・全品詞候補を CSV の各行と照合する。上の指定で、学習結果の選択時点から
   全接続 ID と単語コストの合成をやり直し、最終結果を照合する。

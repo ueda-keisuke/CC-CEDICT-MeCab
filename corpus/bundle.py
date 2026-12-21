@@ -132,7 +132,7 @@ def check_inputs(calibration, units, report):
             raise ValueError("Calibration used different sentence teachers")
 
 
-def verify_training(source, directory, study, context, units_path, report):
+def verify_training(source, directory, study, context, units_path, report, *, compact=False):
     """Replay every connection ID and word-cost adjustment after model selection."""
     selected, calibration = frozen(study, "selected")
     units = json.loads(units_path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
@@ -146,7 +146,7 @@ def verify_training(source, directory, study, context, units_path, report):
         raise ValueError("Short-unit decisions do not match the compiled dictionary")
     with tempfile.TemporaryDirectory(dir=directory.parent) as tmp:
         combined = Path(tmp) / "combined"
-        projected = project(selected, combined, read(context))
+        projected = project(selected, combined, read(context), compact=compact)
         if {k: sha256(combined / k) for k in SOURCES} != units["base_sha256"]:
             raise ValueError("Unexpected dictionary before unit training")
         updated = Path(tmp) / "cedict.csv"
@@ -193,8 +193,9 @@ def bundle(directory, out, report):
     return sha256(out)
 
 
-def package(directory, annotations, answers, out, *, punctuation_train=None, study=None, context=None, units=None):
-    if any((study, context, units)) and not all((study, context, units, punctuation_train)):
+def package(directory, annotations, answers, out, *, punctuation_train=None, study=None, context=None,
+            units=None, compact=False):
+    if any((study, context, units, compact)) and not all((study, context, units, punctuation_train)):
         raise ValueError("Specify --study, --context, --units and --punctuation-train together")
     source = Source.bundled()
     records = complete_answers(source, answers)
@@ -208,7 +209,7 @@ def package(directory, annotations, answers, out, *, punctuation_train=None, stu
               "lexicon": summarize(records), **metadata,
               **verify_csv(directory, source, records, [*sentences, *fragments])}
     if study:
-        report["training"] = verify_training(source, directory, study, context, units, report)
+        report["training"] = verify_training(source, directory, study, context, units, report, compact=compact)
     checksum = bundle(directory, out, report)
     return {**report, "archive_sha256": checksum}
 
@@ -223,8 +224,9 @@ if __name__ == "__main__":
     parser.add_argument("--study", type=Path, help="replay from this frozen calibration directory")
     parser.add_argument("--context", type=Path, help="learned word-pair costs")
     parser.add_argument("--units", type=Path, help="learned units.json")
+    parser.add_argument("--compact", action="store_true", help="replay context ID compaction before verification")
     args = parser.parse_args()
     print(json.dumps(package(args.dictionary, args.annotations, args.answers, args.out,
                              punctuation_train=args.punctuation_train, study=args.study,
-                             context=args.context, units=args.units),
+                             context=args.context, units=args.units, compact=args.compact),
                      ensure_ascii=False, indent=2))
