@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .annotation import HERE
 from .cache import pack
-from .expand import join, raw_answers
+from .expand import join, observations, raw_answers
 from .full import from_export
 from .paired import label
 from .source import Source
@@ -14,7 +14,7 @@ from .source import Source
 DEFAULT = HERE / "results/paired.jsonl.gz"
 
 
-def lookup(source, answers, words, pinyin=None):
+def lookup(source, answers, words, pinyin=None, *, evidence=None):
     """Keep all requested readings, deduplicating only identical source IDs."""
     wanted = set(words)
     hits = defaultdict(list)
@@ -36,13 +36,16 @@ def lookup(source, answers, words, pinyin=None):
             records[key] = from_export(source, key, answer)
     if missing := order.keys() - records.keys():
         raise ValueError(f"Missing answers for {len(missing)} matching source entries")
-    annotated = {r["id"]: r for r in join(records, {})}
+    annotated = {r["id"]: r for r in join(records, evidence or {})}
     return [annotated[k] for k in order]
 
 
 def display(row):
     entry = row["entry"]
     print(f'{entry["traditional"]} | {entry["simplified"]} [{entry["pinyin"]}]')
+    for field, name in (("gsd_upos", "UD GSD"), ("teacher", "Qwen4 · corpus")):
+        if counts := row.get("observations", {}).get(field):
+            print(f"  {name} · " + " · ".join(f"{tag} × {counts[tag]}" for tag in sorted(counts)))
     for n, gloss in entry["parts"].items():
         print(f"  {n}. {gloss}")
         if note := row.get("usage_notes", {}).get(n):
@@ -80,10 +83,12 @@ if __name__ == "__main__":
     parser.add_argument("words", nargs="+")
     parser.add_argument("--pinyin", help="exact tone-number spelling, case sensitive")
     parser.add_argument("--answers", type=Path, default=DEFAULT)
+    parser.add_argument("--evidence", type=Path, help="per-entry corpus counts for the same source release")
     parser.add_argument("--json", action="store_true", help="emit one full JSON object per entry")
     args = parser.parse_args()
     try:
-        rows = lookup(Source.bundled(), args.answers, args.words, args.pinyin)
+        data = observations(args.evidence) if args.evidence else {}
+        rows = lookup(Source.bundled(), args.answers, args.words, args.pinyin, evidence=data)
     except (ValueError, OSError) as error:
         parser.error(str(error))
     for row in rows:

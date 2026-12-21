@@ -551,6 +551,13 @@ class FullRunTest(unittest.TestCase):
         display(found[0])
         self.assertIn("蘋果 | 苹果 [ping2 guo3]", self.out.getvalue())
         self.assertEqual(lookup(self.source, path, ["行"], "xing2"), [found[-1]])
+        evidence = {self.ids[3]: {"gsd_upos": {"VERB": 3, "NOUN": 2}}}
+        apple, = lookup(self.source, path, ["蘋果", "苹果"], evidence=evidence)
+        self.assertEqual(apple["observations"], evidence[apple["id"]])
+        self.assertIn({"kind": "gsd_pos", "value": "VERB", "n": 3}, apple["checks"])
+        self.assertEqual(found[0]["observations"], {})
+        display(apple)
+        self.assertIn("UD GSD · NOUN × 2 · VERB × 3", self.out.getvalue())
         with self.assertRaisesRegex(ValueError, "No matching"):
             lookup(self.source, path, ["行"], "Xing2")
         with self.assertRaisesRegex(ValueError, "Missing answers"):

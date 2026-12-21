@@ -31,12 +31,19 @@
 
 次の操作で、モデルを起動せずに原本と結合した `entries.jsonl` と
 確認用の `review.jsonl` を作れる。出力先は新しいディレクトリを指定する。
-当時の頻度も復元するには [1,200文の集計](../corpus/SCALE.md#再現)を作って
-`--evidence work/evidence-1200.jsonl` を追加する。
 
 ```sh
-python3 -m pos.expand restore pos/results/paired.jsonl.gz work/enriched --scope all
+python3 -m pos.expand restore pos/results/paired.jsonl.gz work/enriched --scope all \
+  --evidence pos/results/evidence.jsonl
 ```
+
+[見出しごとの集計](results/evidence.jsonl)は注釈を依頼する前に用意したもの。
+[UD Chinese GSD と GSDSimp の訓練用](../corpus/README.md#1-原文と利用条件)を
+二重に数えずに照合した56,275語と、[Tatoeba の1,049文](../corpus/SCALE.md)に
+Qwen4 が付けた修正前の6,727語の観測を、原本11,645件にまとめた。
+文の本文・著者・文 ID は含まない。同じ読みであっても語釈が変わると原本 ID が変わる。
+集計を使うと品詞・補語・量詞の食い違いも検出し、確認用の原本は34,846件から
+35,486件になる。集計の有無で生成済みの回答は変わらない。
 
 ### MeCab で使う
 
@@ -165,8 +172,11 @@ Python 3.10 以上の標準ライブラリで保存した回答を検索でき�
 python3 -m pos.lookup 手推車 手推车
 python3 -m pos.lookup 行 --pinyin hang2
 python3 -m pos.lookup 行 --json
+python3 -m pos.lookup 研究 --evidence pos/results/evidence.jsonl
 ```
 
+`--evidence` を付けると、例えば「研究」について GSD で名詞42回、動詞36回と表示する。
+頻度は文中で観測された品詞の参考値で、どの語義に当たるかまでは示さない。
 `--answers` で別の書き出しファイルも指定できる。確認待ちの印は ⚑。
 `--json` の場合は保留にした情報や原本の参照先も表示する。表示する短単位の提案と、
 文章の中で MeCab が実際に選ぶ境界は異なることがある。
@@ -215,7 +225,9 @@ cmp work/update.json pos/results/update.json
 
 ## 新規推論と再開
 
-[コーパスの準備](../corpus/SCALE.md#再現)を済ませ、リポジトリ直下から実行する。
+配布版で試すには、リポジトリ直下から次を実行する。
+原本を更新した場合は、先に[教師文と見出しの再照合](#教師文と見出しの再照合)と
+[集計](../corpus/SCALE.md#再現)を済ませて `ev=work/evidence-1200.jsonl` に差し替える。
 使用する重みとランタイムに合わせて
 `model` を設定する。まず配布ファイルを取り込み、未処理の件数を確認する。
 同じ版なら未処理0件となり、サーバーを起動する必要はない。
@@ -224,7 +236,7 @@ cmp work/update.json pos/results/update.json
 umask 077
 mkdir -p work/full
 db=work/full/next.sqlite
-ev=work/evidence-1200.jsonl
+ev=pos/results/evidence.jsonl
 model='Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/8192'
 python3 -m pos.full run "$db" "$ev" --model "$model" \
   --reuse-answers pos/results/paired.jsonl.gz --limit 0

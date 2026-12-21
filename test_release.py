@@ -14,7 +14,8 @@ from corpus.polyphones import blocks, nodes
 from corpus.preferences import CUES, FORMS
 from corpus.prepare import sha256
 from corpus.train import compile_dictionary
-from pos.expand import raw_answers
+from pos.annotation import INVENTORY, features
+from pos.expand import observations, raw_answers
 from pos.pilot import unique_fields
 from pos.segments import analyze
 from pos.source import Source
@@ -28,6 +29,33 @@ def report(path):
 
 
 class PublishedDictionaryTest(unittest.TestCase):
+    def test_published_observations_are_only_per_entry_counts(self):
+        path = BASE / "evidence.jsonl"
+        self.assertEqual(sha256(path), report(BASE / "full.json")["evidence_sha256"])
+        source = Source.bundled()
+        evidence = observations(path)
+        self.assertTrue(evidence.keys() <= source.rows.keys())
+        fields = {"teacher", "surfaces", "previous", "next"}
+        allowed = fields | {"gsd_upos", "gsd_complements", "gsd_classifiers"}
+        tags = set(INVENTORY["tags"])
+        upos = {t.split(".")[0] for t in tags}
+        for key, counts in evidence.items():
+            self.assertTrue(counts and counts.keys() <= allowed)
+            for values in counts.values():
+                self.assertTrue(values and all(type(n) is int and n > 0 for n in values.values()))
+            self.assertTrue(set(counts.get("gsd_upos", {})) <= upos)
+            for relation in counts.get("gsd_complements", {}):
+                self.assertTrue(set(relation.split("+")) <= {"obj", "iobj", "ccomp", "xcomp"})
+            for classifier in counts.get("gsd_classifiers", {}):
+                self.assertRegex(classifier, r"^[一-鿿]{1,2}$")
+            if fields & counts.keys():
+                self.assertEqual(len({sum(counts[f].values()) for f in fields}), 1)
+                self.assertTrue(counts["surfaces"].keys() <= set(source.rows[key][:2]))
+                self.assertTrue(counts["previous"].keys() <= tags | {"BOS"})
+                self.assertTrue(counts["next"].keys() <= tags | {"EOS"})
+                for label in counts["teacher"]:
+                    features(*label.split(":"))
+
     def test_one_saved_response_per_source_entry(self):
         source = Source.bundled()
         # raw_answers rejects duplicates as well as malformed or missing IDs.
