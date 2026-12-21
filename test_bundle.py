@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from corpus.bundle import complete_answers, verify_csv
+from corpus.bundle import check_inputs, complete_answers, verify_csv
 from pos.cache import pack
 from pos.source import Source
 
@@ -58,3 +58,19 @@ class DictionaryAuditTest(unittest.TestCase):
         for bad in (self.rows[1:], self.rows + self.rows[:1], self.rows + [[]]):
             with self.assertRaises(ValueError):
                 self.check(bad)
+
+    def test_training_provenance_must_agree_before_packaging(self):
+        sentences = {"sentences": 2, "tokens": 11, "punctuation_training": {"inputs": {"gsd": "ud"}}}
+        calibration = {"scope": "all", "lexical_entries": 2, "annotations_sha256": "labels",
+                       "answers_sha256": "answers", "training": {"1.0": sentences}}
+        units = {"scope": "all", "source_sha256": "original", "answers_sha256": "answers",
+                 "training_sha256": {"gsd": "ud"}}
+        report = {"lexicon": {"coverage": {"entries": 2}}, "source_sha256": "original",
+                  "answers_sha256": "answers", "annotations_sha256": "labels", **sentences}
+        check_inputs(calibration, units, report)
+        for key in ("answers_sha256", "source_sha256", "annotations_sha256", "tokens", "sentences"):
+            with self.assertRaises(ValueError):
+                check_inputs(calibration, units, {**report, key: "changed"})
+        for key in ("answers_sha256", "source_sha256", "training_sha256", "scope"):
+            with self.assertRaises(ValueError):
+                check_inputs(calibration, {**units, key: "changed"}, report)

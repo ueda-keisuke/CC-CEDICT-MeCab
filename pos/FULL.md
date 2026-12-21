@@ -152,3 +152,48 @@ python3 -m pos.receipts work/full/export/answers.jsonl.gz \
 [用法についての研究](https://link.springer.com/chapter/10.1007/978-3-031-95345-3_4)に基づく
 注を付けた。該当する生成用法は `pending_uses` に残す。編集注は検索時に
 `編註` として表示する。短単位の提案も、復元した境界を両方の表記で確認できる。
+
+## 全件の回答から学習し、配布用辞書を作る
+
+推論時のコーパスのヒントはそのまま保存する。
+[教師文を点検して作った別の学習用コピー](../corpus/corrections/PAIRED.md#文ごとに教師ラベルを見直す)と
+見出しの回答を、辞書の学習時に組み合わせる。
+[元のコーパスと1,200文の処理](../corpus/SCALE.md#再現)、
+[CPP の入手](../corpus/POLYPHONES.md#再現手順)を済ませ、
+`mecab`、`mecab-dict-index`、`mecab-cost-train`、`mecab-dict-gen` を PATH に置く。
+ここでは保存済みの回答および学習済みの単語と語の組の差分を使う。
+
+```sh
+src=work/sources
+corr=corpus/corrections
+ans=pos/results/paired.jsonl.gz
+t="$src/zh_gsd-ud-train.conllu"
+s="$src/zh_gsdsimp-ud-train.conllu"
+python3 -m corpus.revise work/screen-1200/annotations.jsonl work/revised
+cmp work/revised/report.json corpus/results/revisions.json
+train=work/revised/annotations.jsonl
+python3 -m corpus.unigram apply "$corr/splits.json" work/prior.csv
+python3 -m corpus.calibrate "$src" "$train" "$ans" work/study --scope all \
+  --base-csv work/prior.csv --balance-punctuation --punctuation-train "$t" "$s" \
+  --aligned --cpp-single
+python3 -m corpus.correct apply "$corr/lexical.tsv" work/study/selected work/combined
+python3 -m corpus.units work/combined "$ans" "$t" "$s" work/units
+python3 -m corpus.bundle work/units/dictionary "$train" "$ans" work/qwen4.zip \
+  --punctuation-train "$t" "$s" --study work/study \
+  --context "$corr/lexical.tsv" --units work/units/units.json
+```
+
+- [学習](../corpus/train.py)は、同じ繁簡・読みから複数の品詞を出せるようにし、
+  学習文に現れた品詞・形態の候補も残す。[並行する GSD](../corpus/aligned.py)からは
+  両表記と大分類で候補が一通りに決まる連続区間も使う。対応が不明な語はまたがない。
+  [読みの頻度](../corpus/POLYPHONES.md#一字の単語に使う学習用の読みを選ぶ)は
+  CPP の訓練用から一字の単語になった対象位置を選ぶ。
+- [開発用データによる選択](../corpus/calibrate.py)の後、
+  [語の組と短単位の学習値](../corpus/corrections/PAIRED.md)を順番に加える。
+  学習後の接続 ID は辞書全体で決まる。別の版の CSV と行列を混ぜて使わない。
+- [配布前の検査](../corpus/bundle.py)では、全原本の回答を検証し、表記・読み・
+  英語の語釈・全品詞候補を CSV の各行と照合する。上の指定で、学習結果の選択時点から
+  全接続 ID と単語コストの合成をやり直し、最終結果を照合する。
+  配布用のソースだけで MeCab の4つのバイナリが同じ環境で一致することも確かめる。
+  ZIP には辞書ソース、入力と学習結果のハッシュを含む記録、出典とライセンスを収録する。
+  元のコーパス、ローカル DB、モデル本体は収録しない。
