@@ -19,6 +19,7 @@ from .train import ROOT, compile_dictionary
 
 COST, FACTOR = 5.0, 1.5
 WHOLE = DATA / "whole.txt"
+DIVISIONS = DATA / "divisions.txt"
 BOOSTS = (2.0, 2.5, 3.25)
 FILES = ("dicrc", "char.def", "unk.def", "matrix.def", "pos-id.def")
 
@@ -27,12 +28,11 @@ def parts(word, cuts):
     return [word[i:j] for i, j in zip((0, *cuts), (*cuts, len(word)))]
 
 
-def whole_words(source, groups, path=WHOLE):
+def reviewed_entries(source, groups, words):
     """One training target per reciprocal, unambiguous pair, in either script."""
-    examples = load(path)
-    words = {row[0] for row in examples}
-    if len(words) != len(examples) or any(len(row) != 1 or len(row[0]) < 3 for row in examples):
-        raise ValueError("Expected distinct whole words of at least three characters")
+    if len(set(words)) != len(words) or any(len(word) < 3 for word in words):
+        raise ValueError("Expected distinct headwords of at least three characters")
+    words = set(words)
     matches = defaultdict(list)
     for key, (t, s, pin, _) in source.rows.items():
         for w in words.intersection((t, s)):
@@ -40,10 +40,37 @@ def whole_words(source, groups, path=WHOLE):
                 raise ValueError(f"Ambiguous spelling or unaligned reading for {w}")
             matches[w].append(key)
     if any(len(matches[w]) != 1 for w in words):
-        raise ValueError("Missing or ambiguous whole word")
-    result = {keys[0]: ("whole", ()) for keys in matches.values()}
+        raise ValueError("Missing or ambiguous headword")
+    result = {keys[0] for keys in matches.values()}
     if len(result) != len(words):
         raise ValueError("Both spellings given for a single training target")
+    return result
+
+
+def whole_words(source, groups, path=WHOLE):
+    examples = load(path)
+    if any(len(row) != 1 for row in examples):
+        raise ValueError("Expected a single whole word per example")
+    keys = reviewed_entries(source, groups, [row[0] for row in examples])
+    return {k: ("whole", ()) for k in keys}
+
+
+def state_names(source, groups, path=DIVISIONS):
+    """Teach a boundary on the complete headword, never penalize 州 in a city name."""
+    rows = load(path)
+    if any(len(r) != 2 or r[1] != "州" for r in rows):
+        raise ValueError("Expected one place name followed by 州")
+    keys = reviewed_entries(source, groups, ["".join(r) for r in rows])
+    result = {}
+    for k in keys:
+        t, s, pin, gloss = source.rows[k]
+        cuts = (len(t) - 1,)
+        stem, suffix = pin.rsplit(" ", 1)
+        if (t[-1] != "州" or s[-1] != "州" or suffix.lower() != "zhou1" or not pin[0].isupper()
+                or FIXED.search(gloss) or (t[:-1], s[:-1], stem) not in source.ids
+                or not attested_units((t, s, pin), cuts, source.vocabulary)):
+            raise ValueError(f"Cannot reconstruct the name and suffix for {t}")
+        result[k] = ("state", cuts)
     return result
 
 
@@ -177,14 +204,21 @@ def build(base, answers, gsd, simplified, out, scope="all"):
     records = scoped_answers(answers, source, scope)
     groups = spellings(source.rows.values())
     choices = select(source, records, (ud(gsd), ud(simplified)), groups)
-    choices.update(whole_words(source, groups))
+    whole, states = whole_words(source, groups), state_names(source, groups)
+    if whole.keys() & states.keys():
+        raise ValueError("Conflicting reviewed boundaries")
+    choices.update(whole)
+    choices.update(states)
     missing = mismatches(base, source, choices)
     selected = {k: pair for k, pair in choices.items() if k in missing}
     out.mkdir(parents=True, exist_ok=False)
-    automatic = {k: pair for k, pair in selected.items() if pair[0] != "whole"}
-    reviewed = {k: pair for k, pair in selected.items() if pair[0] == "whole"}
+    automatic = {k: pair for k, pair in selected.items() if k not in whole and k not in states}
+    reviewed = {k: pair for k, pair in selected.items() if k in whole}
+    divisions = {k: pair for k, pair in selected.items() if k in states}
     deltas = corrections(out / "training", source, automatic, groups) if automatic else {}
     learned = corrections(out / "whole", source, reviewed, groups) if reviewed else {}
+    if divisions:
+        learned.update(corrections(out / "states", source, divisions, groups))
     deltas.update(learned)
     boosts = iter(BOOSTS)
     trained = len(deltas)
@@ -201,8 +235,8 @@ def build(base, answers, gsd, simplified, out, scope="all"):
             if not rejected:
                 candidate.rename(out / "dictionary")
                 break
-            # A long expression can contain an already cheap idiom. Try a
-            # stronger learned correction only for failed explicit examples.
+            # Retry only explicit examples, e.g. a longer expression that
+            # contains an already cheap idiom or place name.
             retry = rejected & learned.keys()
             if retry and (scale := next(boosts, None)):
                 for k in retry:
@@ -213,7 +247,8 @@ def build(base, answers, gsd, simplified, out, scope="all"):
     report = {"scope": scope, "answers_sha256": sha256(answers), "source_sha256": sha256(ROOT / "cedict_ts.u8"),
               "base_sha256": {f: sha256(base / f) for f in ("cedict.csv", *FILES)},
               "training_sha256": {p.name: sha256(p) for p in (gsd, simplified)},
-              "whole_sha256": sha256(WHOLE), "whole_boosts": BOOSTS,
+              "whole_sha256": sha256(WHOLE), "divisions_sha256": sha256(DIVISIONS),
+              "reviewed_boosts": BOOSTS,
               "reinforced": sorted(k for k, v in learned.items() if k in deltas and deltas[k] != v),
               "cost": COST, "factor": FACTOR, "eligible": Counter(r for r, _ in choices.values()),
               "trained_entries": len(selected), "accepted": Counter(choices[k][0] for k in deltas),

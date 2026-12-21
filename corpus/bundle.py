@@ -20,7 +20,7 @@ from .punctuation import supplement
 from .teacher import read_rows
 from .train import ROOT, candidates, compile_dictionary
 from .transfer import frozen
-from .units import WHOLE, mismatches, rewrite
+from .units import DIVISIONS, WHOLE, mismatches, rewrite
 
 SOURCES = ("cedict.csv", "char.def", "dicrc", "matrix.def", "pos-id.def", "unk.def")
 BINARIES = ("sys.dic", "unk.dic", "char.bin", "matrix.bin")
@@ -124,7 +124,8 @@ def check_inputs(calibration, units, report):
             or units["source_sha256"] != report["source_sha256"]
             or not calibration["answers_sha256"] == units["answers_sha256"] == report["answers_sha256"]
             or units["training_sha256"] != report["punctuation_training"]["inputs"]
-            or units["whole_sha256"] != sha256(WHOLE)):
+            or units["whole_sha256"] != sha256(WHOLE)
+            or units["divisions_sha256"] != sha256(DIVISIONS)):
         raise ValueError("Inconsistent training inputs")
     for run in calibration["training"].values():
         if (run["sentences"] != report["sentences"] or run["tokens"] != report["tokens"]

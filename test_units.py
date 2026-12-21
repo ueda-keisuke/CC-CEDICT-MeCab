@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from corpus.correct import spellings
-from corpus.units import mismatches, observations, rewrite, select, whole_words
+from corpus.units import mismatches, observations, rewrite, select, state_names, whole_words
 from pos.source import Source
 
 
@@ -98,6 +98,28 @@ class WordUnitTests(unittest.TestCase):
                 rows = [*self.rows, rival]
                 with self.assertRaises(ValueError):
                     whole_words(Source(rows), spellings(rows), path)
+
+    def test_reviewed_state_needs_exact_stem_and_attested_suffix(self):
+        rows = [("佛羅里達州", "佛罗里达州", "Fo2 luo2 li3 da2 Zhou1", "Florida/"),
+                ("佛羅里達", "佛罗里达", "Fo2 luo2 li3 da2", "Florida/"),
+                ("州", "州", "zhou1", "state/")]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "states.txt"
+
+            def verify(text, data=rows):
+                path.write_text(text + "\n", encoding="utf-8")
+                return state_names(Source(data), spellings(data), path)
+
+            expected = {next(iter(Source(rows).rows)): ("state", (4,))}
+            for form in ("佛羅里達 州", "佛罗里达 州"):
+                self.assertEqual(verify(form), expected)
+            for invalid in ("佛羅里達州", "佛羅 里達州", "佛羅里達 州\n佛罗里达 州", "蘇 州"):
+                with self.assertRaises(ValueError):
+                    verify(invalid)
+            other = ("佛羅里達", "佛罗里达", "fo2 luo2 li3 da2", "other/")
+            for missing in (rows[:2], [rows[0], other, rows[2]]):
+                with self.assertRaises(ValueError):
+                    verify("佛羅里達 州", missing)
 
     def test_both_spellings_must_decode_and_receive_identical_delta(self):
         key = self.keys[4]
