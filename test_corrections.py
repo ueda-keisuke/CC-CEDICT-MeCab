@@ -13,7 +13,7 @@ from corpus.correct import (
 )
 from corpus.prepare import script_tools
 from pos.segments import ROOT, decode
-from word_context import EOS, contexts, read, save
+from word_context import BOS, EOS, contexts, read, save
 
 TOOLS = ["mecab", "mecab-dict-index", "mecab-cost-train", "mecab-dict-gen"]
 SOURCE = """#! entries=5
@@ -94,12 +94,14 @@ class Corrections(unittest.TestCase):
             path = Path(tmp) / "end.tsv"
             save(path, pairs)
             self.assertEqual(read(path), pairs)
-            with self.assertRaisesRegex(ValueError, "exclusive EOS"):
+            with self.assertRaisesRegex(ValueError, "exclusive BOS/EOS"):
                 contexts(pairs)
             ids, matrix = contexts(pairs, reserve_zero=True)
             self.assertEqual(ids, {"这个": 2, "這個": 2})
             self.assertEqual(matrix, "3 3\n0 0 0\n2 0 -81\n")
-            for invalid in [{(EOS, word): 1}, {(word, ("<EOS>", "它")): 2}]:
+            self.assertIn("0 2 -53", contexts({(BOS, word): -53}, reserve_zero=True)[1])
+            for invalid in [{(EOS, word): 1}, {(word, ("<EOS>", "它")): 2}, {(BOS, EOS): -1},
+                            {(word, BOS): 8}]:
                 path.unlink()
                 save(path, invalid)
                 with self.assertRaises(ValueError):
@@ -114,8 +116,9 @@ class Corrections(unittest.TestCase):
             rows = [["请", "把门"], ["把", "门", "打开"]]
             with self.assertRaisesRegex(ValueError, "No training sentence"):
                 train(path, rows, groups, final_words=["门"])
-            costs = train(path, rows, groups, final_words=["把門"])
+            costs = train(path, rows, groups, initial_words=["把"], final_words=["把門"])
             self.assertLess(costs[groups["把门"], EOS], 0)
+            self.assertLess(costs[BOS, groups["把"]], 0)
             self.assertEqual([a for a, b in costs if b == EOS], [groups["把門"]])
 
     @unittest.skipUnless(all(shutil.which(t) for t in TOOLS[:2]), "needs the MeCab compiler")
@@ -125,7 +128,7 @@ class Corrections(unittest.TestCase):
             for name in ("char.def", "dicrc", "unk.def"):
                 shutil.copyfile(ROOT / name, root / name)
             (root / "matrix.def").write_text("2 2\n0 0 0\n0 1 0\n1 0 0\n1 1 0\n")
-            pairs = {(("這個",), EOS): -810}
+            pairs = {(("這個",), EOS): -810, (BOS, ("人",)): -300}
             with self.assertRaisesRegex(ValueError, "Unknown words"):
                 project(root, root / "bad", pairs)
             unk = root / "unk.def"
@@ -144,6 +147,9 @@ class Corrections(unittest.TestCase):
             self.assertEqual(costs[right, "0"], -810)
             self.assertEqual([costs[right, x[1]] for x in rows], [0, 0, -810, 0])
             self.assertEqual(costs["1", "0"], 0)
+            left = rows[1][1]
+            self.assertEqual(costs["0", left], -300)
+            self.assertEqual([costs[x[2], left] for x in rows], [0, 0, -300, 0])
 
     @unittest.skipUnless(all(shutil.which(t) for t in TOOLS), "needs MeCab training tools")
     def test_train_sparse_connections_and_transfer_to_the_other_spelling(self):

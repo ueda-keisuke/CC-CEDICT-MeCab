@@ -12,7 +12,7 @@ from pathlib import Path
 from cedict_to_csv import convert
 from pos.annotation import HERE
 from pos.segments import analyze, conllu_sentences, scores, spans
-from word_context import EOS, MODEL, contexts, read, save
+from word_context import BOS, EOS, MODEL, contexts, read, save
 from .compact import compact as compact_matrix, read_matrix
 from .evaluate import scaled
 from .prepare import entries, script_tools, sha256
@@ -130,13 +130,16 @@ def learn(path, phrases, groups, cost, *, unigram=False):
     return learned, labels
 
 
-def train(path, phrases, groups, cost=1.0, *, final_words=()):
+def train(path, phrases, groups, cost=1.0, *, initial_words=(), final_words=()):
     # Many corrections are fragments. Only transfer explicitly requested
-    # sentence endings that actually occur in the training labels.
-    ends = {groups[row[-1]] for row in phrases}
-    if any(groups.get(w) not in ends for w in final_words):
-        raise ValueError("No training sentence ending in the requested word")
-    final = {groups[w] for w in final_words}
+    # sentence boundaries that actually occur in the training labels.
+    def attested(words, index):
+        wanted = {groups.get(w) for w in words}
+        if wanted and not wanted.issubset({groups[row[index]] for row in phrases}):
+            raise ValueError("No training sentence with the requested word at this boundary")
+        return wanted
+
+    initial, final = attested(initial_words, 0), attested(final_words, -1)
     learned, labels = learn(path, phrases, groups, cost)
 
     def context(side):
@@ -156,6 +159,8 @@ def train(path, phrases, groups, cost=1.0, *, final_words=()):
             pairs[right[r], left[l]] = value
         elif value and l == 0 and right.get(r) in final:
             pairs[right[r], EOS] = value
+        elif value and r == 0 and left.get(l) in initial:
+            pairs[BOS, left[l]] = value
     if not pairs:
         raise ValueError("No learnable word pairs")
     return pairs
@@ -171,21 +176,27 @@ def project(base, out, pairs, *, compact=False, sparse=False):
     """Combine word-pair states with existing POS states, never dropping a reading."""
     previous = {w: x for x, _ in pairs for w in x}
     following = {w: y for _, y in pairs for w in y}
-    endings = EOS[0] in following
-    if endings:
+    at_start, at_end = BOS[0] in previous, EOS[0] in following
+
+    def shares_boundary(row):
+        return (at_start and int(row[2]) == 0) or (at_end and int(row[1]) == 0)
+
+    if at_start or at_end:
         with (base / "unk.def").open(encoding="utf-8", newline="") as f:
-            if any(int(row[1]) == 0 for row in csv.reader(f) if row):
-                raise ValueError("Unknown words must not share the EOS ID")
+            if any(shares_boundary(row) for row in csv.reader(f) if row):
+                raise ValueError("Unknown words must not share the BOS/EOS ID")
 
     def context(row):
-        if endings and int(row[1]) == 0:
-            raise ValueError("Lexical entries must not share the EOS ID")
+        if shares_boundary(row):
+            raise ValueError("Lexical entries must not share the BOS/EOS ID")
         # load() strips these sentence-final marks in the training input.
-        terminal = endings and row[4] == "PUNCT" and row[0] in ("。", "！", "？", "!", "?")
-        return EOS if terminal else following.get(row[0]), previous.get(row[0]), 0
+        terminal = row[4] == "PUNCT" and row[0] in ("。", "！", "？", "!", "?")
+        before = EOS if at_end and terminal else following.get(row[0])
+        after = BOS if at_start and terminal else previous.get(row[0])
+        return before, after, 0
 
     def transition(r, prev, l, nxt):
-        return pairs.get((prev, EOS if endings and l == 0 else nxt), 0)
+        return pairs.get((BOS if at_start and r == 0 else prev, EOS if at_end and l == 0 else nxt), 0)
 
     return extend(base, out, context, transition, compact=compact, sparse=sparse)
 
@@ -262,11 +273,11 @@ def changes(reference, before, after):
 def plain(out, pairs):
     """Generate the same sparse matrix and CSV as the root converter."""
     out.mkdir(parents=True)
-    endings = any(y == EOS for _, y in pairs)
-    ids, matrix = contexts(pairs, reserve_zero=endings)
+    reserved = any(x == BOS or y == EOS for x, y in pairs)
+    ids, matrix = contexts(pairs, reserve_zero=reserved)
     for name in ("char.def", "unk.def", "dicrc"):
         shutil.copyfile(ROOT / name, out / name)
-    if endings:
+    if reserved:
         with (ROOT / "unk.def").open(encoding="utf-8") as src, (out / "unk.def").open(
                 "w", encoding="utf-8", newline="") as dst:
             writer = csv.writer(dst, lineterminator="\n")
@@ -278,13 +289,13 @@ def plain(out, pairs):
     (out / "matrix.def").write_text(matrix, encoding="utf-8")
     with (ROOT / "cedict_ts.u8").open(encoding="utf-8") as src, (
             out / "cedict.csv").open("x", encoding="utf-8", newline="") as f:
-        _, total = convert(src, f, context_ids=ids, default_context=int(endings))
+        _, total = convert(src, f, context_ids=ids, default_context=int(reserved))
     compile_dictionary(out.parent, out.name)
     return {"total": total, "pairs": len(pairs), "surfaces": len(ids),
-            "contexts": len(set(ids.values())) + 1 + int(endings)}
+            "contexts": len(set(ids.values())) + 1 + int(reserved)}
 
 
-def experiment(out, files, checks, dev, cost, factor, additions=(), final_words=()):
+def experiment(out, files, checks, dev, cost, factor, additions=(), *, initial_words=(), final_words=()):
     source = entries()
     groups = spellings(source)
     _, family = script_tools(source)
@@ -309,7 +320,8 @@ def experiment(out, files, checks, dev, cost, factor, additions=(), final_words=
         if remaining:
             rows[name] = remaining
     out.mkdir(parents=True, exist_ok=False)
-    learned = weighted(train(out / "training", rows["train"], groups, cost, final_words=final_words), factor)
+    learned = weighted(train(out / "training", rows["train"], groups, cost,
+                             initial_words=initial_words, final_words=final_words), factor)
     save(out / "model.tsv", learned)
     inputs = [*files, *additions, *checks, HERE / "short.txt", ROOT / "cedict_ts.u8"]
     if extra:
@@ -321,6 +333,8 @@ def experiment(out, files, checks, dev, cost, factor, additions=(), final_words=
     result = {"inputs": hashes, "cost": cost, "factor": factor,
               "model_sha256": sha256(out / "model.tsv"), "excluded": excluded, "replaced": replaced,
               "baseline": "bundled" if extra else "short", "changes": {}}
+    if initial_words:
+        result["initial_words"] = list(initial_words)
     if final_words:
         result["final_words"] = list(final_words)
     before = {}
@@ -353,6 +367,7 @@ if __name__ == "__main__":
     fit.add_argument("--check", type=Path, nargs="+", default=[])
     fit.add_argument("--gsd-dev", type=Path)
     fit.add_argument("--final-words", nargs="+", default=[], help="retain learned costs before sentence end")
+    fit.add_argument("--initial-words", nargs="+", default=[], help="retain learned costs at sentence start")
     fit.add_argument("--cost", type=float, default=5.0)
     fit.add_argument("--factor", type=float, default=1.5)
     apply = actions.add_parser("apply", help="add a trained model to a POS dictionary")
@@ -363,7 +378,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.action == "train":
         report = experiment(args.out, args.train, args.check, args.gsd_dev, args.cost, args.factor,
-                            args.add, args.final_words)
+                            args.add, initial_words=args.initial_words, final_words=args.final_words)
         print("baseline", report["baseline"], "replaced", report["replaced"], "excluded", report["excluded"])
         for name in ("before", "after"):
             print(name, report[name]["setup"])

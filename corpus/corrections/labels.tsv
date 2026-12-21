@@ -132,7 +132,7 @@ tatoeba:3031968@3 tatoeba:10276233@2 tatoeba:818163@1	跑|跑|pao2|VERB.MAIN	跑
 tatoeba:5911649@4	跟著|跟着|gen1 zhe5|VERB.MAIN/SEP	跟著|跟着|gen1 zhe5|VERB.MAIN
 tatoeba:13647111@3	踏|踏|ta1|VERB.MAIN	踏|踏|ta4|VERB.MAIN
 tatoeba:872192@9	逗笑|逗笑|dou4 xiao4|VERB.MAIN/SEP	逗笑|逗笑|dou4 xiao4|VERB.MAIN
-tatoeba:336699@7 tatoeba:6877963@4 tatoeba:5613641@8 tatoeba:829664@0 tatoeba:10457903@1 tatoeba:771079@0 tatoeba:2737460@5 tatoeba:1408089@0 tatoeba:2217159@0 tatoeba:13199856@0 tatoeba:918548@2 tatoeba:8591265@0 tatoeba:1516202@5 tatoeba:13899840@0 tatoeba:3701758@3 tatoeba:13591636@0 tatoeba:10526738@0 tatoeba:6845600@6 tatoeba:7999732@0 tatoeba:502796@0 tatoeba:3158527@6 tatoeba:2031286@0 tatoeba:1636226@5 tatoeba:9007549@1 tatoeba:2138665@0 tatoeba:390976@0 tatoeba:7772063@4 tatoeba:5581669@3 tatoeba:2300114@10 tatoeba:1493987@2	這|这|zhe4|DET.DEM	這|这|zhe4|DET.DEM/BOUND
+tatoeba:336699@7 tatoeba:6877963@4 tatoeba:5613641@8 tatoeba:829664@0 tatoeba:10457903@1 tatoeba:771079@0 tatoeba:2737460@5 tatoeba:1408089@0 tatoeba:2217159@0 tatoeba:13199856@0 tatoeba:918548@2 tatoeba:8591265@0 tatoeba:1516202@5 tatoeba:13899840@0 tatoeba:3701758@3 tatoeba:13591636@0 tatoeba:10526738@0 tatoeba:6845600@6 tatoeba:7999732@0 tatoeba:502796@0 tatoeba:3158527@6 tatoeba:2031286@0 tatoeba:1636226@5 tatoeba:9007549@1 tatoeba:2138665@0 tatoeba:390976@0 tatoeba:7772063@4 tatoeba:5581669@3 tatoeba:2300114@10	這|这|zhe4|DET.DEM	這|这|zhe4|DET.DEM/BOUND
 tatoeba:8962855@0	這|这|zhe4|DET.DEM	這|这|zhe4|PRON.DEM
 tatoeba:9232871@0	這|这|zhe4|PRON.DEM	這|这|zhe4|DET.DEM/BOUND
 tatoeba:659879@4	這|这|zhe4|PRON.DEM + 兒|儿|r5|PART.OTHER	這兒|这儿|zhe4 r5|PRON.DEM
@@ -153,3 +153,11 @@ tatoeba:13532019@1	第|第|di4|X.AFFIX/PREFIX + 一|一|yi1|NUM.CARD	第一|第�
 tatoeba:2138665@3 tatoeba:9958448@1	第|第|di4|X.AFFIX/PREFIX + 一次|一次|yi1 ci4|NOUN.CLF.EVENT	第一|第一|di4 yi1|ADJ.ORD + 次|次|ci4|NOUN.CLF.EVENT
 tatoeba:5624842@5 tatoeba:5581669@7	一次|一次|yi1 ci4|NOUN.CLF.EVENT	一|一|yi1|NUM.CARD + 次|次|ci4|NOUN.CLF.EVENT
 tatoeba:710745@2	下|下|xia4|X.MORPH/BOUND + 一次|一次|yi1 ci4|NUM.CARD	下一次|下一次|xia4 yi1 ci4|NOUN.TIME
+tatoeba:2784949@0 tatoeba:13185318@2 tatoeba:5856317@9	這種|这种|zhe4 zhong3|DET.DEM	這|这|zhe4|DET.DEM/BOUND + 種|种|zhong3|NOUN.CLF.NOM
+tatoeba:5698024@0	請|请|qing3|VERB.MAIN + 問|问|wen4|VERB.MAIN	請問|请问|qing3 wen4|VERB.MAIN
+tatoeba:10652419@4	在|在|zai4|ADV.GENERAL	在|在|zai4|ADP.PREP
+tatoeba:343960@2 tatoeba:7745185@0 tatoeba:900684@8 tatoeba:333273@7 tatoeba:9046313@0 tatoeba:8589272@7 tatoeba:778846@0 tatoeba:2915555@0 tatoeba:13968341@2 tatoeba:890451@0 tatoeba:1430232@0 tatoeba:343117@8 tatoeba:830462@7 tatoeba:604486@5 tatoeba:3031968@7 tatoeba:874459@12 tatoeba:5401617@5	這個|这个|zhe4 ge5|DET.DEM	這|这|zhe4|DET.DEM/BOUND + 個|个|ge4|NOUN.CLF.NOM
+tatoeba:809881@2 tatoeba:907501@0 tatoeba:10547929@0	那個|那个|na4 ge5|DET.DEM	那|那|na4|DET.DEM + 個|个|ge4|NOUN.CLF.NOM
+tatoeba:6065356@8 tatoeba:6014634@6	這個|这个|zhe4 ge5|DET.DEM	這個|这个|zhe4 ge5|PRON.DEM
+tatoeba:6835388@3	那個|那个|na4 ge5|DET.DEM	那個|那个|na4 ge5|PRON.DEM
+tatoeba:1493987@2	這|这|zhe4|DET.DEM + 個|个|ge4|NOUN.CLF.NOM	這個|这个|zhe4 ge5|PRON.DEM

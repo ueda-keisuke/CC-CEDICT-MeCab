@@ -207,3 +207,25 @@ sentence	pinyin	tag	previous	next
 他是第一次[来]中国旅行。	lai2	VERB.MAIN	次/LEX	-
 出門前別忘了把大門鎖[上]。	shang4	VERB.RESULT	鎖/LEX	-
 他把抽屉锁[上]才去吃饭。	shang4	VERB.RESULT	锁/LEX	-
+这[种]药每天吃两次。	zhong3	NOUN.CLF.NOM	这/LEX	-
+你見過這[種]鳥嗎？	zhong3	NOUN.CLF.NOM	這/LEX	-
+那[种]车已经停产了。	zhong3	NOUN.CLF.NOM	那/LEX	-
+我要試試那[種]筆。	zhong3	NOUN.CLF.NOM	那/LEX	-
+你最常用哪[种]方法？	zhong3	NOUN.CLF.NOM	哪/LEX	-
+哪[種]魚比較好吃？	zhong3	NOUN.CLF.NOM	哪/LEX	-
+祖母年輕時[好]讀書，家裡到處是書。	hao4	VERB.MAIN	-	讀書/LEX
+他自幼[好]读书，每天借书回家。	hao4	VERB.MAIN	-	读书/LEX
+兄弟二人都[好]讀書。	hao4	VERB.MAIN	-	讀書/LEX
+我想去[故宫]博物院看展览。	Gu4 gong1	PROPN.NAME.PLACE	-	博物院/LEX
+這是[故宮]博物院的藏品。	Gu4 gong1	PROPN.NAME.PLACE	-	博物院/LEX
+暑假我們去參觀[故宮]。	Gu4 gong1	PROPN.NAME.PLACE	參觀/LEX	-
+他們正在修復一座古代王朝的[故宮]。	gu4 gong1	NOUN.COMMON	的/LEX	-
+他只[要]一小杯水。	yao4	VERB.MAIN	只/LEX	-
+客人只[要]一碗湯。	yao4	VERB.MAIN	只/LEX	-
+他常常去北京[故宮]看展覽。	Gu4 gong1	PROPN.NAME.PLACE	北京/LEX	-
+我在北京[故宫]参观了两个小时。	Gu4 gong1	PROPN.NAME.PLACE	北京/LEX	-
+只要[一]下雨，哥哥就去接她。	yi1	ADV.TIME	只要/LEX	下雨/LEX
+只要[一]開口，大家就知道他是誰了。	yi1	ADV.TIME	只要/LEX	開口/LEX
+下午[一]下雨，山路就不好走了。	yi1	ADV.TIME	-	下雨/LEX
+只要[一]到寒假，他就回家。	yi1	ADV.TIME	只要/LEX	-
+只要[一]聽到門鈴，狗就跑去門口。	yi1	ADV.TIME	只要/LEX	-

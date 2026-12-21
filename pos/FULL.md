@@ -263,6 +263,13 @@ MeCab の学習候補から外す。同じ品詞を支持するほかの語釈�
 [來](https://dict.revised.moe.edu.tw/dictView.jsp?ID=3210)は「三年來」「十來個」の
 時間や概数を表す語釈に、いつどこに置くのかを補足した。
 
+生成結果が保留になった[熁](https://dict.variants.moe.edu.tw/dictView.jsp?ID=91186)と
+[悜](https://dict.variants.moe.edu.tw/dictView.jsp?ID=85245&q=1)には、古い字書の記録から
+前者を火であぶる動詞、後者を「慏悜」の構成要素とする注を付けた。
+後者の英語の `obscure` を現代語の形容詞とは解釈しない。
+[故宮](https://dict.revised.moe.edu.tw/dictView.jsp?ID=71489&la=0&powerMode=0)は、
+旧王朝の宮殿を一般に指す `gu4 gong1` と、特定の宮殿などを指す `Gu4 gong1` を区別した。
+
 ## 全件の回答から学習し、配布用辞書を作る
 
 推論時のコーパスのヒントはそのまま保存する。

@@ -114,16 +114,16 @@ UPOS と一致すれば正解。未付与 `*` と未知語 `UNK` は不正解に
 原文や個人名は修正表に入れない。文の出典と帰属はローカルの出力に引き継ぐ。
 Qwen4 への送信履歴を再検証するときは、修正前のヒントを使う。
 
-[変更記録](../results/revisions.json)は263文、316箇所。27箇所で語をまとめ、
-2箇所で一語を分け、2箇所で語境界を移した。
-総語数は句読点込みで7,914から7,887に変わった。残りは読み80、繁簡の組47、
-品詞93、形態80で、同じ箇所で複数の変更をした場合を含む。
+[変更記録](../results/revisions.json)は283文、344箇所。29箇所で語をまとめ、
+25箇所で一語を分け、2箇所で語境界を移した。
+総語数は句読点込みで7,914から7,908に変わった。残りは読み80、繁簡の組47、
+品詞97、形態79で、同じ箇所で複数の変更をした場合を含む。
 例えば「幫我一個忙」の末尾を、手助けを指す名詞にそろえた。
 境界を直すときは修正前・修正後ともに複数のラベルを ` + ` でつなげられる。
 「第／一次」から「第一／次」に直すときも、変更前と同じ文字列を復元し、
 修正範囲に含まれない後続語の文字位置がずれないようにする。
 
-さらに[新たに作った6文](directionals.mecab)を加え、計1,055文・7,927語にした。
+さらに[新たに作った6文](directionals.mecab)を加え、計1,055文・7,948語にした。
 「過來」の軽声の原本は別の読みに対する参照だけで、方向補語という情報がない。
 「走過來」「跑过来」などで `VERB.DIR` を教え、「忙不过来」の `VERB.RESULT`、
 単独で来ることを表す `VERB.MAIN` と区別した。方向補語を軽声で読むのは
@@ -160,12 +160,12 @@ GSD の境界には「研究／生」「聯合／國」「美／元」など、�
 接辞の扱いに差がある旨の説明がある。そこで単語の学習値は結合を抑える向きにだけ使い、
 対象を二字の漢字語に絞った。固定表現や、修正例・Qwen4 の文で一語として
 採用した表記は除外する。C は1、倍率は0.6。開発用の例で条件を比較した。
-[修正後の学習結果](splits.json)は3,015表記・3,073行に適用する。同じ表記の全候補に同じ差を
+[修正後の学習結果](splits.json)は3,013表記・3,071行に適用する。同じ表記の全候補に同じ差を
 与え、単語コストの変更だけで異読の順序が変わるのを避ける。
 
 二字語の学習だけでは「中／医」「路／口」といった誤分割も増えた。
 [124例](lexemes.txt)を追加して語の組を計598例で再学習した。後に既存の1文を
-置き換えるための修正版もこのファイルに加えた。
+置き換えるための修正版もこのファイルに加えた。続いて「個」の修正で5文を置き換えた。
 この段階では非ゼロ4,294組だった。
 次の例は学習と調整に使った種類の文で、独立した評価に含めない。
 
@@ -271,7 +271,7 @@ GSD 500文では分割 F1 が .84348 から .84342 となった。見出しご�
 
 「這位作家的書」で「家／的」のつながりが強すぎて「作家」が分かれた。
 「把門鎖上」ではゴールを守る意味の「把門」と「鎖上」が選ばれた。
-そこで[対照例87文](neighbors-train.txt)を作り、「作家／的」と「我／家／的」、
+そこで[最初の対照例87文](neighbors-train.txt)を作り、「作家／的」と「我／家／的」、
 「把／門／鎖／上」と「負責／把門」「換／門鎖」を学習した。
 以前の短単位の確認例も問題を見つけるために参照した。独立した評価には使わない。
 
@@ -285,6 +285,54 @@ GSD 500文では分割 F1 が .84348 から .84342 となった。見出しご�
 開発用9ファイルの全296例で、指定した分割と第一候補が一致した。
 GSD 開発500文での分割 F1 は .84310 から .84334 になった。
 「再一次」が「再／一／次」になる一方、「全國／性」が「全國性」に変わる例もあった。
+
+### 種と個が量詞になるとき
+
+「你喜歡哪種花」を「哪／種花」と解析すると、花を植える意味の `zhong4 hua1` が
+選ばれてしまう。そこで「哪／種／花」と「喜歡／種花」を語の組として教えた。
+量詞の `zhong3` と動詞の `zhong4` は元の別々の見出しを使い、前に「這・那・哪」が
+あるときの読みも[文脈の学習](readings.tsv)に加えた。GSD 訓練用では「這／種」が37例、
+「那／種」が2例あり、「這種」と「那種」を一語にした例はなかった。
+「從來／不」「從來／沒」や「歷史／上」「總／人口」も含め68文を追加した。
+
+「請／問」と[敬辞の「請問」](https://dict.revised.moe.edu.tw/dictView.jsp?ID=102805&la=1&powerMode=0)
+を区別した。GSD 訓練用では「博物／院」が2例だが、施設を表す
+[博物院](https://dict.revised.moe.edu.tw/dictView.jsp?ID=13269)は「博物館」と同様に一語とした。
+見出し121,982件の段階で、追加した開発用25文の全文一致は7文から24文になった。
+「这个城市」の「个」をどう分けるかは古い学習例でも揺れていた。
+
+GSD 訓練用で「這／個」は50例、「那／個」は2例あった。そこで名詞の前では
+「这／个／城市」、単独の代名詞は「我／要／这个」とする。原本に従い、
+分けた量詞は `ge4`、代名詞の一部は `ge5` となり、会話での実際の軽声とは
+異なることがある。旧224文に対する5か所の置換と、その後の3文の修正に加え、
+教師文でも名詞の直前20か所を分け、代名詞4か所を一語とした。
+以前の確認用文は元の区切りのまま集計し、新しい方針との不一致も誤りとして数える。
+
+語と語の接続コストだけを取り出すと、文末の「我要这个」も「我／要／这／个」に
+なりやすい。MeCab が文末に対して学習したコストを使うため、学習時に
+`--final-words 這個 那個` を指定する。訓練文の末尾に実在する語だけを指定できる。
+語の組の表では接続先を `<EOS>` と表す。分割例の読み込み時に外した句点・疑問符・
+感嘆符の直前にも同じコストを用いる。読点の前には適用しない。文末の左 ID が 0 のため、
+一般の単語や未知語も同じ ID を持つ辞書にはこの補正を適用できない。
+他の短い訓練例には文の断片が多く、文末のコストは自動では取り込まない。
+
+このほか、GSD の訓練用と Qwen4 が同じ分割を選んでも「科羅拉多／州」
+「西西里／島」などを長いまま出力することがあった。別の地名を含む文、
+目的語を伴う「敲／了／敲／門」、文頭の感嘆句「又來了」と
+文中の「那／兩／個／人／又／來／了」などを加えた。
+
+### 只要の文頭と文中
+
+「我／只／要／一／碗／面」では欲しい物や量を限定する。
+「只要／你／同意／就／行」の先頭は条件を表す。「只要」の意味を限定した文を増やすと、
+後者でも「只／要」と切ることがあった。そこで訓練文の先頭に現れた「只要」の
+コストも `--initial-words 只要` で取り出す。接続元の `<BOS>` は文頭と句点・感嘆符・
+疑問符の直後に適用する。「只要／一／下雨」の副詞「一」と「我／只／要／一／碗／面」
+の数詞「一」についても[文脈例](readings.tsv)を加えた。
+
+以上の修正で [neighbors-train.txt](neighbors-train.txt) は計280文、
+[neighbors-dev.txt](neighbors-dev.txt) は計86文となった。語の組の学習には
+地名以外で計1,163文を使う。元の224文に対する6文の置換を含み、置換前の文は数えない。
 
 ### 再現方法
 
@@ -302,12 +350,17 @@ cmp work/revised/report.json corpus/results/revisions.json
 python3 -m corpus.unigram train "$src/zh_gsd-ud-train.conllu" \
   work/revised/annotations.jsonl work/word-model
 cmp work/word-model/splits.json "$corr/splits.json"
+python3 -m corpus.places pos/results/paired.jsonl.gz work/places.txt
+cmp work/places.txt "$corr/places.txt"
 python3 -m corpus.correct train work/word-pairs --add "$corr/short-train.txt" \
   --add work/protected/gsd-pairs.txt --add "$corr/short-contrast.txt" \
   --add "$corr/lexemes.txt" --add "$corr/links-train.txt" \
-  --add "$corr/homographs-train.txt" --cost 5 --factor 1 \
+  --add "$corr/homographs-train.txt" --add "$corr/overlap-train.txt" \
+  --add "$corr/boundaries-train.txt" --add "$corr/neighbors-train.txt" --add work/places.txt \
+  --cost 5 --factor 1 --initial-words 只要 --final-words 這個 那個 \
   --check "$corr/dev.txt" "$corr/short-dev.txt" "$corr/links-dev.txt" \
-  "$corr/homographs-dev.txt" --gsd-dev "$src/zh_gsd-ud-dev.conllu"
+  "$corr/homographs-dev.txt" "$corr/overlap-dev.txt" "$corr/boundaries-dev.txt" \
+  "$corr/neighbors-dev.txt" --gsd-dev "$src/zh_gsd-ud-dev.conllu"
 cmp work/word-pairs/model.tsv "$corr/lexical.tsv"
 python3 -m corpus.unigram apply "$corr/splits.json" work/prior.csv
 ```
@@ -391,3 +444,18 @@ echo '咄咄逼人' | mecab -r /dev/null -d work/units/dictionary -Owakati
 教育部の[一覽無遺](https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-100565&la=0&webMd=2)と
 [原形畢露の類義語](https://dict.revised.moe.edu.tw/dictView.jsp?ID=165094&la=0&powerMode=0)
 を参照し、二つの慣用表現を加えた。学習は計31語、開発用は計46文。
+
+
+見出し121,982件の段階で「博物院」と慣用表現12件を加え、学習は計44語、
+[開発用](whole-dev.txt)は計62文。例えば「老成／持重」「迥然／不同」と
+分けていたものを修正した。教育部の[老成持重](https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=831&la=0&webMd=1)、
+[迥然不同](https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1161&la=0&webMd=1)、
+[別無長物](https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1736&la=0&webMd=2)、
+[寬洪大度](https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=78513&webMd=1)、
+[窮追不捨](https://dict.concised.moe.edu.tw/dictView.jsp?ID=26195&la=0&powerMode=0)、
+[波瀾老成](https://dict.revised.moe.edu.tw/dictView.jsp?ID=12820)などを参照した。
+[信口開合](https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1939)は原本では
+「信口開河」への参照。両表記とも一語として扱う。
+「荒謬無稽」は[荒唐無稽](https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=23181&webMd=1)
+と同様に扱う。「頭腦簡單四肢發達」のような慣用句も含めているので、すべてが
+四字成語というわけではない。見出し全体での判定は句読点を挟む書き方には適用しない。

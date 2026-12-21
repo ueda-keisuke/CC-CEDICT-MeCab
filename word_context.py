@@ -6,7 +6,7 @@ from pathlib import Path
 
 MODEL = Path(__file__).resolve().parent / "corpus/corrections/model.tsv"
 HEADER = ["previous", "next", "cost"]
-EOS = ("<EOS>",)
+BOS, EOS = ("<BOS>",), ("<EOS>",)
 
 
 def save(path, pairs):
@@ -25,8 +25,10 @@ def read(path=MODEL):
             raise ValueError("Expected MeCab word-pair costs")
         for previous, following, raw in rows:
             key = tuple(tuple(field.split("|")) for field in (previous, following))
+            if key == (BOS, EOS):
+                raise ValueError("A learned boundary needs a lexical endpoint")
             for side, group in enumerate(key):
-                if side == 1 and group == EOS:
+                if group == (BOS if side == 0 else EOS):
                     continue
                 if tuple(sorted(set(group))) != group:
                     raise ValueError("Repeated or unordered spellings")
@@ -41,12 +43,12 @@ def read(path=MODEL):
 
 
 def contexts(pairs, *, reserve_zero=False):
-    """Only a dictionary with nonzero default and unknown IDs can target EOS."""
+    """Only a dictionary with nonzero default and unknown IDs can target BOS/EOS."""
     groups = {group for pair in pairs for group in pair}
-    if EOS in groups and not reserve_zero:
-        raise ValueError("Sentence-final costs require an exclusive EOS ID")
+    if groups & {BOS, EOS} and not reserve_zero:
+        raise ValueError("Sentence boundary costs require an exclusive BOS/EOS ID")
     first = 2 if reserve_zero else 1
-    groups = sorted(groups - {EOS})
+    groups = sorted(groups - {BOS, EOS})
     size = len(groups) + first
     if size > 65535:
         raise ValueError("Too many lexical contexts for MeCab")
@@ -54,5 +56,5 @@ def contexts(pairs, *, reserve_zero=False):
     # MeCab 0.996 initializes unlisted cells to 0. Previous right ID comes first.
     lines = [f"{size} {size}", "0 0 0"]
     for (a, b), value in sorted(pairs.items()):
-        lines.append(f"{ids[a[0]]} {0 if b == EOS else ids[b[0]]} {value}")
+        lines.append(f"{0 if a == BOS else ids[a[0]]} {0 if b == EOS else ids[b[0]]} {value}")
     return ids, "\n".join(lines) + "\n"
