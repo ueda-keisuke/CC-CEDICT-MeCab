@@ -1,0 +1,76 @@
+{
+  "source_entries": 125603,
+  "answers_sha256": "6108a117c49d058f53ffd0a6cd4c135d6bd53043567359f2fdc696e71b01e3c3",
+  "complete": true,
+  "totals": {
+    "attempts": 125604,
+    "prompt_tokens": 329575430,
+    "completion_tokens": 10167785,
+    "same_spelling": 47457,
+    "distinct_spellings": 78146,
+    "lexical_parts": 188274,
+    "editorial_parts_sent": 11318,
+    "editorial_parts_preclassified": 15,
+    "verified": 125603,
+    "retried_entries": 1,
+    "revalidated_offline": 6,
+    "unsuccessful_attempts": 1
+  },
+  "runs": [
+    {
+      "config_sha256": "d986fddc88c7524a69cf89aea1ca0028d0c4fca6d203b5f56513ca3235b64a76",
+      "task": "lexical",
+      "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/12288",
+      "counts": {
+        "attempts": 366,
+        "prompt_tokens": 1141718,
+        "completion_tokens": 65982,
+        "same_spelling": 147,
+        "distinct_spellings": 219,
+        "lexical_parts": 759,
+        "editorial_parts_sent": 0,
+        "editorial_parts_preclassified": 15,
+        "verified": 366,
+        "retried_entries": 0,
+        "revalidated_offline": 0
+      }
+    },
+    {
+      "config_sha256": "480f5034cacb7667bb1214ee215691195d6b78f77faa708ae03d1c081bbf5cb7",
+      "task": "lexical-paired-v1",
+      "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/8192",
+      "counts": {
+        "attempts": 160,
+        "prompt_tokens": 387751,
+        "completion_tokens": 11767,
+        "same_spelling": 54,
+        "distinct_spellings": 106,
+        "lexical_parts": 221,
+        "editorial_parts_sent": 25,
+        "editorial_parts_preclassified": 0,
+        "verified": 160,
+        "retried_entries": 0,
+        "revalidated_offline": 0
+      }
+    },
+    {
+      "config_sha256": "86b5041978d08165dfece1d0b6f104807be54c4a6aa4ca000c6dc390ddf45a73",
+      "task": "lexical-paired-v1",
+      "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/8192",
+      "counts": {
+        "attempts": 125078,
+        "prompt_tokens": 328045961,
+        "completion_tokens": 10090036,
+        "same_spelling": 47256,
+        "distinct_spellings": 77821,
+        "lexical_parts": 187294,
+        "editorial_parts_sent": 11293,
+        "editorial_parts_preclassified": 0,
+        "verified": 125077,
+        "retried_entries": 1,
+        "revalidated_offline": 6,
+        "unsuccessful_attempts": 1
+      }
+    }
+  ]
+}
