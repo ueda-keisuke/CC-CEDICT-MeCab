@@ -144,3 +144,36 @@ echo '大船吃水深。' | mecab -r /dev/null -d work/combined-1200 -Owakati
 各辞書と `report.json` を保存する。分かち書きは `-Owakati`、品詞と読みの点検は
 `-Oinspect` で行う。`transfer` は一時ディレクトリで結合版を評価する。最後の
 `corpus.correct apply` で同じ辞書を手元に残せる。学習に使った Tatoeba の原文・著者名と SQLite は公開していない。
+
+## 全原本の候補がある場合の追加学習
+
+最初の実験では1,049文からだけ品詞のコストを学習した。
+全件版では辞書の候補を手掛かりにして、学習用コーパスから利用できる語の範囲を広げた。
+`corpus.calibrate` では次のオプションで個別に比較できる。
+
+- `--base-csv` は[二字語のコスト](corrections/PAIRED.md)を学習した未タグ CSV。
+- `--balance-punctuation` と `--punctuation-train` は
+  [連続する句読点の境界](corrections/PAIRED.md)を学習する。
+- `--aligned` はその2ファイルを GSD、GSDSimp の順で受け取り、
+  [両表記に対応する既存候補](aligned.py)を文中の UPOS で絞る。
+  品詞の大分類が両資料で同じで、原本の繁体字・簡体字、読み、品詞細分類、形態を
+  一通りに決められる場合だけ採用する。原文の Translit は使わない。
+  不明な語や曖昧な語に当たれば区間を切り、句読点以外が2語以上の連続区間を用いる。
+  片側の文だけを投入し、既存教師と重なる文は使わない。
+  たとえば「銀行／银行」から `yin2 hang2` を選べても、品詞の大分類だけでは同じ字の
+  読みを決められなければ保留する。学習用で両資料が一致した半角・全角数字列の
+  2,661例中2,658例が NUM だったため、MeCab の未知語クラス NUMERIC には
+  `NUM,CARD,*,WORD` を与える。ピンインや英訳を推測する処理は行わない。
+- `--cpp-prior` は [Park と Lee の CPP](https://www.isca-archive.org/interspeech_2020/park20c_interspeech.html)
+  のうち [訓練用](https://github.com/kakaobrain/g2pM/tree/170526efad0a3ef9b55a9ad4579f73218f9be06c/data)
+  の指定字だけから頻度を得る。CC-CEDICT にある同じ字形の読みが2回以上観測された文字で、
+  従来の辞書内の対数ペナルティから `2 × log(1 + 観測回数)` を引き、最小値が0になるよう
+  文字ごとにそろえる。辞書の声調や大文字小文字の表記に変更は加えない。
+  CPP の原文や訓練用の頻度表は同梱しない。[配布元のライセンス](https://github.com/kakaobrain/g2pM/blob/170526efad0a3ef9b55a9ad4579f73218f9be06c/LICENSE)は
+  Apache 2.0。
+
+`--aligned` の場合は GSD 開発用の分割 F1、同じ区間で品詞の大分類も一致する F1、
+CPP 開発用の指定字の読み一致率を同じ重みで比べる。
+各指標が初期辞書以上、かつ短単位40例をすべて保つ候補から選択する。
+CPP の訓練用および Qwen4 の教師文と空白を除いて一致した開発例は除外する。
+語の組の接続コストは最後に加え、統合した辞書でも再度確認する。

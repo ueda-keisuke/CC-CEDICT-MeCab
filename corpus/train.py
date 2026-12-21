@@ -14,6 +14,7 @@ from pos.annotation import HERE, features
 from pos.paired import supported_reference
 from pos.source import Source
 from word_context import contexts, read
+from .aligned import align
 from .evidence import complete_sentences
 from .prepare import sha256
 from .punctuation import supplement
@@ -53,7 +54,7 @@ def symbol_cost(unknown):
 
 
 def write_seed(path, source, sentences, records, base_csv=None, *, keep_connections=False,
-               punctuation_cost=-400):
+               punctuation_cost=-400, tag_numbers=False):
     tags, punctuation = candidates(sentences, records)
     counts = Counter()
     seen = set()
@@ -110,7 +111,9 @@ def write_seed(path, source, sentences, records, base_csv=None, *, keep_connecti
     with (ROOT / "unk.def").open(encoding="utf-8") as f, (
             path / "unk.def").open("x", encoding="utf-8") as out:
         for row in csv.reader(f):
-            print(",".join([*row[:4], "UNK", "*", "*", "*", "*", "*", "*", "*"]), file=out)
+            pos = (features("NUM.CARD", "WORD") if tag_numbers and row[0] == "NUMERIC"
+                   else ("UNK", "*", "*", "*"))
+            print(",".join([*row[:4], *pos, "*", "*", "*", "*"]), file=out)
     return counts
 
 
@@ -148,14 +151,14 @@ def validate_generation(seed, learned):
 
 
 def train(source, annotations, records, out, cost, base_csv=None, *,
-          balance_punctuation=False, punctuation_train=None):
+          balance_punctuation=False, punctuation_train=None, aligned=False):
     sentences = list(complete_sentences(read_rows(annotations), source.rows.values()))
     return fit(source, sentences, records, out, cost, base_csv,
-               balance_punctuation=balance_punctuation, punctuation_train=punctuation_train)
+               balance_punctuation=balance_punctuation, punctuation_train=punctuation_train, aligned=aligned)
 
 
 def fit(source, sentences, records, out, cost, base_csv=None, *,
-        balance_punctuation=False, punctuation_train=None):
+        balance_punctuation=False, punctuation_train=None, aligned=False):
     """Fit already checked sentences. Only parallel.py intentionally repeats families."""
     if not math.isfinite(cost) or cost <= 0:
         raise ValueError("Cost must be finite and positive")
@@ -163,13 +166,22 @@ def fit(source, sentences, records, out, cost, base_csv=None, *,
         raise ValueError("No complete training sentences")
     fragments, metadata = supplement(punctuation_train)
     training = [*sentences, *fragments]
+    tag_numbers = False
+    if aligned:
+        tags, punctuation = candidates(training, records)
+        extra, stats = align(punctuation_train, source, sentences, tags, punctuation)
+        training.extend(extra)
+        numbers = stats["digit_upos"]
+        tag_numbers = numbers["NUM"] * 2 > sum(numbers.values())
+        metadata.update(stats, tag_numbers=tag_numbers)
     out.mkdir(parents=True, exist_ok=False)
     seed, learned = out / "seed", out / "learned"
     seed.mkdir()
     learned.mkdir()
     write_corpus(out / "train.txt", training)
     prior = symbol_cost(ROOT / "unk.def") if balance_punctuation else -400
-    counts = write_seed(seed, source, training, records, base_csv, punctuation_cost=prior)
+    counts = write_seed(seed, source, training, records, base_csv,
+                        punctuation_cost=prior, tag_numbers=tag_numbers)
     compile_dictionary(out, "seed")
     log = run(out, "train", ["mecab-cost-train", "-d", "seed", "-p", "1", "-c", str(cost),
                              "train.txt", "model"])
@@ -194,6 +206,7 @@ if __name__ == "__main__":
     p.add_argument("--balance-punctuation", action="store_true",
                    help="give observed punctuation the same prior as unknown SYMBOL nodes")
     p.add_argument("--punctuation-train", type=Path, nargs="+", help="GSD train view(s) for punctuation")
+    p.add_argument("--aligned", action="store_true", help="also learn from unique lexical matches in both views")
     p.add_argument("--base-csv", type=Path, help="untagged dictionary with alternative reading costs")
     p.add_argument("--answers", type=Path, help="also include validated lexical candidates (JSONL or JSONL.gz)")
     p.add_argument("--scope", choices=("pilot", "available", "all"), default="pilot",
@@ -205,7 +218,8 @@ if __name__ == "__main__":
         from pos.expand import scoped_answers
         records = scoped_answers(args.answers, source, args.scope)
     stats = train(source, args.annotations, records, args.out, args.cost, args.base_csv,
-                  balance_punctuation=args.balance_punctuation, punctuation_train=args.punctuation_train)
+                  balance_punctuation=args.balance_punctuation, punctuation_train=args.punctuation_train,
+                  aligned=args.aligned)
     if args.answers:
         stats["pilot_sha256" if args.scope == "pilot" else "answers_sha256"] = sha256(args.answers)
     (args.out / "report.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
