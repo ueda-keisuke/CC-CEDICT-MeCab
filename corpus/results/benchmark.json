@@ -1,0 +1,110 @@
+{
+  "evaluation_sha256": "56295f109920e8ef47f701b5d9668187ce0b587a3bf60e998a41a4dc8d6adfc2",
+  "system": "Darwin",
+  "os_release": "27.3.0",
+  "machine": "arm64",
+  "mecab": "mecab of 0.996",
+  "mecab_sha256": "d80be9f2798dd30424c01b7aa8085c0f30b6d6efd6d9b555d26fdccc14c2b419",
+  "workload": {
+    "views": {
+      "gsd": 496,
+      "gsdsimp": 496,
+      "pud": 1000
+    },
+    "repetitions": 26,
+    "sentences": 51792,
+    "characters": 1914900
+  },
+  "results": {
+    "original": {
+      "trials": [
+        {
+          "elapsed_ns": 332982209,
+          "peak_rss_bytes": 12353536
+        },
+        {
+          "elapsed_ns": 347003250,
+          "peak_rss_bytes": 12353536
+        },
+        {
+          "elapsed_ns": 321997459,
+          "peak_rss_bytes": 12353536
+        },
+        {
+          "elapsed_ns": 319058166,
+          "peak_rss_bytes": 12369920
+        },
+        {
+          "elapsed_ns": 319215292,
+          "peak_rss_bytes": 12369920
+        },
+        {
+          "elapsed_ns": 320963958,
+          "peak_rss_bytes": 12353536
+        }
+      ],
+      "median_chars_per_second": 5956500,
+      "median_peak_rss_bytes": 12353536.0
+    },
+    "short": {
+      "trials": [
+        {
+          "elapsed_ns": 334364583,
+          "peak_rss_bytes": 13746176
+        },
+        {
+          "elapsed_ns": 331189042,
+          "peak_rss_bytes": 13746176
+        },
+        {
+          "elapsed_ns": 333357667,
+          "peak_rss_bytes": 13746176
+        },
+        {
+          "elapsed_ns": 344689125,
+          "peak_rss_bytes": 13746176
+        },
+        {
+          "elapsed_ns": 341236667,
+          "peak_rss_bytes": 13746176
+        },
+        {
+          "elapsed_ns": 332365667,
+          "peak_rss_bytes": 13746176
+        }
+      ],
+      "median_chars_per_second": 5735618,
+      "median_peak_rss_bytes": 13746176.0
+    },
+    "qwen4": {
+      "trials": [
+        {
+          "elapsed_ns": 395470042,
+          "peak_rss_bytes": 57933824
+        },
+        {
+          "elapsed_ns": 399191708,
+          "peak_rss_bytes": 57950208
+        },
+        {
+          "elapsed_ns": 397012250,
+          "peak_rss_bytes": 57933824
+        },
+        {
+          "elapsed_ns": 399310292,
+          "peak_rss_bytes": 57933824
+        },
+        {
+          "elapsed_ns": 402128042,
+          "peak_rss_bytes": 57933824
+        },
+        {
+          "elapsed_ns": 386746750,
+          "peak_rss_bytes": 57950208
+        }
+      ],
+      "median_chars_per_second": 4810074,
+      "median_peak_rss_bytes": 57933824.0
+    }
+  }
+}

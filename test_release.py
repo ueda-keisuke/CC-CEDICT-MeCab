@@ -1,0 +1,133 @@
+"""Check the published files together without model weights, training data or binaries."""
+
+import hashlib
+import json
+import shutil
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from corpus.assess import unpack
+from corpus.bundle import ROOT, SOURCES, check_inputs
+from corpus.polyphones import blocks, nodes
+from corpus.preferences import CUES, FORMS
+from corpus.prepare import sha256
+from corpus.train import compile_dictionary
+from pos.expand import raw_answers
+from pos.pilot import unique_fields
+from pos.segments import analyze
+from pos.source import Source
+
+BASE = ROOT / "pos/results"
+REPORTS = ROOT / "corpus/results"
+
+
+def report(path):
+    return json.loads(path.read_bytes(), object_pairs_hook=unique_fields)
+
+
+class PublishedDictionaryTest(unittest.TestCase):
+    def test_one_saved_response_per_source_entry(self):
+        source = Source.bundled()
+        # raw_answers rejects duplicates as well as malformed or missing IDs.
+        answered = {key for key, _ in raw_answers(BASE / "paired.jsonl.gz")}
+        self.assertEqual(answered, set(source.rows))
+        totals = report(BASE / "receipts.json")["totals"]
+        self.assertEqual(len(answered), totals["verified"])
+        self.assertEqual(sum(t == s for t, s, *_ in source.rows.values()), totals["same_spelling"])
+        self.assertEqual(totals["lexical_parts"] + totals["editorial_parts_sent"]
+                         + totals["editorial_parts_preclassified"],
+                         report(BASE / "full.json")["coverage"]["source_parts"])
+
+    def test_lexical_run_and_training_match_the_archive(self):
+        full = report(BASE / "full.json")
+        receipt = report(BASE / "receipts.json")
+        bundle = report(REPORTS / "bundle.json")
+        calibration = report(REPORTS / "calibration.json")
+        units = report(REPORTS / "units.json")
+        revisions = report(REPORTS / "revisions.json")
+        self.assertEqual(full["unavailable"], 0)
+        self.assertTrue(receipt["complete"])
+        self.assertEqual(receipt["totals"]["verified"], bundle["csv"]["originals"])
+        self.assertEqual(receipt["source_entries"], full["coverage"]["entries"])
+        self.assertEqual(receipt["totals"]["same_spelling"], bundle["csv"]["identical_spelling"])
+        self.assertEqual(receipt["totals"]["distinct_spellings"], bundle["csv"]["distinct_spellings"])
+        for data in [receipt, full, bundle]:
+            self.assertEqual(data["answers_sha256"], sha256(BASE / "paired.jsonl.gz"))
+        self.assertEqual(bundle["lexicon"]["coverage"], full["coverage"])
+        self.assertEqual(bundle["source_sha256"], sha256(ROOT / "cedict_ts.u8"))
+        self.assertEqual(bundle["annotations_sha256"], revisions["annotations_sha256"])
+        check_inputs(calibration, units, bundle)
+        self.assertEqual(calibration["scope"], "all")
+        self.assertEqual(calibration["preferences"]["example_sha256"], sha256(CUES))
+        self.assertEqual(calibration["preferences"]["form_sha256"], sha256(FORMS))
+        training = bundle["training"]
+        self.assertEqual(training["study_sha256"], sha256(REPORTS / "calibration.json"))
+        self.assertEqual(training["unit_sha256"], sha256(REPORTS / "units.json"))
+        self.assertEqual(training["context_sha256"], sha256(CUES.parent / "lexical.tsv"))
+        self.assertEqual(units["csv_sha256"], bundle["source_files"]["cedict.csv"])
+
+    def test_dictionary_sources_and_test_results_are_for_the_same_release(self):
+        archive = BASE / "qwen4.zip"
+        evaluation = REPORTS / "evaluation.json"
+        bundle = report(REPORTS / "bundle.json")
+        digest = sha256(archive)
+        self.assertEqual(bundle.pop("archive_sha256"), digest)
+        self.assertEqual(report(evaluation)["inputs"]["archive_sha256"], digest)
+        self.assertEqual(report(REPORTS / "benchmark.json")["evaluation_sha256"], sha256(evaluation))
+        with zipfile.ZipFile(archive) as z:
+            self.assertCountEqual(z.namelist(), [*SOURCES, "LICENSE", "NOTICE.txt", "manifest.json"])
+            self.assertEqual(json.loads(z.read("manifest.json"), object_pairs_hook=unique_fields), bundle)
+            self.assertEqual(z.read("LICENSE"), (ROOT / "LICENSE").read_bytes())
+            for name in SOURCES:
+                h = hashlib.sha256()
+                with z.open(name) as f:
+                    while chunk := f.read(1 << 20):
+                        h.update(chunk)
+                self.assertEqual(h.hexdigest(), bundle["source_files"][name], name)
+
+    @unittest.skipUnless(shutil.which("mecab") and shutil.which("mecab-dict-index"), "needs MeCab")
+    def test_decode_published_sources_without_any_training_corpus(self):
+        sentences = [
+            "我 在 北京 大學 學習 中文 。", "研究 生命 的 起源 。", "守株待兔",
+            "你 喜欢 哪 种 花 ？", "我 喜歡 種花 。", "我 要 这个 。", "这 个 城市 的 总 人口 很 多",
+            "我 只 要 一 碗 面 。", "只要 你 同意 就 行 。", "我 看 到 了 畫 中 的 山 。",
+            "我 從 化州 來 。", "我 到 了 三亞 。", "到 了 九江 以後 。",
+            "她 在 紐約 州 工作 。", "紐約 州立 大學", "這 是 性命攸關 的 事 。",
+            "水 不可或缺 。", "我 得 了 九十 分 。", "他 十分 滿意 。",
+            "這 道 題 有 十 分 。", "我 等 了 十 分钟 。", "他 剛 到 這裡 有點 水土不服 。",
+        ]
+        marks = "。！？!?"
+        sentences.extend(f"这 道 题 有 十 分 {p}" for p in marks)
+        for n in "二三四五六七八九":
+            sentences.extend([f"他 得 了 {n}十 分 。", f"我 等 了 {n}十 分鐘 。"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "qwen"
+            path.mkdir()
+            unpack(BASE / "qwen4.zip", path)
+            compile_dictionary(path.parent, path.name)
+            expected = [s.split() for s in sentences]
+            self.assertEqual(analyze(path, expected), expected)
+            for mark, analysis in zip(marks, blocks(path, [(p,) for p in marks]), strict=True):
+                [(a, b, fields)] = nodes(mark, analysis)
+                self.assertEqual((a, b, fields.split(",")[0]), (0, 1, "PUNCT"))
+            # State suffix examples once caused 广州 to split before 工作 and 读书.
+            source = Source.bundled()
+            cities = sorted({word[:-1] for t, s, pin, _ in source.rows.values()
+                             if len(t) == 3 and t.endswith("州市")
+                             and (t[:-1], s[:-1], pin.rsplit(" ", 1)[0]) in source.ids
+                             for word in (t, s)})
+            self.assertIn("蘇州", cities)
+            self.assertIn("苏州", cities)
+            for end in ["工作", "读书", "讀書"]:
+                probes = [["他", "在", city, end] for city in cities]
+                self.assertEqual(analyze(path, probes), probes)
+            texts = ["飲食觀", "你喜欢哪种花？", "我喜歡種花。", "我吃了一碗面。",
+                     "她写了三行字。", "今天去也行。"]
+            targets = [("觀", "guan1", "觀"), ("种", "zhong3", "種"),
+                       ("種花", "zhong4 hua1", "種花"), ("面", "mian4", "麵"),
+                       ("行", "hang2", "行"), ("行", "xing2", "行")]
+            for text, target, analysis in zip(texts, targets, blocks(path, [(s,) for s in texts]), strict=True):
+                tokens = [(text[a:b], *fields.split(",", 6)[4:6]) for a, b, fields in nodes(text, analysis)]
+                self.assertIn(target, tokens)

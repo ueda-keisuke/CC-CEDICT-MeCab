@@ -1,0 +1,2153 @@
+{
+  "inputs": {
+    "split": "test",
+    "original_git": "61e2794c475313adf241b739fcde8acb4520c1ea",
+    "archive_sha256": "fb98aa57274452fd81f362b04388d7d463c791273269da3c1e3ba298be475719",
+    "short_sha256": {
+      "cedict.csv": "717ae9b241a1b67387c0c049965d7c7e1d710566f883f2cfc6ac49d58cd0d51c",
+      "matrix.def": "8c0339dfd91668af28e086675e1fb021274af89dd32b5e97bd354f36207cb93f",
+      "unk.def": "82605d1696ba9044a2e31e0398c884644fa0d06755e075a2e2b40cbb6476a5de",
+      "char.def": "5f4d9b9dccccde90195c588daa6c741635f713704f3ab369c4b32968b097d9aa",
+      "dicrc": "fc6bca349126b30ee48bc81894c45a158348870fc4c2c4661eda8dbea0919be6"
+    },
+    "evaluation_sha256": {
+      "zh_gsd-ud-test.conllu": "0ec6919aa6250a754f623ba4ac456879385f9f2c8a217dc40a3ae5653ac14cbb",
+      "zh_gsdsimp-ud-test.conllu": "5af5c5b74afb334f2d4f6e95e32764a22569c809726edaa2be59761616452f0b",
+      "zh_pud-ud-test.conllu": "38ad4f76224567a275f3492a87a9b7ed91690b8f0959ee4eabac0ae022d6cf41",
+      "test.sent": "c34e2073b0c7e468b92903b021a7d42bacc87f88ea6c06863e9fa5cdfd727cbe",
+      "test.lb": "1101ba8bb0842b4fe273690c4c1899cdaf656ee1d79ebba4fb8dc10fbcc598f8"
+    },
+    "diagnostic_sha256": {
+      "contrasts.tsv": "07b4378c993ef1df8d28f35f989931f112bf4ce4481acfdd50d30a6705a76d43",
+      "short.txt": "d396e9197455e5db00d943dc944d75b7d4202e7cacfb05f8d0bf5a2209f5c4bd",
+      "forms-dev.tsv": "7bfcd649119dedb270e1ce7a3dd9ef2af334e7a343e6208040dca26d9028194f",
+      "boundaries-dev.txt": "0076ffeffc24934bf31ac98e8d2db9d1625e19526701bbe8d3c28ddf8f6dda51",
+      "dev.txt": "e4fe767440f0f78dbab2a11aeb38c5958886714ec6b2924b10254e41ed2db1d5",
+      "homographs-dev.txt": "e7ca4806f31e0559ad671f3de8a81ff1683047f6b9043d1650cf9ca31d7147d1",
+      "links-dev.txt": "57b49e733b673219414c019a24a49b10640ef6779631bb2eb36c49f1e460e869",
+      "neighbors-dev.txt": "a19d435d0915250b33afd38b75a6a0537fa9bfbfd767c430f58804fd549086a6",
+      "overlap-dev.txt": "85fb82eaec07dd3343b4c1934b27fbdb687b0fb3231c7482607ca01f310cc8c2",
+      "short-dev.txt": "848adf710b4ecdcefe4b921444e25bf24e2c19fdef9995f64be92192d3372442",
+      "whole-dev.txt": "a4129c300d1aa7bd536afddebeb1d9e82283f912e061f47619c2901d2543c1eb"
+    }
+  },
+  "excluded": {
+    "gsd": [
+      "zhgsd/test49",
+      "zhgsd/test116",
+      "zhgsd/test140",
+      "zhgsd/test361"
+    ],
+    "cpp": [
+      57,
+      75,
+      98,
+      126,
+      130,
+      131,
+      139,
+      149,
+      184,
+      186,
+      194,
+      209,
+      224,
+      228,
+      263,
+      271,
+      287,
+      289,
+      297,
+      318,
+      325,
+      367,
+      424,
+      456,
+      464,
+      469,
+      476,
+      492,
+      515,
+      522,
+      533,
+      649,
+      661,
+      691,
+      698,
+      702,
+      709,
+      767,
+      775,
+      784,
+      815,
+      838,
+      840,
+      879,
+      897,
+      972,
+      1071,
+      1095,
+      1110,
+      1122,
+      1141,
+      1155,
+      1195,
+      1210,
+      1211,
+      1221,
+      1247,
+      1248,
+      1257,
+      1299,
+      1328,
+      1336,
+      1353,
+      1382,
+      1392,
+      1420,
+      1427,
+      1436,
+      1443,
+      1462,
+      1468,
+      1480,
+      1483,
+      1486,
+      1501,
+      1524,
+      1560,
+      1675,
+      1698,
+      1733,
+      1734,
+      1740,
+      1747,
+      1755,
+      1763,
+      1775,
+      1796,
+      1814,
+      1843,
+      1866,
+      1892,
+      1913,
+      1916,
+      1934,
+      1988,
+      1997,
+      2003,
+      2007,
+      2036,
+      2051,
+      2083,
+      2091,
+      2097,
+      2120,
+      2126,
+      2127,
+      2163,
+      2172,
+      2251,
+      2267,
+      2280,
+      2307,
+      2337,
+      2345,
+      2358,
+      2401,
+      2407,
+      2435,
+      2443,
+      2444,
+      2458,
+      2513,
+      2526,
+      2541,
+      2544,
+      2608,
+      2634,
+      2666,
+      2703,
+      2715,
+      2774,
+      2781,
+      2821,
+      2831,
+      2847,
+      2867,
+      2873,
+      2879,
+      2909,
+      2949,
+      2950,
+      2959,
+      2974,
+      2989,
+      2990,
+      3004,
+      3068,
+      3108,
+      3110,
+      3117,
+      3133,
+      3289,
+      3302,
+      3303,
+      3309,
+      3312,
+      3382,
+      3405,
+      3410,
+      3421,
+      3446,
+      3499,
+      3503,
+      3531,
+      3569,
+      3589,
+      3590,
+      3622,
+      3689,
+      3695,
+      3700,
+      3715,
+      3726,
+      3727,
+      3733,
+      3747,
+      3754,
+      3758,
+      3763,
+      3772,
+      3801,
+      3837,
+      3842,
+      3853,
+      3877,
+      3898,
+      3903,
+      3905,
+      3937,
+      3944,
+      3958,
+      3959,
+      3961,
+      3966,
+      3973,
+      4049,
+      4087,
+      4088,
+      4092,
+      4096,
+      4106,
+      4111,
+      4114,
+      4132,
+      4164,
+      4200,
+      4204,
+      4210,
+      4225,
+      4227,
+      4288,
+      4294,
+      4308,
+      4314,
+      4315,
+      4318,
+      4346,
+      4357,
+      4384,
+      4393,
+      4426,
+      4457,
+      4501,
+      4512,
+      4513,
+      4543,
+      4550,
+      4579,
+      4594,
+      4604,
+      4635,
+      4684,
+      4713,
+      4751,
+      4763,
+      4765,
+      4766,
+      4767,
+      4771,
+      4772,
+      4775,
+      4795,
+      4797,
+      4808,
+      4809,
+      4812,
+      4820,
+      4836,
+      4888,
+      4893,
+      4921,
+      4927,
+      5019,
+      5027,
+      5053,
+      5076,
+      5087,
+      5126,
+      5132,
+      5137,
+      5149,
+      5160,
+      5163,
+      5164,
+      5166,
+      5168,
+      5169,
+      5171,
+      5172,
+      5173,
+      5182,
+      5213,
+      5216,
+      5247,
+      5249,
+      5332,
+      5365,
+      5398,
+      5405,
+      5425,
+      5466,
+      5490,
+      5508,
+      5517,
+      5535,
+      5540,
+      5553,
+      5560,
+      5563,
+      5568,
+      5571,
+      5586,
+      5599,
+      5606,
+      5607,
+      5610,
+      5614,
+      5619,
+      5624,
+      5626,
+      5638,
+      5652,
+      5654,
+      5692,
+      5708,
+      5712,
+      5713,
+      5720,
+      5728,
+      5745,
+      5752,
+      5767,
+      5782,
+      5792,
+      5801,
+      5806,
+      5815,
+      5818,
+      5826,
+      5831,
+      5849,
+      5852,
+      5856,
+      5857,
+      5862,
+      5917,
+      5968,
+      5975,
+      5984,
+      6042,
+      6059,
+      6071,
+      6080,
+      6086,
+      6105,
+      6107,
+      6120,
+      6129,
+      6136,
+      6152,
+      6157,
+      6171,
+      6201,
+      6205,
+      6226,
+      6280,
+      6311,
+      6353,
+      6355,
+      6369,
+      6379,
+      6421,
+      6468,
+      6469,
+      6477,
+      6486,
+      6508,
+      6525,
+      6529,
+      6534,
+      6536,
+      6537,
+      6538,
+      6542,
+      6543,
+      6549,
+      6552,
+      6553,
+      6555,
+      6564,
+      6568,
+      6570,
+      6578,
+      6580,
+      6590,
+      6601,
+      6633,
+      6668,
+      6677,
+      6696,
+      6697,
+      6700,
+      6704,
+      6706,
+      6708,
+      6710,
+      6711,
+      6712,
+      6715,
+      6716,
+      6718,
+      6723,
+      6738,
+      6750,
+      6753,
+      6755,
+      6762,
+      6802,
+      6804,
+      6806,
+      6824,
+      6832,
+      6836,
+      6855,
+      6865,
+      6871,
+      6872,
+      6879,
+      6892,
+      6893,
+      6899,
+      6900,
+      6906,
+      6913,
+      6916,
+      6928,
+      6932,
+      6966,
+      6971,
+      6973,
+      6981,
+      6994,
+      6998,
+      7013,
+      7014,
+      7018,
+      7021,
+      7024,
+      7055,
+      7058,
+      7062,
+      7105,
+      7131,
+      7148,
+      7162,
+      7166,
+      7168,
+      7186,
+      7190,
+      7197,
+      7201,
+      7207,
+      7227,
+      7232,
+      7233,
+      7240,
+      7263,
+      7266,
+      7290,
+      7305,
+      7307,
+      7311,
+      7343,
+      7354,
+      7372,
+      7375,
+      7390,
+      7400,
+      7420,
+      7424,
+      7429,
+      7431,
+      7432,
+      7433,
+      7452,
+      7455,
+      7457,
+      7463,
+      7464,
+      7465,
+      7466,
+      7468,
+      7480,
+      7519,
+      7522,
+      7524,
+      7527,
+      7569,
+      7576,
+      7588,
+      7597,
+      7599,
+      7602,
+      7605,
+      7608,
+      7619,
+      7621,
+      7626,
+      7629,
+      7630,
+      7632,
+      7634,
+      7636,
+      7643,
+      7650,
+      7651,
+      7661,
+      7685,
+      7688,
+      7703,
+      7711,
+      7758,
+      7761,
+      7762,
+      7769,
+      7773,
+      7775,
+      7776,
+      7780,
+      7791,
+      7795,
+      7797,
+      7805,
+      7825,
+      7861,
+      7888,
+      7891,
+      7897,
+      7908,
+      7910,
+      7912,
+      7938,
+      7945,
+      7956,
+      7993,
+      8009,
+      8017,
+      8036,
+      8050,
+      8060,
+      8061,
+      8064,
+      8065,
+      8079,
+      8082,
+      8095,
+      8098,
+      8103,
+      8106,
+      8109,
+      8110,
+      8117,
+      8120,
+      8122,
+      8125,
+      8130,
+      8131,
+      8136,
+      8141,
+      8162,
+      8167,
+      8169,
+      8181,
+      8209,
+      8214,
+      8215,
+      8221,
+      8223,
+      8224,
+      8225,
+      8229,
+      8232,
+      8238,
+      8261,
+      8271,
+      8295,
+      8329,
+      8330,
+      8345,
+      8353,
+      8355,
+      8358,
+      8359,
+      8362,
+      8376,
+      8406,
+      8414,
+      8428,
+      8435,
+      8495,
+      8518,
+      8526,
+      8527,
+      8528,
+      8532,
+      8533,
+      8539,
+      8555,
+      8561,
+      8568,
+      8574,
+      8583,
+      8586,
+      8606,
+      8609,
+      8610,
+      8614,
+      8641,
+      8643,
+      8644,
+      8645,
+      8647,
+      8650,
+      8651,
+      8652,
+      8654,
+      8655,
+      8658,
+      8660,
+      8661,
+      8668,
+      8669,
+      8673,
+      8691,
+      8726,
+      8732,
+      8737,
+      8738,
+      8739,
+      8747,
+      8748,
+      8753,
+      8754,
+      8755,
+      8756,
+      8760,
+      8762,
+      8763,
+      8774,
+      8777,
+      8782,
+      8788,
+      8791,
+      8799,
+      8806,
+      8811,
+      8818,
+      8823,
+      8826,
+      8834,
+      8843,
+      8848,
+      8861,
+      8862,
+      8864,
+      8873,
+      8899,
+      8917,
+      8924,
+      8927,
+      8930,
+      8933,
+      8935,
+      8936,
+      8937,
+      8938,
+      8940,
+      8947,
+      8964,
+      8987,
+      8990,
+      8996,
+      8999,
+      9003,
+      9007,
+      9008,
+      9013,
+      9041,
+      9047,
+      9075,
+      9083,
+      9085,
+      9086,
+      9087,
+      9088,
+      9091,
+      9092,
+      9098,
+      9101,
+      9102,
+      9103,
+      9104,
+      9105,
+      9109,
+      9133,
+      9136,
+      9138,
+      9142,
+      9144,
+      9149,
+      9150,
+      9155,
+      9156,
+      9176,
+      9182,
+      9185,
+      9188,
+      9189,
+      9190,
+      9202,
+      9212,
+      9214,
+      9215,
+      9232,
+      9255,
+      9257,
+      9260,
+      9275,
+      9282,
+      9290,
+      9291,
+      9303,
+      9304,
+      9339,
+      9341,
+      9345,
+      9352,
+      9371,
+      9372,
+      9375,
+      9377,
+      9408,
+      9412,
+      9418,
+      9421,
+      9424,
+      9434,
+      9438,
+      9457,
+      9459,
+      9461,
+      9462,
+      9470,
+      9471,
+      9475,
+      9480,
+      9511,
+      9512,
+      9531,
+      9537,
+      9541,
+      9547,
+      9550,
+      9558,
+      9559,
+      9588,
+      9608,
+      9632,
+      9647,
+      9648,
+      9651,
+      9664,
+      9667,
+      9672,
+      9684,
+      9687,
+      9688,
+      9690,
+      9692,
+      9695,
+      9702,
+      9711,
+      9714,
+      9721,
+      9726,
+      9743,
+      9750,
+      9757,
+      9762,
+      9765,
+      9768,
+      9769,
+      9771,
+      9772,
+      9788,
+      9797,
+      9803,
+      9807,
+      9809,
+      9810,
+      9815,
+      9817,
+      9821,
+      9826,
+      9831,
+      9834,
+      9842,
+      9843,
+      9846,
+      9847,
+      9853,
+      9859,
+      9865,
+      9867,
+      9869,
+      9871,
+      9887,
+      9896,
+      9900,
+      9902,
+      9903,
+      9908,
+      9909,
+      9911,
+      9920,
+      9930,
+      9932,
+      9937,
+      9940,
+      9941,
+      9960,
+      9962,
+      9968,
+      9969,
+      9972,
+      9973,
+      9975,
+      9976,
+      9977,
+      9980,
+      9995,
+      10002,
+      10003,
+      10004,
+      10005,
+      10006,
+      10007,
+      10008,
+      10009,
+      10010,
+      10012,
+      10013,
+      10015,
+      10026,
+      10027,
+      10028,
+      10034,
+      10040,
+      10041,
+      10045,
+      10046,
+      10052,
+      10057,
+      10058,
+      10061,
+      10062,
+      10064,
+      10070,
+      10075,
+      10076,
+      10077,
+      10078,
+      10079,
+      10089,
+      10091,
+      10096,
+      10102,
+      10110,
+      10111,
+      10114,
+      10126,
+      10127,
+      10130,
+      10132,
+      10133,
+      10138,
+      10139,
+      10143,
+      10144,
+      10145,
+      10147,
+      10151,
+      10152,
+      10160,
+      10163,
+      10166,
+      10170,
+      10173,
+      10177,
+      10178,
+      10182,
+      10184,
+      10186,
+      10193,
+      10200,
+      10205,
+      10211,
+      10212,
+      10214,
+      10216,
+      10217,
+      10221,
+      10228,
+      10229,
+      10232,
+      10235,
+      10252,
+      10253
+    ],
+    "pud": []
+  },
+  "binary_bytes": {
+    "original": 26045589,
+    "short": 29020512,
+    "qwen4": 83046832
+  },
+  "segmentation": {
+    "gsd": {
+      "original": {
+        "sentences": 496,
+        "exact": 30,
+        "reference": 11939,
+        "predicted": 12016,
+        "correct": 9325,
+        "precision": 0.7760486018641811,
+        "recall": 0.7810536895887428,
+        "f1": 0.778543101648925,
+        "oov": {
+          "count": 1145,
+          "matched": 387,
+          "recall": 0.33799126637554583
+        }
+      },
+      "short": {
+        "sentences": 496,
+        "exact": 47,
+        "reference": 11939,
+        "predicted": 12234,
+        "correct": 9859,
+        "precision": 0.8058688899787477,
+        "recall": 0.8257810536895888,
+        "f1": 0.8157034708145452,
+        "oov": {
+          "count": 1145,
+          "matched": 387,
+          "recall": 0.33799126637554583
+        }
+      },
+      "qwen4": {
+        "sentences": 496,
+        "exact": 63,
+        "reference": 11939,
+        "predicted": 12445,
+        "correct": 10294,
+        "precision": 0.827159501807955,
+        "recall": 0.8622162660189295,
+        "f1": 0.8443241469816273,
+        "oov": {
+          "count": 1145,
+          "matched": 387,
+          "recall": 0.33799126637554583
+        },
+        "upos": {
+          "counts": {
+            "sentences": 496,
+            "gold": 11939,
+            "predicted": 12445,
+            "tag_in_lexicon": 9239,
+            "same_span": 10294,
+            "nonpunct_span": 8620,
+            "same_span_and_tag": 8457,
+            "gold_punctuation": 1679,
+            "registered_punctuation": 1670,
+            "correct_punctuation": 1665,
+            "correct_registered_punctuation": 1665,
+            "exact_segmentation": 63,
+            "exact_labeled": 8
+          },
+          "segmentation_f1": 0.8443241469816273,
+          "labeled_f1": 0.6936515748031497,
+          "tag_recall": 0.7083507831476673,
+          "tag_precision": 0.6795500200883889,
+          "accuracy_on_aligned": 0.8215465319603653,
+          "nonpunct_span_recall": 0.8401559454191033,
+          "nonpunct_labeled_recall": 0.6619883040935672,
+          "top_aligned_errors": [
+            {
+              "reference": "PART",
+              "prediction": "NOUN",
+              "count": 341
+            },
+            {
+              "reference": "SCONJ",
+              "prediction": "PART",
+              "count": 252
+            },
+            {
+              "reference": "VERB",
+              "prediction": "NOUN",
+              "count": 133
+            },
+            {
+              "reference": "NOUN",
+              "prediction": "VERB",
+              "count": 125
+            },
+            {
+              "reference": "VERB",
+              "prediction": "ADP",
+              "count": 90
+            },
+            {
+              "reference": "SCONJ",
+              "prediction": "ADV",
+              "count": 81
+            },
+            {
+              "reference": "ADP",
+              "prediction": "NOUN",
+              "count": 62
+            },
+            {
+              "reference": "NOUN",
+              "prediction": "ADJ",
+              "count": 54
+            },
+            {
+              "reference": "PROPN",
+              "prediction": "NOUN",
+              "count": 52
+            },
+            {
+              "reference": "VERB",
+              "prediction": "AUX",
+              "count": 40
+            },
+            {
+              "reference": "PART",
+              "prediction": "VERB",
+              "count": 38
+            },
+            {
+              "reference": "VERB",
+              "prediction": "ADJ",
+              "count": 30
+            }
+          ]
+        }
+      },
+      "change_from_original": {
+        "changed": 328,
+        "with_losses": 67,
+        "lost": 107,
+        "gained": 1076,
+        "f1_interval": [
+          0.058051906927343855,
+          0.07329335863032993
+        ]
+      },
+      "change_from_short": {
+        "changed": 196,
+        "with_losses": 35,
+        "lost": 54,
+        "gained": 489,
+        "f1_interval": [
+          0.02383012996151901,
+          0.033271970650606386
+        ]
+      }
+    },
+    "gsdsimp": {
+      "original": {
+        "sentences": 496,
+        "exact": 33,
+        "reference": 11939,
+        "predicted": 11990,
+        "correct": 9330,
+        "precision": 0.7781484570475397,
+        "recall": 0.7814724851327581,
+        "f1": 0.7798069288311255,
+        "oov": {
+          "count": 1122,
+          "matched": 384,
+          "recall": 0.3422459893048128
+        }
+      },
+      "short": {
+        "sentences": 496,
+        "exact": 48,
+        "reference": 11939,
+        "predicted": 12209,
+        "correct": 9856,
+        "precision": 0.8072733229584732,
+        "recall": 0.8255297763631795,
+        "f1": 0.8162994864999171,
+        "oov": {
+          "count": 1122,
+          "matched": 384,
+          "recall": 0.3422459893048128
+        }
+      },
+      "qwen4": {
+        "sentences": 496,
+        "exact": 65,
+        "reference": 11939,
+        "predicted": 12427,
+        "correct": 10304,
+        "precision": 0.8291623078780076,
+        "recall": 0.8630538571069604,
+        "f1": 0.8457686940819175,
+        "oov": {
+          "count": 1122,
+          "matched": 384,
+          "recall": 0.3422459893048128
+        },
+        "upos": {
+          "counts": {
+            "sentences": 496,
+            "gold": 11939,
+            "predicted": 12427,
+            "tag_in_lexicon": 9310,
+            "same_span": 10304,
+            "nonpunct_span": 8627,
+            "same_span_and_tag": 8469,
+            "gold_punctuation": 1682,
+            "registered_punctuation": 1670,
+            "correct_punctuation": 1665,
+            "correct_registered_punctuation": 1665,
+            "exact_segmentation": 65,
+            "exact_labeled": 10
+          },
+          "segmentation_f1": 0.8457686940819175,
+          "labeled_f1": 0.6951489780842157,
+          "tag_recall": 0.7093558924533043,
+          "tag_precision": 0.6814999597650278,
+          "accuracy_on_aligned": 0.8219138198757764,
+          "nonpunct_span_recall": 0.8410841376620845,
+          "nonpunct_labeled_recall": 0.6633518572682071,
+          "top_aligned_errors": [
+            {
+              "reference": "PART",
+              "prediction": "NOUN",
+              "count": 341
+            },
+            {
+              "reference": "SCONJ",
+              "prediction": "PART",
+              "count": 252
+            },
+            {
+              "reference": "VERB",
+              "prediction": "NOUN",
+              "count": 132
+            },
+            {
+              "reference": "NOUN",
+              "prediction": "VERB",
+              "count": 125
+            },
+            {
+              "reference": "VERB",
+              "prediction": "ADP",
+              "count": 90
+            },
+            {
+              "reference": "SCONJ",
+              "prediction": "ADV",
+              "count": 81
+            },
+            {
+              "reference": "ADP",
+              "prediction": "NOUN",
+              "count": 62
+            },
+            {
+              "reference": "NOUN",
+              "prediction": "ADJ",
+              "count": 54
+            },
+            {
+              "reference": "PROPN",
+              "prediction": "NOUN",
+              "count": 52
+            },
+            {
+              "reference": "VERB",
+              "prediction": "AUX",
+              "count": 40
+            },
+            {
+              "reference": "PART",
+              "prediction": "VERB",
+              "count": 37
+            },
+            {
+              "reference": "VERB",
+              "prediction": "ADJ",
+              "count": 30
+            }
+          ]
+        }
+      },
+      "change_from_original": {
+        "changed": 327,
+        "with_losses": 66,
+        "lost": 103,
+        "gained": 1077,
+        "f1_interval": [
+          0.0581439321786853,
+          0.0735787780745284
+        ]
+      },
+      "change_from_short": {
+        "changed": 203,
+        "with_losses": 37,
+        "lost": 57,
+        "gained": 505,
+        "f1_interval": [
+          0.024619635002998796,
+          0.03423898411269066
+        ]
+      }
+    },
+    "pud": {
+      "original": {
+        "sentences": 1000,
+        "exact": 119,
+        "reference": 21415,
+        "predicted": 21839,
+        "correct": 17614,
+        "precision": 0.8065387609322772,
+        "recall": 0.8225075881391548,
+        "f1": 0.8144449068294262,
+        "oov": {
+          "count": 1685,
+          "matched": 422,
+          "recall": 0.25044510385756674
+        }
+      },
+      "short": {
+        "sentences": 1000,
+        "exact": 148,
+        "reference": 21415,
+        "predicted": 22129,
+        "correct": 18067,
+        "precision": 0.8164399656559266,
+        "recall": 0.8436609852906841,
+        "f1": 0.8298273011207055,
+        "oov": {
+          "count": 1685,
+          "matched": 421,
+          "recall": 0.24985163204747773
+        }
+      },
+      "qwen4": {
+        "sentences": 1000,
+        "exact": 179,
+        "reference": 21415,
+        "predicted": 22542,
+        "correct": 18750,
+        "precision": 0.8317806760713335,
+        "recall": 0.8755545178613121,
+        "f1": 0.8531064449348227,
+        "oov": {
+          "count": 1685,
+          "matched": 421,
+          "recall": 0.24985163204747773
+        },
+        "upos": {
+          "counts": {
+            "sentences": 1000,
+            "gold": 21415,
+            "predicted": 22542,
+            "tag_in_lexicon": 18475,
+            "gold_punctuation": 2902,
+            "registered_punctuation": 2827,
+            "same_span": 18750,
+            "nonpunct_span": 15874,
+            "same_span_and_tag": 16418,
+            "correct_punctuation": 2809,
+            "correct_registered_punctuation": 2809,
+            "exact_segmentation": 179,
+            "exact_labeled": 36
+          },
+          "segmentation_f1": 0.8531064449348227,
+          "labeled_f1": 0.747002752690129,
+          "tag_recall": 0.7666588839598413,
+          "tag_precision": 0.7283293407860882,
+          "accuracy_on_aligned": 0.8756266666666667,
+          "nonpunct_span_recall": 0.8574515205531248,
+          "nonpunct_labeled_recall": 0.7351050613082699,
+          "top_aligned_errors": [
+            {
+              "reference": "ADV",
+              "prediction": "SCONJ",
+              "count": 298
+            },
+            {
+              "reference": "VERB",
+              "prediction": "NOUN",
+              "count": 257
+            },
+            {
+              "reference": "NOUN",
+              "prediction": "VERB",
+              "count": 229
+            },
+            {
+              "reference": "VERB",
+              "prediction": "ADP",
+              "count": 161
+            },
+            {
+              "reference": "ADP",
+              "prediction": "NOUN",
+              "count": 145
+            },
+            {
+              "reference": "X",
+              "prediction": "UNK",
+              "count": 110
+            },
+            {
+              "reference": "NOUN",
+              "prediction": "ADJ",
+              "count": 71
+            },
+            {
+              "reference": "PUNCT",
+              "prediction": "UNK",
+              "count": 62
+            },
+            {
+              "reference": "VERB",
+              "prediction": "ADJ",
+              "count": 59
+            },
+            {
+              "reference": "VERB",
+              "prediction": "AUX",
+              "count": 59
+            },
+            {
+              "reference": "ADP",
+              "prediction": "CCONJ",
+              "count": 53
+            },
+            {
+              "reference": "ADV",
+              "prediction": "CCONJ",
+              "count": 52
+            }
+          ]
+        }
+      },
+      "change_from_original": {
+        "changed": 642,
+        "with_losses": 226,
+        "lost": 290,
+        "gained": 1426,
+        "f1_interval": [
+          0.03401407741503093,
+          0.043191426333019534
+        ]
+      },
+      "change_from_short": {
+        "changed": 394,
+        "with_losses": 93,
+        "lost": 119,
+        "gained": 802,
+        "f1_interval": [
+          0.020026812582595754,
+          0.026628217609613314
+        ]
+      }
+    }
+  },
+  "conversion": {
+    "unaligned": 0,
+    "traditional": {
+      "short": {
+        "sentences": 496,
+        "exact": 397,
+        "characters": 19085,
+        "changes": 5204,
+        "correct": 18916,
+        "correct_changes": 5062,
+        "unnecessary_changes": 27
+      },
+      "qwen4": {
+        "sentences": 496,
+        "exact": 403,
+        "characters": 19085,
+        "changes": 5204,
+        "correct": 18921,
+        "correct_changes": 5069,
+        "unnecessary_changes": 29
+      }
+    },
+    "simplified": {
+      "short": {
+        "sentences": 496,
+        "exact": 450,
+        "characters": 19085,
+        "changes": 5204,
+        "correct": 18978,
+        "correct_changes": 5097,
+        "unnecessary_changes": 0
+      },
+      "qwen4": {
+        "sentences": 496,
+        "exact": 450,
+        "characters": 19085,
+        "changes": 5204,
+        "correct": 18978,
+        "correct_changes": 5097,
+        "unnecessary_changes": 0
+      }
+    }
+  },
+  "cpp": {
+    "original": {
+      "correct": {
+        "multi": 5691,
+        "all": 7295,
+        "single": 1604
+      },
+      "targets": {
+        "multi": 5917,
+        "all": 9356,
+        "single": 3439
+      },
+      "accuracy": 0.779713552800342,
+      "unaligned": 1,
+      "gained": 217,
+      "lost": 1443
+    },
+    "short": {
+      "correct": {
+        "multi": 5813,
+        "all": 8521,
+        "single": 2708
+      },
+      "targets": {
+        "multi": 5979,
+        "all": 9356,
+        "single": 3377
+      },
+      "accuracy": 0.9107524583155194,
+      "unaligned": 1,
+      "gained": 0,
+      "lost": 0
+    },
+    "qwen4": {
+      "correct": {
+        "single": 3254,
+        "all": 9040,
+        "multi": 5786
+      },
+      "targets": {
+        "single": 3421,
+        "all": 9356,
+        "multi": 5935
+      },
+      "accuracy": 0.9662248824283882,
+      "unaligned": 1,
+      "gained": 575,
+      "lost": 56
+    }
+  },
+  "development": {
+    "short_units": {
+      "short": {
+        "original": {
+          "sentences": 40,
+          "exact": 18,
+          "reference": 85,
+          "predicted": 60,
+          "correct": 37,
+          "precision": 0.6166666666666667,
+          "recall": 0.43529411764705883,
+          "f1": 0.5103448275862069
+        },
+        "short": {
+          "sentences": 40,
+          "exact": 40,
+          "reference": 85,
+          "predicted": 85,
+          "correct": 85,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "qwen4": {
+          "sentences": 40,
+          "exact": 40,
+          "reference": 85,
+          "predicted": 85,
+          "correct": 85,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "boundaries-dev": {
+        "original": {
+          "sentences": 29,
+          "exact": 5,
+          "reference": 134,
+          "predicted": 113,
+          "correct": 86,
+          "precision": 0.7610619469026548,
+          "recall": 0.6417910447761194,
+          "f1": 0.6963562753036437
+        },
+        "short": {
+          "sentences": 29,
+          "exact": 9,
+          "reference": 134,
+          "predicted": 116,
+          "correct": 94,
+          "precision": 0.8103448275862069,
+          "recall": 0.7014925373134329,
+          "f1": 0.752
+        },
+        "qwen4": {
+          "sentences": 29,
+          "exact": 29,
+          "reference": 134,
+          "predicted": 134,
+          "correct": 134,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "dev": {
+        "original": {
+          "sentences": 17,
+          "exact": 9,
+          "reference": 80,
+          "predicted": 70,
+          "correct": 58,
+          "precision": 0.8285714285714286,
+          "recall": 0.725,
+          "f1": 0.7733333333333333
+        },
+        "short": {
+          "sentences": 17,
+          "exact": 17,
+          "reference": 80,
+          "predicted": 80,
+          "correct": 80,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "qwen4": {
+          "sentences": 17,
+          "exact": 16,
+          "reference": 80,
+          "predicted": 81,
+          "correct": 79,
+          "precision": 0.9753086419753086,
+          "recall": 0.9875,
+          "f1": 0.9813664596273292
+        }
+      },
+      "homographs-dev": {
+        "original": {
+          "sentences": 28,
+          "exact": 13,
+          "reference": 153,
+          "predicted": 140,
+          "correct": 118,
+          "precision": 0.8428571428571429,
+          "recall": 0.7712418300653595,
+          "f1": 0.8054607508532423
+        },
+        "short": {
+          "sentences": 28,
+          "exact": 14,
+          "reference": 153,
+          "predicted": 135,
+          "correct": 117,
+          "precision": 0.8666666666666667,
+          "recall": 0.7647058823529411,
+          "f1": 0.8125
+        },
+        "qwen4": {
+          "sentences": 28,
+          "exact": 28,
+          "reference": 153,
+          "predicted": 153,
+          "correct": 153,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "links-dev": {
+        "original": {
+          "sentences": 39,
+          "exact": 12,
+          "reference": 179,
+          "predicted": 160,
+          "correct": 119,
+          "precision": 0.74375,
+          "recall": 0.664804469273743,
+          "f1": 0.7020648967551623
+        },
+        "short": {
+          "sentences": 39,
+          "exact": 10,
+          "reference": 179,
+          "predicted": 204,
+          "correct": 143,
+          "precision": 0.7009803921568627,
+          "recall": 0.7988826815642458,
+          "f1": 0.7467362924281984
+        },
+        "qwen4": {
+          "sentences": 39,
+          "exact": 39,
+          "reference": 179,
+          "predicted": 179,
+          "correct": 179,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "neighbors-dev": {
+        "original": {
+          "sentences": 195,
+          "exact": 64,
+          "reference": 943,
+          "predicted": 818,
+          "correct": 643,
+          "precision": 0.7860635696821516,
+          "recall": 0.6818663838812301,
+          "f1": 0.730266893810335
+        },
+        "short": {
+          "sentences": 195,
+          "exact": 72,
+          "reference": 943,
+          "predicted": 857,
+          "correct": 681,
+          "precision": 0.79463243873979,
+          "recall": 0.7221633085896076,
+          "f1": 0.7566666666666667
+        },
+        "qwen4": {
+          "sentences": 195,
+          "exact": 194,
+          "reference": 943,
+          "predicted": 944,
+          "correct": 942,
+          "precision": 0.9978813559322034,
+          "recall": 0.9989395546129375,
+          "f1": 0.9984101748807631
+        }
+      },
+      "overlap-dev": {
+        "original": {
+          "sentences": 41,
+          "exact": 12,
+          "reference": 229,
+          "predicted": 190,
+          "correct": 147,
+          "precision": 0.7736842105263158,
+          "recall": 0.6419213973799127,
+          "f1": 0.7016706443914081
+        },
+        "short": {
+          "sentences": 41,
+          "exact": 29,
+          "reference": 229,
+          "predicted": 225,
+          "correct": 205,
+          "precision": 0.9111111111111111,
+          "recall": 0.8951965065502183,
+          "f1": 0.9030837004405287
+        },
+        "qwen4": {
+          "sentences": 41,
+          "exact": 39,
+          "reference": 229,
+          "predicted": 231,
+          "correct": 227,
+          "precision": 0.9826839826839827,
+          "recall": 0.9912663755458515,
+          "f1": 0.9869565217391304
+        }
+      },
+      "short-dev": {
+        "original": {
+          "sentences": 26,
+          "exact": 6,
+          "reference": 128,
+          "predicted": 102,
+          "correct": 76,
+          "precision": 0.7450980392156863,
+          "recall": 0.59375,
+          "f1": 0.6608695652173913
+        },
+        "short": {
+          "sentences": 26,
+          "exact": 8,
+          "reference": 128,
+          "predicted": 108,
+          "correct": 89,
+          "precision": 0.8240740740740741,
+          "recall": 0.6953125,
+          "f1": 0.7542372881355932
+        },
+        "qwen4": {
+          "sentences": 26,
+          "exact": 26,
+          "reference": 128,
+          "predicted": 128,
+          "correct": 128,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "whole-dev": {
+        "original": {
+          "sentences": 73,
+          "exact": 54,
+          "reference": 314,
+          "predicted": 299,
+          "correct": 276,
+          "precision": 0.9230769230769231,
+          "recall": 0.8789808917197452,
+          "f1": 0.9004893964110929
+        },
+        "short": {
+          "sentences": 73,
+          "exact": 12,
+          "reference": 314,
+          "predicted": 372,
+          "correct": 232,
+          "precision": 0.6236559139784946,
+          "recall": 0.7388535031847133,
+          "f1": 0.6763848396501457
+        },
+        "qwen4": {
+          "sentences": 73,
+          "exact": 73,
+          "reference": 314,
+          "predicted": 314,
+          "correct": 314,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    "pinyin_at_target": {
+      "original": {
+        "correct": 25,
+        "total": 40,
+        "misses": [
+          {
+            "id": "contrast:6",
+            "pinyin": "xing2"
+          },
+          {
+            "id": "contrast:8",
+            "pinyin": "guan4"
+          },
+          {
+            "id": "contrast:9",
+            "pinyin": "guan4"
+          },
+          {
+            "id": "contrast:11",
+            "pinyin": "fa4"
+          },
+          {
+            "id": "contrast:13",
+            "pinyin": "ping2 guo3"
+          },
+          {
+            "id": "contrast:15",
+            "pinyin": "hao4"
+          },
+          {
+            "id": "contrast:20",
+            "pinyin": "liao4"
+          },
+          {
+            "id": "contrast:21",
+            "pinyin": "liao4"
+          },
+          {
+            "id": "contrast:24",
+            "pinyin": "guo5"
+          },
+          {
+            "id": "contrast:25",
+            "pinyin": "di4"
+          },
+          {
+            "id": "contrast:26",
+            "pinyin": "di4"
+          },
+          {
+            "id": "contrast:29",
+            "pinyin": "ba4"
+          },
+          {
+            "id": "contrast:30",
+            "pinyin": "ba4"
+          },
+          {
+            "id": "contrast:33",
+            "pinyin": "kuai4"
+          },
+          {
+            "id": "contrast:34",
+            "pinyin": "kuai4"
+          }
+        ]
+      },
+      "short": {
+        "correct": 33,
+        "total": 40,
+        "misses": [
+          {
+            "id": "contrast:6",
+            "pinyin": "xing2"
+          },
+          {
+            "id": "contrast:13",
+            "pinyin": "ping2 guo3"
+          },
+          {
+            "id": "contrast:16",
+            "pinyin": "hao3"
+          },
+          {
+            "id": "contrast:23",
+            "pinyin": "guo4"
+          },
+          {
+            "id": "contrast:26",
+            "pinyin": "di4"
+          },
+          {
+            "id": "contrast:27",
+            "pinyin": "de2"
+          },
+          {
+            "id": "contrast:28",
+            "pinyin": "de2"
+          }
+        ]
+      },
+      "qwen4": {
+        "correct": 40,
+        "total": 40,
+        "misses": []
+      }
+    },
+    "forms": {
+      "original": {
+        "total": 32,
+        "traditional": 16,
+        "pinyin": 25,
+        "both": 16,
+        "misses": [
+          {
+            "text": "他们上周见了面。",
+            "position": 6,
+            "traditional": "麵",
+            "pinyin": "mian4"
+          },
+          {
+            "text": "那面墙很高。",
+            "position": 1,
+            "traditional": "麵",
+            "pinyin": "mian4"
+          },
+          {
+            "text": "她以前不喜欢戴表。",
+            "position": 7,
+            "traditional": "表",
+            "pinyin": "biao3"
+          },
+          {
+            "text": "他交了一张表。",
+            "position": 5,
+            "traditional": "錶",
+            "pinyin": "biao3"
+          },
+          {
+            "text": "他在楼里等你。",
+            "position": 3,
+            "traditional": "里",
+            "pinyin": "li3"
+          },
+          {
+            "text": "衣服放在箱子里。",
+            "position": 6,
+            "traditional": "里",
+            "pinyin": "li3"
+          },
+          {
+            "text": "车里只有司机。",
+            "position": 1,
+            "traditional": "里",
+            "pinyin": "li3"
+          },
+          {
+            "text": "下课后教室里很安静。",
+            "position": 5,
+            "traditional": "里",
+            "pinyin": "li3"
+          },
+          {
+            "text": "这本书在书包里。",
+            "position": 6,
+            "traditional": "里",
+            "pinyin": "li3"
+          },
+          {
+            "text": "我的头发干了。",
+            "position": 4,
+            "traditional": "幹",
+            "pinyin": "gan4"
+          },
+          {
+            "text": "地板干得很快。",
+            "position": 2,
+            "traditional": "幹",
+            "pinyin": "gan4"
+          },
+          {
+            "text": "这件衣服干了没有？",
+            "position": 4,
+            "traditional": "幹",
+            "pinyin": "gan4"
+          },
+          {
+            "text": "油漆干了吗？",
+            "position": 2,
+            "traditional": "幹",
+            "pinyin": "gan4"
+          },
+          {
+            "text": "他发了一份报告。",
+            "position": 1,
+            "traditional": "髮",
+            "pinyin": "fa4"
+          },
+          {
+            "text": "公司已经发工资了。",
+            "position": 4,
+            "traditional": "髮",
+            "pinyin": "fa4"
+          },
+          {
+            "text": "我正要发消息给她。",
+            "position": 3,
+            "traditional": "髮",
+            "pinyin": "fa4"
+          }
+        ]
+      },
+      "short": {
+        "total": 32,
+        "traditional": 16,
+        "pinyin": 27,
+        "both": 16,
+        "misses": [
+          {
+            "text": "我想吃面。",
+            "position": 3,
+            "traditional": "面",
+            "pinyin": "mian4"
+          },
+          {
+            "text": "请给我一碗面。",
+            "position": 5,
+            "traditional": "面",
+            "pinyin": "mian4"
+          },
+          {
+            "text": "晚饭我来煮面。",
+            "position": 5,
+            "traditional": "面",
+            "pinyin": "mian4"
+          },
+          {
+            "text": "厨房还剩三斤面。",
+            "position": 6,
+            "traditional": "面",
+            "pinyin": "mian4"
+          },
+          {
+            "text": "我丢了一块表。",
+            "position": 5,
+            "traditional": "表",
+            "pinyin": "biao3"
+          },
+          {
+            "text": "这家店能修表吗？",
+            "position": 5,
+            "traditional": "表",
+            "pinyin": "biao3"
+          },
+          {
+            "text": "他在楼里等你。",
+            "position": 3,
+            "traditional": "里",
+            "pinyin": "li3"
+          },
+          {
+            "text": "衣服放在箱子里。",
+            "position": 6,
+            "traditional": "里",
+            "pinyin": "li3"
+          },
+          {
+            "text": "车里只有司机。",
+            "position": 1,
+            "traditional": "里",
+            "pinyin": "li3"
+          },
+          {
+            "text": "下课后教室里很安静。",
+            "position": 5,
+            "traditional": "里",
+            "pinyin": "li3"
+          },
+          {
+            "text": "这本书在书包里。",
+            "position": 6,
+            "traditional": "里",
+            "pinyin": "li3"
+          },
+          {
+            "text": "他干了三年。",
+            "position": 1,
+            "traditional": "乾",
+            "pinyin": "gan1"
+          },
+          {
+            "text": "我们干得怎么样？",
+            "position": 2,
+            "traditional": "乾",
+            "pinyin": "gan1"
+          },
+          {
+            "text": "他不愿意干这种活。",
+            "position": 4,
+            "traditional": "乾",
+            "pinyin": "gan1"
+          },
+          {
+            "text": "她理了发，随后发了一封信。",
+            "position": 3,
+            "traditional": "發",
+            "pinyin": "fa1"
+          },
+          {
+            "text": "我周末去染了发。",
+            "position": 6,
+            "traditional": "發",
+            "pinyin": "fa1"
+          }
+        ]
+      },
+      "qwen4": {
+        "total": 32,
+        "traditional": 32,
+        "pinyin": 32,
+        "both": 32,
+        "misses": []
+      }
+    },
+    "qwen4_strict": {
+      "total": 40,
+      "boundaries": 36,
+      "pinyin": 36,
+      "pos_form": 35,
+      "all": 35,
+      "misses": [
+        {
+          "id": "contrast:10",
+          "actual": null
+        },
+        {
+          "id": "contrast:12",
+          "actual": null
+        },
+        {
+          "id": "contrast:17",
+          "actual": [
+            "ADP",
+            "PREP",
+            "*",
+            "WORD",
+            "zai4"
+          ]
+        },
+        {
+          "id": "contrast:22",
+          "actual": null
+        },
+        {
+          "id": "contrast:24",
+          "actual": null
+        }
+      ]
+    }
+  }
+}
