@@ -148,6 +148,37 @@ class PairedTest(unittest.TestCase):
         records[five]["pos"]["review"].append("UNCERTAIN")
         self.assertIsNone(paired.supported_reference(records[variant], records))
 
+    def test_shared_variant_can_use_a_unique_tag_but_cannot_override_a_disagreement(self):
+        src = Source([("發布", "发布", "fa1 bu4", "to announce/"),
+                      ("發佈", "发布", "fa1 bu4", "variant of 發布|发布[fa1 bu4]/"),
+                      ("発布", "発布", "fa1 bu4", "variant of 發布|发布[fa1 bu4]/"),
+                      ("发佈", "发布", "fa1 bu4", "old variant of 發布|发布[fa1 bu4]/")])
+        head, shared, different, old = src.rows
+        raw = {"check": {"1": ["VARIANT", ""]}, "review": [], "details": []}
+        records = {k: paired.decode(src, k, one("VERB.MAIN") if k == head else raw) for k in src.rows}
+        result = paired.supported_reference(records[shared], records)
+        self.assertEqual((result["tag"], result["basis"]), ("VERB.MAIN", "shared_variant"))
+        for key in (different, old):
+            self.assertIsNone(paired.supported_reference(records[key], records))
+        records[shared]["editorial"]["1"]["proposal"] = "NOUN.COMMON"
+        self.assertIsNone(paired.supported_reference(records[shared], records))
+        records[shared]["editorial"]["1"]["proposal"] = ""
+        records[head]["pos"]["analyses"].append({"tag": "NOUN.COMMON", "form": "WORD", "parts": [1]})
+        self.assertIsNone(paired.supported_reference(records[shared], records))
+
+    def test_autonomous_area_requires_a_matching_shortening_in_both_scripts_and_reading(self):
+        def place(t, s, pin, gloss="Sanjiang Dong Autonomous County"):
+            return {"traditional": t, "simplified": s, "pinyin": pin, "parts": {"1": gloss}}
+
+        full = place("三江侗族自治縣", "三江侗族自治县", "San1 jiang1 Dong4 zu2 Zi4 zhi4 xian4")
+        short = place("三江", "三江", "San1 jiang1")
+        self.assertTrue(paired.short_place(short, full))
+        self.assertTrue(paired.short_place(place("三江縣", "三江县", "San1 jiang1 Xian4"), full))
+        for bad in (place("三江", "三江", "San1 jiang4"), place("三江", "二江", "San1 jiang1"),
+                    place("三江區", "三江区", "San1 jiang1 Qu1"), place("三", "三", "San1")):
+            self.assertFalse(paired.short_place(bad, full))
+        self.assertFalse(paired.short_place(short, {**full, "parts": {"1": "a river"}}))
+
     def test_wrong_spelling_or_missing_gloss_cannot_be_used_as_cached_input(self):
         k = self.keys[4]
         original = full.source_payload(self.source, k, {})

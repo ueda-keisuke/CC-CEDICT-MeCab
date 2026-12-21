@@ -251,11 +251,18 @@ def summarize(records, pilot=False):
 
 def export(out, records, evidence, result):
     flagged = Counter()
+    sources = Counter()
     fields = totals()
     with (out / "entries.jsonl").open("x", encoding="utf-8") as entries, (
             out / "review.jsonl").open("x", encoding="utf-8") as review:
         for row in join(records, evidence):
             count_fields(fields, row)
+            if row["pos"]["analyses"]:
+                sources["direct"] += 1
+            elif suggestion := row.get("reference_pos"):
+                sources[suggestion["basis"]] += 1
+            else:
+                sources["missing_reference" if row["redirects"] else "missing_other"] += 1
             print(pack(row), file=entries)
             signals = row["checks"]
             if signals or row["pos"]["review"]:
@@ -266,6 +273,7 @@ def export(out, records, evidence, result):
                         "checks": signals}
                 print(pack(item), file=review)
     result["review_queue"] = flagged
+    result["pos_sources"] = sources
     result["generated_text"] = fields
     (out / "report.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

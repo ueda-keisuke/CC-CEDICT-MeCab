@@ -20,6 +20,8 @@ KINDS = {
 }
 PLACE_ENDINGS = {("縣", "县", "Xian4"), ("區", "区", "Qu1"),
                  ("市", "市", "Shi4"), ("省", "省", "Sheng3")}
+AUTONOMOUS = (("縣", "县", "Xian4", "county"), ("區", "区", "Qu1", "region"),
+              ("州", "州", "Zhou1", "prefecture"))
 
 
 def prompt():
@@ -200,25 +202,48 @@ def audit(entry, raw):
     return decisions
 
 
+def short_place(a, b):
+    """Require the same shortening in both scripts and in the numbered reading."""
+    t, s, p = a["traditional"], a["simplified"], a["pinyin"]
+    tt, ss, pp = b["traditional"], b["simplified"], b["pinyin"]
+    if any((t + x, s + y, p + " " + z) == (tt, ss, pp) for x, y, z in PLACE_ENDINGS):
+        return True
+    for x, y, z, kind in AUTONOMOUS:
+        if not (tt.endswith("自治" + x) and ss.endswith("自治" + y)
+                and pp.endswith(" Zi4 zhi4 " + z.lower())
+                and any("autonomous " + kind in g.lower() for g in b["parts"].values())):
+            continue
+        # 三江 and 三江縣 can both refer to 三江侗族自治縣. Match only
+        # an explicit prefix, with or without the same administrative suffix.
+        if t.endswith(x) and s.endswith(y) and p.endswith(" " + z):
+            t, s, p = t[:-1], s[:-1], p.removesuffix(" " + z)
+        return (2 <= len(t) == len(s) == len(p.split()) <= len(tt) - 3
+                and len(tt) == len(ss) == len(pp.split())
+                and tt.startswith(t) and ss.startswith(s) and pp.startswith(p + " "))
+    return False
+
+
 def supported_reference(record, records):
     """Propose a CSV tag only on agreement with an unambiguous direct target.
 
     Never rewrite the unresolved source part or borrow the target's reading.
     """
     if (record["pos"]["analyses"] or len(record.get("editorial", {})) != 1
+            or len(record["entry"]["parts"]) != 1
             or "UNCERTAIN" in record["pos"]["review"]):
         return None
     (n, decision), = record["editorial"].items()
-    if not decision["consistent"] or not decision["proposal"]:
+    if not decision["consistent"]:
         return None
     link = record["redirects"].get(n)
     if not link or link["state"] != "linked" or len(link["path"]) != 1:
         return None
     target = records.get(link["path"][0])
-    if not target or target["pos"]["review"] or len(target["pos"]["analyses"]) != 1:
+    if (not target or target["pos"]["review"] or target.get("pending_uses")
+            or len(target["pos"]["analyses"]) != 1):
         return None
     item = target["pos"]["analyses"][0]
-    if decision["proposal"] != label(item["tag"], item["form"]):
+    if decision["proposal"] and decision["proposal"] != label(item["tag"], item["form"]):
         return None
     relation = record["explicit"][n]["links"][0]["relation"]
     a, b = record["entry"], target["entry"]
@@ -226,16 +251,17 @@ def supported_reference(record, records):
         if (relation not in ("variant of", "old variant of", "unofficial variant of")
                 or a["pinyin"] != b["pinyin"]):
             return None
+        if not decision["proposal"] and (relation != "variant of"
+                                         or not any(a[k] == b[k] for k in ("traditional", "simplified"))):
+            return None
     elif decision["kind"] == "SHORT":
         if (relation != "see" or decision["proposal"] != "PROPN.NAME.PLACE"
-                or not any(a["traditional"] + t == b["traditional"]
-                           and a["simplified"] + s == b["simplified"]
-                           and a["pinyin"] + " " + p == b["pinyin"]
-                           for t, s, p in PLACE_ENDINGS)):
+                or not short_place(a, b)):
             return None
     else:
         return None
-    return {"part": int(n), "target": target["id"], "tag": item["tag"], "form": item["form"]}
+    return {"part": int(n), "target": target["id"], "tag": item["tag"], "form": item["form"],
+            "basis": "pos_agreement" if decision["proposal"] else "shared_variant"}
 
 
 def decode(source, key, raw):
