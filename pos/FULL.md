@@ -201,6 +201,11 @@ MeCab の学習候補から外す。同じ品詞を支持するほかの語釈�
 [差事 chà shì](https://zdic.net/hant/%E5%B7%AE%E4%BA%8B) は基準に達しないという形容詞で、
 仕事や用事の意味は `chai1 shi5` に属する。編集注の `tag` と `form` が両方 `-` なら
 品詞は変更しない。編集注の中文は MeCab の英語定義に混ぜない。
+例として「淋溶層」の英文は「沖積層」の訳と重複している。
+[土壌断面の解説](https://mool.imau.edu.cn/file/up_document/2023/11/4JDS8J3YrPobcyAE.pdf#page=13)
+を確認して E 層という編集注を付けた。「島蓋部」の綴りも
+[解剖用語集](https://fipat.library.dal.ca/wp-content/uploads/2021/08/FIPAT-TA2-Part-5.pdf#page=4)
+と照合した。これらの原本側の問題は、英訳を出力する MeCab にも残る。
 
 ## 全件の回答から学習し、配布用辞書を作る
 

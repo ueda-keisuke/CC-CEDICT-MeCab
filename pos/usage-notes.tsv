@@ -7,3 +7,12 @@ id	part	traditional	simplified	pinyin	note	source	tag	form
 2178c928a1bc1779c20c8b15	1	㝵	㝵	de2	“得”的古字。这里指取得，跟读 ài 的另一条不同。	https://dict.variants.moe.edu.tw/dictView.jsp?ID=83081&powerMode=2	VERB.MAIN	WORD
 06845690298e198dbebedc96	1	撒歡兒	撒欢儿	sa1 huan1 r5	“撒欢”的儿化形式，指兴奋得跑跳玩耍。	https://zdic.net/hant/%E6%92%92%E6%AC%A2%E5%84%BF	VERB.MAIN	WORD
 06fe3cdd573d7ad4a6848cd9	1	泥	泥	ni4	读 nì 时可指受到限制、拘执而不知变通，如“拘泥”“泥古”。	https://zdic.net/hans/%E6%B3%A5	VERB.MAIN	BOUND
+3b3d01790a39b44ddff7575b	1	兞	兞	hao2ke4	旧时“毫克”的合写字，读作两个音节。	https://ctext.org/dictionary.pl?char=%E5%85%9E&if=gb	NOUN.CLF.UNIT	WORD
+68978ad6fc0b9c96de5a49b7	1	兡	兡	bai3ke4	旧时“百克”的合写字，表示一百克。	https://zdic.net/hans/%E5%85%A1	NOUN.CLF.UNIT	WORD
+50cccd86c934a746207ba780	1	困難在於	困难在于	kun4 nan5 zai4 yu2	用于引出具体的难点，可分为“困难”和“在于”。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=138450&q=1&word=%E5%9C%A8	X.FIXED	PHRASE
+2fe12a77db4c73509203b1ed	1	島蓋部	岛盖部	dao3 gai4 bu4	解剖学用语。以额下回为例，相应拉丁文是 pars opercularis。原英文疑有拼写错误。	https://fipat.library.dal.ca/wp-content/uploads/2021/08/FIPAT-TA2-Part-5.pdf#page=4	NOUN.COMMON	WORD
+6dbe142e8f955f2d7400a795	1	淋溶層	淋溶层	lin2 rong2 ceng2	土壤剖面中因淋溶作用形成的土层，记作 E 层。原英文 alluvium 对应的是“冲积层”。	https://mool.imau.edu.cn/file/up_document/2023/11/4JDS8J3YrPobcyAE.pdf#page=13	NOUN.COMMON	WORD
+2d0790ddadddf0e3496ea643	1	破題兒	破题儿	po4 ti2 r5	口语中指头一次，强调以前从未有过。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=22619&q=1&word=%E7%A0%B4%E9%A1%8C%E5%85%92	ADV.TIME	WORD
+3b72898df2d39eafcc51a3c7	1	脖梗兒	脖梗儿	bo2 geng3 r5	“脖梗”的儿化形式，指脖子，尤指颈部后方。	https://zdic.net/hans/%E8%84%96	NOUN.COMMON	WORD
+2e161889f116c5c8af01c23f	1	葶	葶	ting2	见“葶苈”，十字花科植物名。原英文中的学名拼写有待核对。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=53902&q=1&word=%E8%91%B6	NOUN.COMMON	BOUND
+56834167c7412fc34aa77953	1	逕向	迳向	jing4 xiang4	沿半径方向的。这个义项常写作“径向”，如“径向距离”。	https://pedia.cloud.edu.tw/Entry/Detail?title=%E5%BE%91%E5%90%91%E8%B7%9D	ADJ.ATTR	WORD
