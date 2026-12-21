@@ -98,7 +98,7 @@ cmp work/feedback/after/matrix.def matrix.def
 `--add` のない実験の `before` は接続コストを加える前の短単位版。`after` は配布版と同じ。
 別の学習結果をリポジトリ直下の辞書に使う場合は `python3 cedict_to_csv.py --model work/my-dic/model.tsv`。
 元の配布モデルでの再生成は引数なし、接続学習を外した比較は `--no-corrections`。
-CSV と `matrix.def` を同時に再生成するので、[再ビルド](../../README.md#build)が必要になる。
+CSV と `matrix.def` を同時に再生成するので、[品詞なしの辞書を再ビルド](../../README.md#base)する。
 
 ## 学習方法
 

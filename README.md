@@ -2,86 +2,84 @@
 
 [繁體中文](#hant) · [简体中文](#hans) · [日本語](#ja) · [English](#en)
 
+[MeCab 詞典 / 词典 / 辞書 / Dictionary ZIP](pos/results/qwen4.zip) · [Qwen4 JSONL.gz](pos/results/paired.jsonl.gz) · [Build](#build) · [Results](#experiments)
+
 ```text
 我在北京大學學習中文。 → 我 在 北京 大學 學習 中文 。
 研究生命的起源。       → 研究 生命 的 起源 。
-请把门打开。           → 请 把 门 打开 。
-门上的把手坏了。       → 门 上 的 把手 坏 了 。
-守株待兔               → 守株待兔
+我只要一碗面。         → 我 只 要 一 碗 面 。
+只要你同意就行。       → 只要 你 同意 就 行 。
+他們只好抱團取暖。     → 他們 只好 抱團取暖 。
 ```
 
 <a id="hant"></a>
 ## 繁體中文
 
-[編譯](#build) · [使用範例](#examples) · [修正斷詞](#corrections) · [更新](#update) · [實驗結果](#experiments)
+[編譯](#build) · [使用範例](#examples) · [查詞](#lookup) · [修正斷詞](#corrections) · [更新](#update) · [評測](#experiments)
 
-這是一套以 [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) 為基礎的 MeCab 現代漢語詞典。
-支援繁體字與簡體字，可斷詞、查詢以數字標示聲調的漢語拼音和英語釋義，也可逐詞轉換繁簡字形。
-MDBG 於 2026-12-20 發布的詞典有 125,603 筆詞條，轉換後共有 203,749 列 MeCab 資料。
+這套 MeCab 現代漢語詞典支援繁體字和簡體字。可斷詞、標註詞性、顯示帶聲調數字的拼音與英語釋義，
+並依上下文逐詞轉換繁簡字形。編譯[詞典 ZIP](pos/results/qwen4.zip) 後，只需 MeCab 和詞典目錄即可離線使用。
 
-- 編譯後只需 MeCab 和詞典目錄即可離線使用。`-Owakati` 用於斷詞，`-Otraditional` 轉繁體，
-  `-Osimplified` 轉簡體。未登錄詞和標點保留原文。
-- 預設採用[短單位](pos/SHORT.md)，將「北京大學」切成「北京／大學」，保留「研究生」和「守株待兔」。
-  用 `-a` 可查看較長的詞和其他讀音。多音字或一對多的繁簡對應仍可能選錯。
-- 隨附詞典從 224 句斷詞修正範例學得 1,759 組非零接續成本。若想改善某處斷詞，
-  可用空格標出期望的詞界，再加入不同用法的例句重新訓練。
-  預設詞典的詞性欄仍留空。另有先標註語料、再逐條補充詞彙資料的 Qwen4 實驗。
+- 以 [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) 2026-12-21 版為基礎。
+  先標註語料，再將每筆詞條的繁簡字形、讀音和各項釋義一起送給 Qwen4。125,610 筆都有回覆。
+  結合語料後，122,663 筆有詞性候選，其餘 2,947 筆仍保留字形、讀音和原釋義。
+- 優先採用短單位。「北京大學」切成「北京／大學」，「研究生」與「守株待兔」保留為一詞。
+  如需調整，可用空格標出詞界，再用自己的例句訓練。
+- 可用 `-a` 查看其他讀音與較長的候選詞。中文釋義、例句和量詞可另行查詢。
+  自動標註尚未逐條人工校訂，多音字、詞性和繁簡轉換仍可能出錯。
 
 <a id="hans"></a>
 ## 简体中文
 
-[编译](#build) · [使用示例](#examples) · [修正分词](#corrections) · [更新](#update) · [实验结果](#experiments)
+[编译](#build) · [使用示例](#examples) · [查词](#lookup) · [修正分词](#corrections) · [更新](#update) · [评测](#experiments)
 
-这是一套基于 [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) 的 MeCab 现代汉语词典。
-支持简体字和繁体字，可分词、查询带声调数字的汉语拼音和英语释义，也可逐词转换简繁字形。
-MDBG 于 2026-12-20 发布的词典收录了 125,603 个词条，转换后共有 203,749 行 MeCab 数据。
+这套 MeCab 现代汉语词典支持简体字和繁体字。可以分词、标注词性、显示带声调数字的拼音和英语释义，
+并根据上下文逐词转换简繁字形。编译[词典 ZIP](pos/results/qwen4.zip) 后，只需 MeCab 和词典目录即可离线使用。
 
-- 编译后只需 MeCab 和词典目录即可离线使用。`-Owakati` 用于分词，`-Osimplified` 转简体，
-  `-Otraditional` 转繁体。未登录词和标点保留原文。
-- 默认采用[短单位](pos/SHORT.md)，将“北京大学”切分为“北京／大学”，保留“研究生”和“守株待兔”。
-  用 `-a` 可查看较长的词和其他读音。多音字或一对多的简繁对应仍可能选错。
-- 自带词典从 224 句分词修正示例中学到了 1,759 组非零连接代价。想改进某处的分词时，
-  可以用空格标出期望的词界，再加入体现不同用法的例句重新训练。
-  默认词典的词性栏仍未填写。另有先标注语料、再逐条补充词汇信息的 Qwen4 实验。
+- 基于 [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) 2026-12-21 版。
+  先标注语料，再将每个词条的繁简字形、读音和各项释义一起交给 Qwen4。125,610 个词条都有回复。
+  结合语料后，122,663 个词条有候选词性，其余 2,947 个仍保留字形、读音和原释义。
+- 优先采用短单位。“北京大学”切分为“北京／大学”，“研究生”和“守株待兔”保留为一个词。
+  要调整分词，可以用空格标出词界，再用自己的例句训练。
+- 使用 `-a` 可查看其他读音和更长的候选词。中文释义、例句和量词可单独查询。
+  自动标注尚未逐条人工校对，多音字、词性和简繁转换仍可能出错。
 
 <a id="ja"></a>
 ## 日本語
 
-[ビルド](#build) · [使用例](#examples) · [分割の修正](#corrections) · [更新](#update) · [実験結果](#experiments)
+[ビルド](#build) · [使用例](#examples) · [語彙検索](#lookup) · [分割の修正](#corrections) · [更新](#update) · [評価](#experiments)
 
-[CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) を使った現代中国語の MeCab 辞書です。
-繁体字と簡体字に対応し、分かち書き、声調番号付きピンインと英訳の表示、単語ごとの繁簡変換ができます。
-MDBG が2026年12月20日に配布した原本125,603件から、MeCab 用に203,749行を生成しています。
+繁体字と簡体字に対応した現代中国語の MeCab 辞書です。分かち書き、品詞、声調番号付きピンイン、英訳の表示、
+単語ごとの繁簡変換ができます。[辞書 ZIP](pos/results/qwen4.zip) をビルドすれば、MeCab と辞書だけでオフラインで使えます。
 
-- ビルド後は MeCab と辞書ディレクトリだけでオフライン実行できます。`-Owakati` で分かち書き、
-  `-Otraditional` で繁体字、`-Osimplified` で簡体字に変換します。未知語と句読点は元の表記を保ちます。
-- 標準は[短単位](pos/SHORT.md)です。「北京／大学」と分け、「研究生」「守株待兔」は一語のまま残します。
-  長い見出しや異なる読みも `-a` で確認できます。文脈によって読みや変換先を誤ることがあります。
-- 同梱辞書は224文の修正例から1,759組の非ゼロの接続コストを学習しました。
-  分割を直すには、希望の区切りを空白で示し、同じ語の別の使い方も添えて再学習できます。
-  標準辞書の品詞欄は未設定です。コーパスの注釈を先に作り、原本1件ずつの語彙情報を補う
-  Qwen4 の実験版もあります。
+- [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) の2026年12月21日版を使用。
+  先にコーパスを注釈し、原本1件ごとに繁体字・簡体字・読み・各語釈をまとめて Qwen4 に渡しました。
+  全125,610件に回答があり、コーパスと合わせて122,663件に品詞候補が付きました。
+  残りの2,947件も表記・読み・語釈を保持しています。
+- [短単位](pos/SHORT.md)を優先し「北京／大学」と分け、「研究生」「守株待兔」は一語にします。
+  区切りを変えたいときは、希望の分割を空白で示した例文を使って追加学習できます。
+- 長い見出しや異読は `-a` で確認できます。中国語の語釈、用例、量詞は別途検索できます。
+  自動注釈は全件を人手で校閲していません。文脈によって読み・品詞・変換先を誤ることがあります。
 
 <a id="en"></a>
 ## English
 
-[Build](#build) · [Examples](#examples) · [Correct segmentation](#corrections) · [Update](#update) · [Experiments](#experiments)
+[Build](#build) · [Examples](#examples) · [Lookup](#lookup) · [Correct segmentation](#corrections) · [Update](#update) · [Evaluation](#experiments)
 
-A MeCab dictionary for modern Mandarin based on [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict).
-It segments traditional and simplified text, displays pinyin with tone numbers and English definitions,
-and converts character forms word by word. The MDBG release dated 2026-12-20 contains 125,603 entries
-and produces 203,749 MeCab rows.
+A MeCab dictionary for modern Mandarin. It segments traditional and simplified Chinese, assigns parts of speech,
+returns pinyin with tone numbers and English definitions, and converts between scripts word by word.
+Once you compile the [dictionary ZIP](pos/results/qwen4.zip), you can use it offline with MeCab alone.
 
-- After compilation, only MeCab and the dictionary directory are needed offline. Use `-Owakati` for
-  segmentation, `-Otraditional` for traditional characters and `-Osimplified` for simplified characters.
-  Unknown words and punctuation keep their original spelling.
-- The default [short units](pos/SHORT.md) split 北京大学 into 北京 and 大学 while keeping 研究生
-  and 守株待兔 intact. Use `-a` to inspect longer words and alternative readings.
-  The first choice can be wrong when pronunciation or spelling depends on context.
-- The bundled dictionary uses 1,759 nonzero connection costs learned from 224 corrected sentences.
-  To change a boundary, mark it with a space and retrain with examples of contrasting uses.
-  The bundled POS fields are unset. A separate Qwen4 experiment annotates corpus sentences
-  before enriching individual dictionary entries.
+- We annotated corpus sentences first, then processed the 2026-12-21
+  [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) release with Qwen4. Each request covered
+  one entry, including both spellings, the reading and the individual glosses. All 125,610 entries received an answer.
+  Combining these results with the corpus gave us POS candidates for 122,663 entries. The remaining 2,947 keep their original
+  spellings, readings and definitions.
+- [Short units](pos/SHORT.md) split 北京大学 into 北京 and 大学 while keeping 研究生 and 守株待兔 intact.
+  You can train different boundaries with your own space-separated sentences.
+- Use `-a` to inspect longer candidates and alternative readings. Chinese explanations, examples and
+  classifiers are available through the separate lookup tool. The annotations have not had a full human review.
+  Readings, tags and script choices can be wrong in context.
 
 <a id="build"></a>
 ## 編譯 · 编译 · ビルド · Build
@@ -96,36 +94,50 @@ export PATH="$(brew --prefix mecab)/libexec/mecab:$PATH"
 
 ```sh
 # Debian
-sudo apt install mecab mecab-utils
+sudo apt install mecab mecab-utils unzip git
 export PATH="/usr/lib/mecab:$PATH"
 ```
 
-在專案根目錄執行。 / 在项目根目录执行。 / リポジトリ直下で実行します。 / Run from the repository root.
+```sh
+git clone --depth 1 https://github.com/ueda-keisuke/CC-CEDICT-MeCab.git
+cd CC-CEDICT-MeCab
+```
+
+[Qwen4 ZIP](pos/results/qwen4.zip) · 58.76 MiB · 232,166 CSV rows · [SHA-256](corpus/results/bundle.json)
+
+- 在專案根目錄執行。將 ZIP 解壓縮到空目錄，並在該目錄編譯。請整套使用同一版的檔案。
+- 在项目根目录执行。将 ZIP 解压到空目录，在该目录编译。请使用同一版本的整套文件。
+- リポジトリ直下で実行します。ZIP は空のディレクトリに展開し、同じ版のファイル一式でビルドしてください。
+- Run from the repository root. Extract the ZIP into an empty directory. Keep its CSV, connection matrix and configuration together.
 
 ```sh
-mkdir -p work/base
-mecab-dict-index -d . -o work/base -f utf-8 -t utf-8
-cp dicrc work/base/
+mkdir -p work
+unzip -q pos/results/qwen4.zip -d work/qwen4
+mecab-dict-index -d work/qwen4 -o work/qwen4 -f utf-8 -t utf-8
+echo '我在北京大学学习中文。' | mecab -r /dev/null -d work/qwen4 -Owakati
+# 我 在 北京 大学 学习 中文 。
 ```
 
 <a id="examples"></a>
 ## 使用範例 · 使用示例 · 使用例 · Examples
 
 ```sh
-echo '我在北京大学学习中文。' | mecab -r /dev/null -d work/base -Owakati
-# 我 在 北京 大学 学习 中文 。
+echo '我吃了一碗面。' | mecab -r /dev/null -d work/qwen4 -Otraditional
+# 我 吃 了 一 碗 麵 。
 
-echo '我在北京大学学习中文。' | mecab -r /dev/null -d work/base -Otraditional
-# 我 在 北京 大學 學習 中文 。
+echo '他們只好抱團取暖。' | mecab -r /dev/null -d work/qwen4 -Osimplified
+# 他们 只好 抱团取暖 。
 
-echo '我在北京大學學習中文。' | mecab -r /dev/null -d work/base -Osimplified
-# 我 在 北京 大学 学习 中文 。
+echo '飲食觀' | mecab -r /dev/null -d work/qwen4
+# 飲食 → NOUN.COMMON · yin3 shi2
+# 觀   → NOUN.COMMON · guan1
 
-echo '飲食觀' | mecab -r /dev/null -d work/base
-# 飲食 → yin3 shi2
-# 觀   → guan1
+printf '%s\n' '她写了三行字。' '今天去也行。' | \
+  mecab -r /dev/null -d work/qwen4 -O '' -F '%m[%f[4]] ' -U '%m ' -E '\n'
+# 她[ta1] 写[xie3] 了[le5] 三[san1] 行[hang2] 字[zi4] 。[]
+# 今天[jin1 tian1] 去[qu4] 也[ye3] 行[xing2] 。[]
 
-echo '行' | mecab -r /dev/null -d work/base -a
+echo '行' | mecab -r /dev/null -d work/qwen4 -a
 # xing2 / heng2 / hang2
 ```
 
@@ -140,33 +152,94 @@ echo '行' | mecab -r /dev/null -d work/base -a
 英訳にカンマを含むため、ファイルには CSV パーサーを使ってください。 / Parse the file with a CSV reader.
 The default MeCab display can contain unescaped commas.
 
+<a id="lookup"></a>
+## 查詞 · 查词 · 語彙検索 · Lookup
+
+Python 3.10+ · 標準函式庫 / 标准库 / 標準ライブラリ / standard library
+
+```sh
+python3 -m pos.lookup 手推車 手推车
+python3 -m pos.lookup 行 --pinyin hang2
+python3 -m pos.lookup 研究 --evidence pos/results/evidence.jsonl
+# UD GSD · NOUN × 42 · VERB × 36
+python3 -m pos.lookup 行 --json
+```
+
+- 同一筆的兩種字形只顯示一次。異讀分列。MeCab 顯示該詞條的全部英語釋義，查詞工具另列各義項的詞性、中文釋義和例句。
+- 同一词条的两种字形只显示一次。不同读音分开列出。MeCab 显示该词条的全部英语释义，查词工具另列各义项的词性、中文释义和例句。
+- 同じ原本の両表記は1件にまとめ、異読は分けます。MeCab ではその原本の英訳をすべて表示し、検索では語義別の品詞や中国語の語釈・用例も表示します。
+- Each entry appears once, even if you request both spellings. MeCab returns every English gloss for the selected entry. Lookup adds POS candidates, Chinese explanations and examples by sense.
+
+[全詞典匯出 / 导出全部词条 / 全件を復元 / Restore all entries](pos/FULL.md) · [Answers](pos/results/paired.jsonl.gz) · [Corpus counts](pos/results/evidence.jsonl)
+
+```sh
+python3 -m pos.expand restore pos/results/paired.jsonl.gz work/enriched --scope all \
+  --evidence pos/results/evidence.jsonl
+wc -l work/enriched/entries.jsonl work/enriched/review.jsonl
+# 125610 work/enriched/entries.jsonl
+#  35486 work/enriched/review.jsonl
+```
+
+- 請使用新的輸出目錄。⚑ 和 `review.jsonl` 標示需核對的項目，包含斷詞分歧和編註。這些筆數無法直接換算成錯誤率。
+- 请使用新的输出目录。⚑ 和 `review.jsonl` 标出需要核查的项目，包括分词分歧和编注。条目数不能直接换算成错误率。
+- 出力先は新しいディレクトリを指定します。⚑ と `review.jsonl` は分割案の相違や編集注なども含むため、件数から誤り率は求められません。
+- Choose a fresh output directory. The ⚑ marker and `review.jsonl` include boundary disagreements and editorial notes. Their count does not measure the error rate.
+
 <a id="corrections"></a>
 ## 修正斷詞 · 修正分词 · 分割の修正 · Correct segmentation
 
-[訓練範例 / 训练示例 / 追加例 / Sample](corpus/corrections/extra.example) · [学習と評価の詳細 / Training guide](corpus/corrections/README.md)
+Python 3.10+ · `mecab` · `mecab-dict-index` · `mecab-cost-train` · `mecab-dict-gen` · [MeCab training](https://taku910.github.io/mecab/learn.html)
 
-- 每行一句，用空格分隔已收錄的漢字詞。將 `--add` 後的路徑換成自己的檔案，每次使用新的輸出目錄。
-- 每行一句，用空格分隔已收录的汉字词。将 `--add` 后的路径换成自己的文件，每次使用新的输出目录。
-- 既存の漢字語を空白で区切り、1行に1文を書きます。`--add` に自分のファイルを指定し、出力先は毎回変えてください。
-- Write one sentence per line with spaces between known Han words. Pass your file to `--add` and
-  choose a new output directory for each run. The bundled dictionary stays intact.
+[訓練範例 / 训练示例 / 追加例 / Sample](corpus/corrections/institutions.example) · [学習と評価の詳細 / Training guide](corpus/corrections/README.md)
+
+- 比方說，想把大學全名當作一詞，可用下列例句另外訓練。每行一句，以空格分隔詞典裡的漢字詞，繁簡擇一即可。
+- 比如，想把大学全名作为一个词，可以用以下例句单独训练。每行一句，用空格分隔词典里的汉字词，简繁任选一种。
+- 大学名全体を一語にしたい場合の追加学習例です。辞書にある漢字語を空白で区切り、1行に1文、繁簡の片方だけを指定します。
+- This optional example keeps university names together. Write one sentence per line with spaces between known Han words. Use one spelling per sentence.
 
 ```sh
-python3 -m corpus.correct train work/my-dic --add corpus/corrections/extra.example
-echo '他用力拉开门。' | mecab -r /dev/null -d work/my-dic/before -Owakati
-# 他用 力 拉开 门 。
-echo '他用力拉开门。' | mecab -r /dev/null -d work/my-dic/after -Owakati
-# 他 用力 拉开 门 。
-echo '這筆錢不能挪作他用。' | mecab -r /dev/null -d work/my-dic/after -Owakati
-# 這 筆 錢 不能 挪 作 他用 。
+python3 -m corpus.adapt work/my-dic --add corpus/corrections/institutions.example
+echo '我在北京大學學習中文。' | mecab -r /dev/null -d work/my-dic/before -Owakati
+# 我 在 北京 大學 學習 中文 。
+echo '我在北京大學學習中文。' | mecab -r /dev/null -d work/my-dic/after -Owakati
+# 我 在 北京大學 學習 中文 。
 ```
 
-Python 3.10+ · `mecab` · `mecab-dict-index` · `mecab-cost-train` · `mecab-dict-gen` · [MeCab training](https://taku910.github.io/mecab/learn.html)
+- 將 `--add` 後的路徑改為自己的檔案。每次都從原版 ZIP 開始，在新的目錄下產生詞典和 `report.json`。
+- 把 `--add` 后的路径换成自己的文件。每次都从原版 ZIP 开始，在新目录下生成词典和 `report.json`。
+- `--add` に自分のファイルを指定します。毎回、元の ZIP から新しい出力先に辞書と `report.json` を生成します。
+- Pass your own file to `--add`. Each run starts from the original ZIP and writes both dictionaries and `report.json` to a new directory.
 
 <a id="update"></a>
 ## 更新與測試 · 更新与测试 · 更新とテスト · Updates and tests
 
-Python 3.10+ · 標準函式庫 / 标准库 / 標準ライブラリ / standard library
+[差異 / 差异 / 前版との差分 / Changes](pos/results/update.json) · [再開 / 继续处理 / 再開手順 / Resume](pos/FULL.md#新規推論と再開)
+
+- 可先下載 MDBG v1 原檔比較差異。12 月 21 日新增 7 筆、修訂 4 筆，只有這 11 筆需要重新查詢 Qwen4。
+- 可以先下载 MDBG v1 原文件比较差异。12 月 21 日新增 7 条、修改 4 条，只需将这 11 条交给 Qwen4。
+- MDBG v1 の原本を別に取得して比較できます。12月21日の更新では追加7件・変更4件だけを Qwen4 に送りました。
+- Preview an MDBG v1 update in a separate file. The December 21 release reused 125,599 answers. Only 7 additions and 4 revisions needed new calls.
+
+```sh
+mkdir -p work
+curl -fL https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz -o work/next.gz
+python3 -m pos.updates cedict_ts.u8 work/next.gz
+python3 -m unittest
+```
+
+<a id="base"></a>
+### 無詞性對照版 · 无词性对照版 · 品詞なしの比較用辞書 · Baseline without POS
+
+- 根目錄的對照版共 203,761 列，接續成本由 224 個斷詞範例訓練而得。`--update` 會覆寫原檔，並重建 CSV 和接續矩陣。Qwen4 ZIP 保持原樣。
+- 根目录的对照版共 203,761 行，连接代价由 224 个分词示例训练得出。`--update` 会覆盖原文件，重新生成 CSV 和连接矩阵。Qwen4 ZIP 保持不变。
+- 以下は直下の比較用辞書です。203,761行で、224例から接続コストを学習しました。`--update` は原本を置き換え、CSV と接続表を再生成します。Qwen4 版の ZIP は更新されません。
+- The root dictionary has 203,761 rows and connection costs learned from 224 examples. `--update` replaces the source and regenerates the root CSV and matrix. The Qwen4 ZIP remains unchanged.
+
+```sh
+mkdir -p work/base
+mecab-dict-index -d . -o work/base -f utf-8 -t utf-8
+cp dicrc work/base/
+```
 
 | 指令 / 命令 / コマンド / Command | 繁體中文 | 简体中文 | 日本語 | English |
 |---|---|---|---|---|
@@ -175,39 +248,52 @@ Python 3.10+ · 標準函式庫 / 标准库 / 標準ライブラリ / standard l
 | `python3 cedict_to_csv.py --no-corrections` | 移除斷詞修正 | 去掉分词修正 | 分割修正を外す | Disable learned connections |
 | `python3 cedict_to_csv.py --source-order` | 再還原讀音順序 | 再还原读音顺序 | さらに読みを原本順に戻す | Also restore source order for readings |
 | `python3 cedict_to_csv.py --legacy-costs` | 舊版詞長成本 | 旧版词长代价 | 従来の長さ優先 | Restore length-only costs |
-| `python3 -m unittest` | 執行測試 | 运行测试 | テスト | Run tests |
-
-`cedict.csv` + `matrix.def` → [請一起重新編譯 / 请一起重新编译 / 両方を再ビルド / Rebuild both together](#build)
 
 <a id="experiments"></a>
-## 實驗結果 · 实验结果 · 実験結果 · Experiments
+## 評測 · 评测 · 評価 · Evaluation
 
-[UD Chinese PUD r2.19](https://universaldependencies.org/treebanks/zh_pud/index.html) · 1,000 sentences · 21,415 tokens · [測定方法 / Evaluation](corpus/SCALE.md)
+[測定方法 / Methods](corpus/EVALUATION.md) · [Test results](corpus/results/evaluation.json) · [Benchmarks](corpus/results/benchmark.json)
 
-| 繁體中文 | 简体中文 | 日本語 | English | F1 |
-|---|---|---|---|---:|
-| 詞長優先 | 词长优先 | 長さ優先 | Length only | 81.30% |
-| 短單位 | 短单位 | 短単位 | Short units | 82.20% |
-| **隨附詞典** | **自带词典** | **配布版** | **Bundled** | **82.98%** |
-| 再加入詞性與語料訓練 | 再加入词性和语料训练 | 品詞とコーパス学習も併用 | Experimental POS and corpus training | 83.44% |
+| UD Chinese r2.19 | 句 / 文 / Sentences | [2020](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/tree/61e2794c475313adf241b739fcde8acb4520c1ea) F1 | [Baseline](#base) F1 | [Qwen4](#build) F1 | Qwen4 joint F1 (UPOS) |
+|---|---:|---:|---:|---:|---:|
+| [GSD](https://universaldependencies.org/treebanks/zh_gsd/index.html) 繁 | 496 | 77.85% | 81.57% | **84.43%** | 69.37% |
+| [GSDSimp](https://universaldependencies.org/treebanks/zh_gsdsimp/index.html) 简 | 496 | 77.98% | 81.63% | **84.58%** | 69.51% |
+| [PUD](https://universaldependencies.org/treebanks/zh_pud/index.html) | 1,000 | 81.44% | 82.98% | **85.31%** | 74.70% |
 
-- 各組使用同一版 CC-CEDICT。Qwen4 標註了 1,200 句，採用其中 1,049 句。繁簡不重複計數。
-  每次處理一筆詞條的全部釋義與兩種字形。已試作 388 筆，上表的實驗版使用其中 132 筆的候選詞性。
-- 各组使用同一版 CC-CEDICT。Qwen4 标注了 1,200 句，采用其中 1,049 句。简繁不重复计数。
-  每次处理一个词条的全部释义和两种字形。已试做 388 个词条，表中的实验版使用其中 132 个的候选词性。
-- 同じ版の CC-CEDICT を使用。Qwen4 で1,200文に注釈を付け、1,049文を学習に採用しました。
-  繁簡は二重に数えず、原本1件の全語釈と両表記を一度に扱います。辞書側の試行は388原本で、
-  表の実験版にはそのうち132原本の候補を使いました。全件の処理は未実施です。
-- All rows use the same CC-CEDICT snapshot. Qwen4 annotated 1,200 sentences and 1,049 passed screening.
-  Each sentence counts once across scripts. A lexical request covers all glosses and both spellings of
-  one source entry. The pilot covers 388 entries, of which 132 supplied candidates for this experiment.
+- 前三欄 F1 衡量斷詞，最後一欄要求詞界和詞性都正確。GSD 與 GSDSimp 是同一批句子的兩種字形。
+  在 PUD，三套詞典都未收錄的詞，對照版與 Qwen4 版的召回率同為 24.99%。
+- 前三列 F1 衡量分词，最后一列要求词界和词性都正确。GSD 与 GSDSimp 是同一批句子的两种字形。
+  在 PUD 中，三套词典都未收录的词，对照版与 Qwen4 版的召回率均为 24.99%。
+- 最初の3つは分割 F1、右端は分割と品詞大分類がともに正しい場合の F1 です。GSD と GSDSimp は同じ文の繁簡です。
+  PUD で3辞書に共通する未知語の再現率は、比較用と Qwen4 版でともに24.99%でした。
+- The first three F1 scores measure word boundaries. The last also requires a matching POS tag. GSD and GSDSimp are parallel texts.
+  On PUD, recall for words missing from all three dictionaries was 24.99% for both the baseline and Qwen4.
 
-| 資料 / ドキュメント / Documentation | 內容 / 内容 / 内容 / Scope |
+| MeCab 0.996 · macOS arm64 | [CPP](corpus/POLYPHONES.md) 多音字 / Reading accuracy¹ | 字/秒 · chars/s | Peak RSS | Binaries |
+|---|---:|---:|---:|---:|
+| 2020 | 77.97% | 6,025,865 | 11.78 MiB | 24.84 MiB |
+| Baseline | 91.08% | 5,497,638 | 13.11 MiB | 27.68 MiB |
+| Qwen4 | **96.62%** | 4,720,698 | 55.26 MiB | 79.20 MiB |
+
+¹ 9,356 字 · 含聲調 / 含声调 / 声調を含む / Tone included
+
+[Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) · [Q4_K_M](pos/qwen4.sha256) · [詞條處理記錄 / 词条处理记录 / 照合記録 / Verification](pos/results/receipts.json)
+
+- Qwen4 標註了 1,200 句，其中 1,049 句通過檢查。另以 1,660 個斷詞例訓練詞與詞的接續成本。
+  表中的差異反映詞典和訓練方法的整體變化。執行 MeCab 時不載入 Qwen4。
+- Qwen4 标注了 1,200 句，其中 1,049 句通过检查。另用 1,660 个分词示例训练词与词之间的连接代价。
+  表中的差异反映词典和训练方法的整体变化。运行 MeCab 时无需加载 Qwen4。
+- Qwen4 で1,200文に注釈を付け、検査を通った1,049文を使いました。別に1,660例で語の接続コストを学習しました。
+  数値の差には辞書と学習方法の変更全体が影響します。解析時に Qwen4 は読み込みません。
+- Qwen4 annotated 1,200 sentences and 1,049 passed screening. We also trained word-pair costs on 1,660 examples.
+  These scores reflect all dictionary and training changes together. MeCab runs without loading Qwen4.
+
+| 資料 / ドキュメント / Documentation | 內容 / 内容 / Scope |
 |---|---|
-| [コーパスと学習](corpus/README.md) · [繁簡の比較](corpus/PARALLEL.md) | Sentence annotation, attribution and paired script trials |
+| [コーパスと学習](corpus/README.md) · [繁簡の比較](corpus/PARALLEL.md) | Sentence annotation, sources and paired script trials |
 | [品詞体系](pos/README.md) · [Tag inventory](pos/inventory.json) | 17 major categories, 58 tags, 7 forms |
-| [原本ごとの拡張](pos/ENRICHMENT.md) · [Prompt](pos/bound.md) · [Qwen4 pilot](pos/results/EXPANDED.md) | Per-gloss annotation, offline replay and resume |
-| [読みと字形](corpus/POLYPHONES.md) · [短単位](pos/SHORT.md) | Reading preferences, script conversion and segmentation |
+| [全件の処理](pos/FULL.md) · [Prompt](pos/paired.md) · [Loop](pos/full.py) | One request per entry, all senses, verification and reuse |
+| [読みと字形](corpus/POLYPHONES.md) · [短単位](pos/SHORT.md) · [修正例](corpus/corrections/PAIRED.md) | Reading, script conversion and segmentation training |
 
 ## 授權 · 许可 · ライセンス · License
 
