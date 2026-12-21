@@ -40,11 +40,12 @@ class PilotTest(unittest.TestCase):
             self.assertNotIn(entry_id(entry), self.samples)
             by_part.normalize(entry, json.loads(result))
 
-    def test_selection_on_original_snapshot(self):
-        # Future upstream edits must not move the baseline under a prompt comparison.
+    def test_selection_on_verified_snapshots(self):
+        # Recompute the same frozen draw for each upstream version we have checked.
         source = (HERE.parent / "cedict_ts.u8").read_text(encoding="utf-8")
-        if "#! date=2026-12-20T08:26:29Z\n" not in source:
-            self.skipTest("selection is pinned to the 2026-12-20 snapshot")
+        versions = ("2026-12-20T08:26:29Z", "2026-12-21T04:22:23Z")
+        if not any(f"#! date={date}\n" in source for date in versions):
+            self.skipTest("selection is pinned to the verified CC-CEDICT releases")
         pool = {line for line in source.splitlines() if line and not line.startswith("#")}
         excluded = set()
         for pair in system_prompt().split("## Worked examples\n")[1].strip().split("\n\n"):

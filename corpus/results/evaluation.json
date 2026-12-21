@@ -2,9 +2,9 @@
   "inputs": {
     "split": "test",
     "original_git": "61e2794c475313adf241b739fcde8acb4520c1ea",
-    "archive_sha256": "fb98aa57274452fd81f362b04388d7d463c791273269da3c1e3ba298be475719",
+    "archive_sha256": "2e4387815a083d0ee96ec3a67c5f8d14fb69a3f9e9a6b50643f143665e5cc9b6",
     "short_sha256": {
-      "cedict.csv": "717ae9b241a1b67387c0c049965d7c7e1d710566f883f2cfc6ac49d58cd0d51c",
+      "cedict.csv": "8b3045c0924e9ba96756d4c8e374bfc4915609281ee34d226ed1350a72048304",
       "matrix.def": "8c0339dfd91668af28e086675e1fb021274af89dd32b5e97bd354f36207cb93f",
       "unk.def": "82605d1696ba9044a2e31e0398c884644fa0d06755e075a2e2b40cbb6476a5de",
       "char.def": "5f4d9b9dccccde90195c588daa6c741635f713704f3ab369c4b32968b097d9aa",
@@ -942,8 +942,8 @@
   },
   "binary_bytes": {
     "original": 26045589,
-    "short": 29020512,
-    "qwen4": 83046832
+    "short": 29025290,
+    "qwen4": 83045876
   },
   "segmentation": {
     "gsd": {

@@ -1,17 +1,17 @@
 {
-  "source_entries": 125603,
-  "answers_sha256": "6108a117c49d058f53ffd0a6cd4c135d6bd53043567359f2fdc696e71b01e3c3",
+  "source_entries": 125610,
+  "answers_sha256": "2b4c6749922393e0d716a12862c4dd343798b6140297b3c2d71beb7337336e14",
   "complete": true,
   "totals": {
-    "attempts": 125604,
-    "prompt_tokens": 329575430,
-    "completion_tokens": 10167785,
-    "same_spelling": 47457,
-    "distinct_spellings": 78146,
-    "lexical_parts": 188274,
+    "attempts": 125611,
+    "prompt_tokens": 329593576,
+    "completion_tokens": 10168321,
+    "same_spelling": 47459,
+    "distinct_spellings": 78151,
+    "lexical_parts": 188283,
     "editorial_parts_sent": 11318,
     "editorial_parts_preclassified": 15,
-    "verified": 125603,
+    "verified": 125610,
     "retried_entries": 1,
     "revalidated_offline": 6,
     "unsuccessful_attempts": 1
@@ -58,18 +58,36 @@
       "task": "lexical-paired-v1",
       "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/8192",
       "counts": {
-        "attempts": 125078,
-        "prompt_tokens": 328045961,
-        "completion_tokens": 10090036,
-        "same_spelling": 47256,
-        "distinct_spellings": 77821,
-        "lexical_parts": 187294,
+        "attempts": 125074,
+        "prompt_tokens": 328035238,
+        "completion_tokens": 10089666,
+        "same_spelling": 47255,
+        "distinct_spellings": 77818,
+        "lexical_parts": 187287,
         "editorial_parts_sent": 11293,
         "editorial_parts_preclassified": 0,
-        "verified": 125077,
+        "verified": 125073,
         "retried_entries": 1,
         "revalidated_offline": 6,
         "unsuccessful_attempts": 1
+      }
+    },
+    {
+      "config_sha256": "86b5041978d08165dfece1d0b6f104807be54c4a6aa4ca000c6dc390ddf45a73",
+      "task": "lexical-paired-v1",
+      "model": "Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/8192",
+      "counts": {
+        "attempts": 11,
+        "prompt_tokens": 28869,
+        "completion_tokens": 906,
+        "same_spelling": 3,
+        "distinct_spellings": 8,
+        "lexical_parts": 16,
+        "editorial_parts_sent": 0,
+        "editorial_parts_preclassified": 0,
+        "verified": 11,
+        "retried_entries": 0,
+        "revalidated_offline": 0
       }
     }
   ]

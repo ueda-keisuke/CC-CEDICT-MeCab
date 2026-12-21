@@ -40,6 +40,27 @@ class PublishedDictionaryTest(unittest.TestCase):
                          + totals["editorial_parts_preclassified"],
                          report(BASE / "full.json")["coverage"]["source_parts"])
 
+    def test_refresh_used_the_published_answers_for_unchanged_readings(self):
+        update = report(BASE / "update.json")
+        full = report(BASE / "full.json")
+        coverage = full["run"]["coverage"]
+        self.assertEqual(update["source_sha256"], sha256(ROOT / "cedict_ts.u8"))
+        self.assertEqual(update["answers_sha256"], full["answers_sha256"])
+        self.assertIn(update["previous_answers_sha256"], full["run"]["cache_imports"])
+        self.assertEqual(update["unchanged"], update["identical_answers"])
+        self.assertEqual(update["identical_answers"], coverage["imported"])
+        self.assertEqual(update["needs_answer"], coverage["done"])
+        self.assertEqual(update["entries"], update["unchanged"] + update["needs_answer"])
+        self.assertEqual(update["previous_entries"], update["unchanged"] + coverage["retired"])
+        source = Source.bundled()
+        changes = [*update["added"], *update["revised"]]
+        self.assertEqual(update["needs_answer"], len({row["id"] for row in changes}))
+        for row in changes:
+            self.assertEqual(source.rows[row["id"]][:3],
+                             (row["traditional"], row["simplified"], row["pinyin"]))
+        for row in update["revised"]:
+            self.assertNotIn(row["previous_id"], source.rows)
+
     def test_lexical_run_and_training_match_the_archive(self):
         full = report(BASE / "full.json")
         receipt = report(BASE / "receipts.json")
@@ -97,6 +118,8 @@ class PublishedDictionaryTest(unittest.TestCase):
             "她 在 紐約 州 工作 。", "紐約 州立 大學", "這 是 性命攸關 的 事 。",
             "水 不可或缺 。", "我 得 了 九十 分 。", "他 十分 滿意 。",
             "這 道 題 有 十 分 。", "我 等 了 十 分钟 。", "他 剛 到 這裡 有點 水土不服 。",
+            "天上 烏雲密布 。", "大家 决定 抱团取暖 。", "我 試駕 了 兩 款 新 車 。",
+            "我们 在 研究 锕系元素 。", "他们 不会 就此 甘休 。", "警方 跨省 追凶 。",
         ]
         marks = "。！？!?"
         sentences.extend(f"这 道 题 有 十 分 {p}" for p in marks)

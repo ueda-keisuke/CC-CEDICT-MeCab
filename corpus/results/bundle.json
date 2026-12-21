@@ -1,41 +1,41 @@
 {
-  "source_sha256": "c76b542996d67876a86f8632346db8f2841d2463b605cf8870fc4f8fbe9595c5",
-  "answers_sha256": "6108a117c49d058f53ffd0a6cd4c135d6bd53043567359f2fdc696e71b01e3c3",
-  "annotations_sha256": "367e53b997328248e2b858b56faec8fd6cfa392364bf368864179b2f87f8fff4",
+  "source_sha256": "9a7e32a38cfcaab5fd0314980eaada0914fea00f088c18f30efecd331e3184e3",
+  "answers_sha256": "2b4c6749922393e0d716a12862c4dd343798b6140297b3c2d71beb7337336e14",
+  "annotations_sha256": "ded77917b9b4ee50be774ddc777c455742d6c43f1d379cbd71423d713e200539",
   "sentences": 1055,
   "tokens": 7948,
   "lexicon": {
     "coverage": {
-      "entries": 125603,
-      "source_parts": 199607,
-      "pos_candidates": 136367,
+      "entries": 125610,
+      "source_parts": 199616,
+      "pos_candidates": 136374,
       "unresolved_parts": 8130,
-      "flagged_entries": 18227,
-      "generated_uses": 191839,
-      "zh": 191839,
-      "collocation": 133105,
-      "example": 182044,
-      "synonym": 83863,
-      "antonym": 3835,
+      "flagged_entries": 18229,
+      "generated_uses": 191848,
+      "zh": 191848,
+      "collocation": 133114,
+      "example": 182053,
+      "synonym": 83869,
+      "antonym": 3836,
       "classifier": 21739,
-      "frames": 51940,
+      "frames": 51950,
       "linked_proposals": 9501,
       "unit_decisions": 27383,
-      "split": 14747,
-      "rule_agreement": 20418,
+      "split": 14746,
+      "rule_agreement": 20419,
       "reference_pos": 4324,
       "reviewed_uses_withheld": 8
     },
     "issues": {
-      "self_synonym": 5018,
+      "self_synonym": 5019,
       "repeated_collocation": 683,
       "unexpected_classifier": 4,
       "positional_relations": 33,
-      "repeated_example": 1914,
-      "conflicting_relations": 26,
+      "repeated_example": 1915,
+      "conflicting_relations": 27,
       "same_pos_alternative": 144,
       "unicode_space": 2,
-      "self_antonym": 34,
+      "self_antonym": 35,
       "duplicate_usage": 11,
       "duplicate_profile": 8,
       "duplicate_frames": 12
@@ -93,28 +93,28 @@
     ]
   },
   "csv": {
-    "rows": 232154,
-    "tagged_rows": 227535,
+    "rows": 232166,
+    "tagged_rows": 227547,
     "untagged_rows": 4594,
     "punctuation_rows": 25,
-    "originals": 125603,
-    "identical_spelling": 47457,
-    "lexical_pos": 122650,
-    "with_pos": 122656,
+    "originals": 125610,
+    "identical_spelling": 47459,
+    "lexical_pos": 122657,
+    "with_pos": 122663,
     "multiple_candidates": 15534,
-    "spelling_rows": 203749,
-    "distinct_spellings": 78146
+    "spelling_rows": 203761,
+    "distinct_spellings": 78151
   },
   "matrix": [
     4964,
     4940
   ],
   "training": {
-    "study_sha256": "ac3eaba13a524ab9fa5296f161c98dc87961275b09173efdc58e0182c97a4b8d",
+    "study_sha256": "4eee68b908ba26e7bbb3b13d8623e2a49e991fe61cfdf250350c9c405e1041bc",
     "selected": "C10.0-reading2.0-context",
     "context_sha256": "fe530249c50b0d61032db3cfbd2cecfe3691c7a6dc0104412d0617f867af240f",
     "projection": {
-      "total": 232154,
+      "total": 232166,
       "rows_with_pair_context": 7706,
       "uncompressed": [
         5720,
@@ -130,19 +130,19 @@
       ],
       "verified_transitions": 26698140
     },
-    "unit_sha256": "86986fc1cc2ec5a9c310959c630340b4f9fbd1bddec6d8c31351d422aa15e9b9",
+    "unit_sha256": "560a6a795c8af7ff9bc3ac8a8837e94e4e9ce34fda58e53717373298da031009",
     "unit_entries": 731,
     "unit_spellings": 1302,
     "cpp_observed": 28867,
     "cpp_single": true
   },
   "source_files": {
-    "cedict.csv": "64df885bd212cc8b32b4a85d042b3ea9547dde4214a479862054cc9879da0d8c",
+    "cedict.csv": "191ebc92130d283007b15f2b63036b3198cac30168b8144c7863f4058b20475d",
     "char.def": "66ead2c8a66eacf0f8ea102fe1019dc473674e2cf5120fa1d91286041ae469a1",
     "dicrc": "c280bf8f10ff811a89866895bbf363b2a07f40ee33cc9ff986688d631e4e04c4",
     "matrix.def": "ede50ad2d1cec74d6527f525723f24233f2dc0557b95b9372cf6d16bd67a783a",
     "pos-id.def": "b984828c56252d579192ee370591911356dfab89d3f37b70594f81756d7f4eab",
     "unk.def": "d1ac07918b18f46c89b41778364dd15767a1923d8fe0d618aa69566acd7e41fa"
   },
-  "archive_sha256": "fb98aa57274452fd81f362b04388d7d463c791273269da3c1e3ba298be475719"
+  "archive_sha256": "2e4387815a083d0ee96ec3a67c5f8d14fb69a3f9e9a6b50643f143665e5cc9b6"
 }

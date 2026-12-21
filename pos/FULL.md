@@ -1,26 +1,33 @@
 # 繁簡を一組にして Qwen4 に渡す
 
-## 2026年12月20日版の全件処理
+## 2026年12月21日版の全件処理
 
-[保存した回答](results/paired.jsonl.gz)は原本の **125,603件すべて** に対応する。
-[送信記録との照合結果](results/receipts.json)では、繁簡が異なる78,146件、同じ47,457件で、
-どちらも両欄が原本に一致した。処理中に最大64件を並行実行した。
-[ループ](full.py)の各リクエストは1件ずつ独立している。
+[保存した回答](results/paired.jsonl.gz)は原本の **125,610件すべて** に対応する。
+[送信記録との照合結果](results/receipts.json)では、繁簡が異なる78,151件、同じ47,459件で、
+どちらも両欄が原本に一致した。[ループ](full.py)は1回のリクエストに1原本だけを入れる。
+異なる読みや語釈の原本は別のリクエストにする。
 
-- 先行処理の366件と160件は元の入力・回答を照合して再利用し、残り125,077件を処理した。
-  初期の366件では編集注15項目を事前に分類した。全実行を通じて語義188,274項目と
-  編集注11,318項目を送信した。途中で生じた[語彙関係の列のずれ](#途中で見つけた列のずれ)は
-  33用法を保留した。
-- 呼び出しは計125,604回。6件は保存済みの回答から復元し、
+1. [12月20日版](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/tree/60859a2)は
+   先行処理の366件と160件の元の入力・回答を照合して再利用し、残り125,077件を処理した。
+   最大64件を並行実行した。各スロットの会話は独立している。
+2. [12月21日版との差分](results/update.json)は追加7件、語釈の変更4件。
+   変わらなかった125,599件の回答をすべて照合した。新しい11件だけを同じモデルに
+   直列で1件ずつ渡した。旧版の「小鮮肉」「瀕」「睡」「錒系元素」の回答は
+   新しい語釈には使っていない。
+
+- 現行版に対応する呼び出しは計125,611回。6件は保存済みの回答の再検査で復元し、
   再送は[生成上限に達した「竹」](#出力上限で中断した例)だけ。
-  [全件の集計](results/full.json)の `usage` は最後の実行分で、
-  全3回の実行分は `receipts.json` の `totals` にある。
-- 直接の判定118,300件と編集注に基づく26件に、品詞・形態の候補が136,367個ある。
-  さらに参照先から4,324件を補い、計122,650件に候補を付けた。参照から品詞を確定できない
-  2,953件も原本のまま残している。
-- 生成した情報のうち、表示する中文の語釈は186,467件、用例180,314件、連語132,686件、
-  類義語78,814件、反義語3,783件、量詞21,687件。確認項目の付いた原本は35,478件。
-  分割案の相違や、生成情報の一部だけを保留した場合も含む。これらは正解率ではない。
+  [全件の集計](results/full.json)の `usage.attempts` は最後の実行分、
+  `receipts.json` の `totals` は現行版を処理した4回分の合計。旧語釈の4件は含めない。
+- 語義188,283項目と編集注11,318項目を送信した。初期の366件のうち編集注15項目を
+  事前に分類した。[語彙関係の列のずれ](#途中で見つけた列のずれ)が疑われた33用法では、
+  関係を示す欄を保留した。
+- 直接の判定118,304件と編集注に基づく29件に、品詞・形態の候補が136,374個ある。
+  さらに参照先から4,324件を補い、計122,657件に候補を付けた。参照から品詞を確定できない
+  2,953件も原本のまま残している。文から得た品詞を含めると、保留は2,947件になる。
+- 生成した情報のうち、表示する中文の語釈は186,469件、用例180,316件、連語132,688件、
+  類義語78,816件、反義語3,783件、量詞21,686件。確認項目の付いた原本は35,486件。
+  分割案の相違や編集注の追加、生成情報の一部だけを保留した場合も含む。これらは正解率ではない。
 
 次の操作で、モデルを起動せずに原本と結合した `entries.jsonl` と
 確認用の `review.jsonl` を作れる。出力先は新しいディレクトリを指定する。
@@ -39,16 +46,16 @@ Python と Qwen4 は解析時に不要。[導入手順](../README.md#build)と
 
 | [辞書の照合結果](../corpus/results/bundle.json) | 件数 |
 |---|---:|
-| 原本 | 125,603 |
-| 語彙情報から品詞候補を付与 | 122,650 |
+| 原本 | 125,610 |
+| 語彙情報から品詞候補を付与 | 122,657 |
 | コーパスだけで品詞候補を補完 | 6 |
 | 品詞を保留 | 2,947 |
 | 複数の品詞・形態候補を持つ原本 | 15,534 |
-| 繁簡展開後、品詞候補を展開する前の行 | 203,749 |
-| 品詞付きの行 | 227,535 |
+| 繁簡展開後、品詞候補を展開する前の行 | 203,761 |
+| 品詞付きの行 | 227,547 |
 | 品詞を保留した行 | 4,594 |
 | 句読点の行 | 25 |
-| **配布版 CSV の合計** | **232,154** |
+| **配布版 CSV の合計** | **232,166** |
 
 中文の説明や用例は [検索](#生成された語彙情報を調べる)と JSONL で利用できる。
 MeCab の素性には従来の英語の語釈を使う。複数品詞・複数語義のある原本で、
@@ -164,6 +171,48 @@ python3 -m pos.lookup 行 --json
 `--json` の場合は保留にした情報や原本の参照先も表示する。表示する短単位の提案と、
 文章の中で MeCab が実際に選ぶ境界は異なることがある。
 
+## 原本の更新時は差分だけを処理する
+
+[差分の照合](updates.py)では、文字の大小と声調を含めたピンイン、繁体字、簡体字、
+語釈の本文と順序を原本ごとに比較する。繁簡と読みが同一で語釈の変わった行を
+`revised` とする。字形や読みの変更は別のキーになるので、旧キーが消えた場合は
+`removed` と `added` の組になる。推論対象は `added` と `revised` だけ。
+
+次の例は[12月20日のコミット](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/tree/60859a2)
+と12月21日の配布ファイルを比較する。Git 履歴と Python 3.10 以上だけで実行できる。
+次の原本を取得して事前に数えるときは、`--answers` を省き、新しい原本の代わりに
+MDBG v1 の `.gz` も指定できる。
+
+```sh
+mkdir -p work/previous
+git show 60859a2:cedict_ts.u8 > work/previous/cedict_ts.u8
+git show 60859a2:pos/results/paired.jsonl.gz > work/previous/paired.jsonl.gz
+python3 -m pos.updates work/previous/cedict_ts.u8 cedict_ts.u8 \
+  --answers work/previous/paired.jsonl.gz pos/results/paired.jsonl.gz > work/update.json
+cmp work/update.json pos/results/update.json
+```
+
+`--answers` を付けると各版の ID 集合、重複・欠落の有無、変更のなかった原本について
+両版で回答が同一かも検証する。推論の証拠は別に[実行記録と照合](#タグを付けた実行記録と照合する)する。
+回答が変わらなくても、辞書全体の読みの頻度や MeCab の学習値は変わりうる。
+
+### 教師文と見出しの再照合
+
+「睡」は新しい英語の語釈を含むため ID が変わった。教師文の8箇所にも反映した。
+前回の文の入力・制約が同じことを検査できたため、保存した Qwen4 の文の回答を
+`corpus.teacher` の `--limit 0` で再検査し、新しい原本に対応する文を出力した。
+[手順](../corpus/SCALE.md#再現)の `corpus.screen` と `corpus.evidence` を再実行し、
+修正前の1,049文から得た品詞を見出しのヒントにした。入力・制約自体が変わったときは、
+以前の文の判定がそのまま使えるとは限らない。
+
+今回の11件のうち「烏雲密布」「抱團取暖」は両表記とも成語一語として確認した。
+[編集注](usage-notes.tsv)では「錒系元素」の説明を
+[IUPAC の周期表](https://list.iupac.org/reports/periodic_table/IUPAC_Periodic_Table-19Feb09.pdf#page=1)
+に合わせ、錒そのものも含めた。「試駕」は[実例](https://xmwb.xinmin.cn/resfile/2014-02-19/B08/B08.pdf#page=1)
+で車が目的語になり、完了の「了」が動詞全体に続く。「息訟」「追凶」も、
+語中に目的語や助詞を挿入できる根拠が不十分と判断したため、
+3語の連続形はこの辞書では `VERB.MAIN/WORD` とした。元の `SEP` 判定は `model_pos` に残る。
+
 ## 新規推論と再開
 
 [コーパスの準備](../corpus/SCALE.md#再現)を済ませ、[照合した重み](results/README.md#実行条件)
@@ -181,21 +230,29 @@ llama-server -m work/full/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
 ```
 
 別のターミナルで、リポジトリ直下から実行する。使用した重みとランタイムに合わせて
-`model` を設定する。最初のコマンドは既存の2ファイルを再検査するだけで推論しない。
+`model` を設定する。まず配布ファイルを取り込み、未処理の件数を確認する。
+同じ版なら未処理0件となり、サーバーを起動する必要はない。
 
 ```sh
 umask 077
-db=work/full/annotations.sqlite
+db=work/full/next.sqlite
 ev=work/evidence-1200.jsonl
 model='Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/8192'
 python3 -m pos.full run "$db" "$ev" --model "$model" \
-  --reuse-answers pos/results/expanded.jsonl --reuse-answers pos/results/sample.jsonl
+  --reuse-answers pos/results/paired.jsonl.gz --limit 0
+```
+
+変更がある場合だけ上のサーバーを起動する。入力とする原本と文の集計は同じ版を使う。
+未処理の原本だけを対象とし、出力先には新しいディレクトリを指定する。
+
+```sh
 python3 -m pos.full run "$db" "$ev" --model "$model" \
-  --socket "$PWD/work/full/q4.sock" --limit 125603 --jobs 1
+  --socket "$PWD/work/full/q4.sock" --limit 125610 --jobs 1
 python3 -m pos.full status "$db"
 python3 -m pos.full export "$db" "$ev" work/full/export
 ```
 
+- `--reuse-answers` を省くと既存回答を使わずに新規推論できる。その場合は空の新しい DB 名と正の `--limit` を指定する。
 - `--limit` は今回処理する原本数の上限。省略時は0。`--jobs N` のときはサーバーも
   `-np N` とし、`-c` に 8192 × N を指定する。複数スロットを使っても
   [各リクエスト](local.py)は共通の指示と原本1件だけ。直前の別の語の回答は渡さない。
@@ -231,8 +288,9 @@ python3 -m pos.full export "$db" "$ev" work/full/export
 移行前の方式が一部の編集注記を事前に処理した件数や、失敗から復旧した件数は分けて集計する。
 
 ```sh
-python3 -m pos.receipts work/full/export/answers.jsonl.gz \
-  work/phase1/v4.sqlite work/full/annotations.sqlite work/full/named.sqlite
+python3 -m pos.receipts pos/results/paired.jsonl.gz \
+  work/phase1/v4.sqlite work/full/annotations.sqlite work/full/named.sqlite \
+  work/full/update-20261221.sqlite
 ```
 
 これはローカルの実行記録を持つ場合の検査。第三者はモデルや DB を使わずに

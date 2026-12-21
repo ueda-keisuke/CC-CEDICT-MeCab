@@ -5,7 +5,7 @@
       1008,
       963
     ],
-    "total": 232154,
+    "total": 232166,
     "rows_with_pair_context": 1396,
     "single": 28833,
     "examples": 240,
@@ -19,15 +19,15 @@
     "lexical_neighbors": 150
   },
   "scope": "all",
-  "lexical_entries": 125603,
+  "lexical_entries": 125610,
   "aligned": true,
   "cpp_prior": true,
   "cpp_single": true,
   "cpp_train": 79117,
   "cpp_observed": 28867,
   "weight": 0.002,
-  "answers_sha256": "6108a117c49d058f53ffd0a6cd4c135d6bd53043567359f2fdc696e71b01e3c3",
-  "annotations_sha256": "367e53b997328248e2b858b56faec8fd6cfa392364bf368864179b2f87f8fff4",
+  "answers_sha256": "2b4c6749922393e0d716a12862c4dd343798b6140297b3c2d71beb7337336e14",
+  "annotations_sha256": "ded77917b9b4ee50be774ddc777c455742d6c43f1d379cbd71423d713e200539",
   "dev_sha256": {
     "zh_gsd-ud-dev.conllu": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68",
     "train.sent": "6029a6881e97e79163d0e66879e8c47eb83b6a4e208b3f5622ed2029a160dc39",
@@ -42,7 +42,7 @@
         151
       ],
       "nonzero_connections": 22468,
-      "nonzero_word_costs": 232151,
+      "nonzero_word_costs": 232163,
       "punctuation_training": {
         "inputs": {
           "zh_gsd-ud-train.conllu": "e49c17c615b3492073825a5c2abcd68b5087d58686db0f314553ba103d3c65e9",
@@ -114,13 +114,13 @@
       "punctuation_cost": -3200,
       "tokens": 7948,
       "csv": {
-        "base": 203749,
-        "tagged": 227535,
+        "base": 203761,
+        "tagged": 227547,
         "untagged": 4594,
         "punctuation": 25
       },
       "train_sha256": "a399f17a15b4e8d53315160cc8364c5cb0be4a48fc769edc4d5103b655a12b0d",
-      "base_csv_sha256": "9fea8a9b103b2af28dca2919cfa7e1cf4ca7e5384daa951443d08b9dbf9f6692"
+      "base_csv_sha256": "4be8cf5e839b8f5fcb69a97f8ca28f915ba6dd75cbfc6671473ec3fdb9a0d968"
     },
     "1.0": {
       "dimensions": [
@@ -128,7 +128,7 @@
         151
       ],
       "nonzero_connections": 22492,
-      "nonzero_word_costs": 232151,
+      "nonzero_word_costs": 232163,
       "punctuation_training": {
         "inputs": {
           "zh_gsd-ud-train.conllu": "e49c17c615b3492073825a5c2abcd68b5087d58686db0f314553ba103d3c65e9",
@@ -200,13 +200,13 @@
       "punctuation_cost": -3200,
       "tokens": 7948,
       "csv": {
-        "base": 203749,
-        "tagged": 227535,
+        "base": 203761,
+        "tagged": 227547,
         "untagged": 4594,
         "punctuation": 25
       },
       "train_sha256": "a399f17a15b4e8d53315160cc8364c5cb0be4a48fc769edc4d5103b655a12b0d",
-      "base_csv_sha256": "9fea8a9b103b2af28dca2919cfa7e1cf4ca7e5384daa951443d08b9dbf9f6692"
+      "base_csv_sha256": "4be8cf5e839b8f5fcb69a97f8ca28f915ba6dd75cbfc6671473ec3fdb9a0d968"
     },
     "10.0": {
       "dimensions": [
@@ -214,7 +214,7 @@
         151
       ],
       "nonzero_connections": 22505,
-      "nonzero_word_costs": 232149,
+      "nonzero_word_costs": 232161,
       "punctuation_training": {
         "inputs": {
           "zh_gsd-ud-train.conllu": "e49c17c615b3492073825a5c2abcd68b5087d58686db0f314553ba103d3c65e9",
@@ -286,13 +286,13 @@
       "punctuation_cost": -3200,
       "tokens": 7948,
       "csv": {
-        "base": 203749,
-        "tagged": 227535,
+        "base": 203761,
+        "tagged": 227547,
         "untagged": 4594,
         "punctuation": 25
       },
       "train_sha256": "a399f17a15b4e8d53315160cc8364c5cb0be4a48fc769edc4d5103b655a12b0d",
-      "base_csv_sha256": "9fea8a9b103b2af28dca2919cfa7e1cf4ca7e5384daa951443d08b9dbf9f6692"
+      "base_csv_sha256": "4be8cf5e839b8f5fcb69a97f8ca28f915ba6dd75cbfc6671473ec3fdb9a0d968"
     }
   },
   "scores": {
@@ -931,18 +931,18 @@
   "fixed": "C1.0-reading0.0",
   "dictionary_sha256": {
     "fixed": {
-      "cedict.csv": "7e0b45f3c4c356263b376282dec60c0338070b42cd26c847487c0917cc534337",
+      "cedict.csv": "e6ecaa0a29e143d0a747e222c51830290ddec5f4d64cc7d763c3047aef9fe200",
       "matrix.def": "6439e817bff682314c315e9e3820056671d463bd163120e173df40c3262286e3",
-      "sys.dic": "89af165a64c7cce890e494bd662f187f6edd1380539816354414ecbcccfdeff8",
+      "sys.dic": "6c7e66abb535e2eeed73d79b2babe38289fb88fde7ea2bd924141510943d0cae",
       "char.bin": "feb55ed038145ae117e019906f1f5fd3292e5236957aaca748cb92ef25e9e853",
       "unk.dic": "069e1f60244b1477e1388d250b46aac2bb0762a39f571b14df35f8a5ef9502c8",
       "matrix.bin": "7b9934d6adf23651afe29d7340b3ae9404ac61d1bd2acca83e5a2d5eecbd0535",
       "dicrc": "c280bf8f10ff811a89866895bbf363b2a07f40ee33cc9ff986688d631e4e04c4"
     },
     "selected": {
-      "cedict.csv": "114452832cf145840bc250f5c04d3f98a7a353cf5ee545d7c8d21410e878bc8f",
+      "cedict.csv": "53d25586c12c67d875f0715d8ccd68680cace5c4e36c015c7e4f66f98b1821b7",
       "matrix.def": "9feec978aab8f59853d4deff7c74723e4f0535a260388e1a9c0faa43369f9f3d",
-      "sys.dic": "b6e97f2d6bca3e5dfdd6a4e8fde098a539668837577211c9d0a9decee3a565b4",
+      "sys.dic": "634ee07cf8dcbf4fe5f93bedd0b7efa21f50ac1ca59414090764972a911fd1a0",
       "char.bin": "feb55ed038145ae117e019906f1f5fd3292e5236957aaca748cb92ef25e9e853",
       "unk.dic": "c2f8c76e7894ee0fc0973ddd4e0b7ab53bbc42ca5850d1ac4d188b19ea0bcacd",
       "matrix.bin": "ab32b050c268bca3477860619bbb9927224375e242ae99d290aa95f80563047c",

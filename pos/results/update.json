@@ -1,0 +1,86 @@
+{
+  "previous_source_sha256": "c76b542996d67876a86f8632346db8f2841d2463b605cf8870fc4f8fbe9595c5",
+  "source_sha256": "9a7e32a38cfcaab5fd0314980eaada0914fea00f088c18f30efecd331e3184e3",
+  "previous_entries": 125603,
+  "entries": 125610,
+  "unchanged": 125599,
+  "needs_answer": 11,
+  "added": [
+    {
+      "id": "59b4a52ab0336b6c2cd5481d",
+      "traditional": "息訟",
+      "simplified": "息讼",
+      "pinyin": "xi1 song4"
+    },
+    {
+      "id": "6579d306804479621f1509c9",
+      "traditional": "抱團取暖",
+      "simplified": "抱团取暖",
+      "pinyin": "bao4 tuan2 qu3 nuan3"
+    },
+    {
+      "id": "867c0c49850c5c6e670db3fc",
+      "traditional": "瀕絕",
+      "simplified": "濒绝",
+      "pinyin": "bin1 jue2"
+    },
+    {
+      "id": "945585d74c7308f4d72b04d5",
+      "traditional": "烏雲密布",
+      "simplified": "乌云密布",
+      "pinyin": "wu1 yun2 mi4 bu4"
+    },
+    {
+      "id": "29a3ebe3e3dbe5ea219f9826",
+      "traditional": "甘休",
+      "simplified": "甘休",
+      "pinyin": "gan1 xiu1"
+    },
+    {
+      "id": "cf673f4dcd7fb9e570f563d9",
+      "traditional": "試駕",
+      "simplified": "试驾",
+      "pinyin": "shi4 jia4"
+    },
+    {
+      "id": "ee0b573997e9df86a341044a",
+      "traditional": "追凶",
+      "simplified": "追凶",
+      "pinyin": "zhui1 xiong1"
+    }
+  ],
+  "revised": [
+    {
+      "id": "8b0edde98a26f41a9be4150d",
+      "traditional": "小鮮肉",
+      "simplified": "小鲜肉",
+      "pinyin": "xiao3 xian1 rou4",
+      "previous_id": "8e98f8333c4adda08a97bfa1"
+    },
+    {
+      "id": "016ea46a3215e683b2a60de4",
+      "traditional": "瀕",
+      "simplified": "濒",
+      "pinyin": "bin1",
+      "previous_id": "da33aab955aa6b051e3212f0"
+    },
+    {
+      "id": "2edadeafb5dc93713dc02e1c",
+      "traditional": "睡",
+      "simplified": "睡",
+      "pinyin": "shui4",
+      "previous_id": "02a88d427d68ba55ef2eb5a0"
+    },
+    {
+      "id": "629652abeca2bb25c0ae37d0",
+      "traditional": "錒系元素",
+      "simplified": "锕系元素",
+      "pinyin": "a1 xi4 yuan2 su4",
+      "previous_id": "626e997084d8fcd7e2316489"
+    }
+  ],
+  "removed": [],
+  "previous_answers_sha256": "6108a117c49d058f53ffd0a6cd4c135d6bd53043567359f2fdc696e71b01e3c3",
+  "answers_sha256": "2b4c6749922393e0d716a12862c4dd343798b6140297b3c2d71beb7337336e14",
+  "identical_answers": 125599
+}
