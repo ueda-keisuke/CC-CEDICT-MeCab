@@ -51,6 +51,28 @@ class ReviewedTeacherTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     load(path)
 
+    def test_split_or_move_boundaries_only_with_complete_replacements(self):
+        src = Source([("第", "第", "di4", "prefix/"), ("第一", "第一", "di4 yi1", "first/"),
+                      ("一次", "一次", "yi1 ci4", "once/"), ("一", "一", "yi1", "one/"),
+                      ("次", "次", "ci4", "occurrence/")])
+        tokens = [dict(entry=src.ids[w, w, p], w=w, traditional=w, simplified=w,
+                       pinyin=p, start=i, tag=tag, form=form) for i, (w, p, tag, form) in enumerate([
+                           ("第", "di4", "X.AFFIX", "PREFIX"), ("一次", "yi1 ci4", "NOUN.CLF.EVENT", "WORD")])]
+        row = dict(self.row, text="第一次", tokens=tokens)
+        old = [label(t) for t in tokens]
+        moved = "第一|第一|di4 yi1|ADJ.ORD + 次|次|ci4|NOUN.CLF.EVENT"
+        split = "一|一|yi1|NUM.CARD + 次|次|ci4|NOUN.CLF.EVENT"
+        for at, target, kind, expected in [
+                (0, moved, "resegmented", [("第一", 0), ("次", 2)]),
+                (1, split, "split", [("第", 0), ("一", 1), ("次", 2)])]:
+            (after,), stats = revise([row], {"a": {at: (old[at:], target)}}, src)
+            self.assertEqual([(t["w"], t["start"]) for t in after["tokens"]], expected)
+            self.assertEqual(stats[kind], 1)
+            self.assertEqual(after["text"], row["text"])
+        for bad in [moved.split(" + ")[0], moved + " + " + split, split, moved.replace("ci4", "ci2")]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                revise([row], {"a": {0: (old, bad)}}, src)
+
     def test_reject_stale_or_incompatible_corrections(self):
         for bad in [{"split": "diagnostic"}, {"id": "b"}, {"issues": ["oov"]}]:
             with self.assertRaises(ValueError):

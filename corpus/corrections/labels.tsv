@@ -149,3 +149,7 @@ tatoeba:13993460@4 tatoeba:10457903@8 tatoeba:9961564@8 tatoeba:8936488@6 tatoeb
 tatoeba:1530776@2	開花|开花|kai1 hua1|VERB.MAIN	開花|开花|kai1 hua1|VERB.MAIN/SEP
 tatoeba:13852522@10	難|难|nan2|ADJ.QUAL + 過|过|guo4|VERB.RESULT	難過|难过|nan2 guo4|ADJ.QUAL
 tatoeba:865568@6	忙|忙|mang2|VERB.MAIN	忙|忙|mang2|NOUN.COMMON
+tatoeba:13532019@1	第|第|di4|X.AFFIX/PREFIX + 一|一|yi1|NUM.CARD	第一|第一|di4 yi1|ADJ.ORD
+tatoeba:2138665@3 tatoeba:9958448@1	第|第|di4|X.AFFIX/PREFIX + 一次|一次|yi1 ci4|NOUN.CLF.EVENT	第一|第一|di4 yi1|ADJ.ORD + 次|次|ci4|NOUN.CLF.EVENT
+tatoeba:5624842@5 tatoeba:5581669@7	一次|一次|yi1 ci4|NOUN.CLF.EVENT	一|一|yi1|NUM.CARD + 次|次|ci4|NOUN.CLF.EVENT
+tatoeba:710745@2	下|下|xia4|X.MORPH/BOUND + 一次|一次|yi1 ci4|NUM.CARD	下一次|下一次|xia4 yi1 ci4|NOUN.TIME

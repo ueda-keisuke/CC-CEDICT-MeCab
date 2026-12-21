@@ -42,6 +42,31 @@ def load(path):
     return changes
 
 
+def replacements(text, start, target, source):
+    """Recover the exact original surface while allowing a boundary to move."""
+    result = []
+    for spec in target.split(" + "):
+        a, b, pin, pos = spec.split("|")
+        tag, _, form = pos.partition("/")
+        form = form or "WORD"
+        features(tag, form)
+        entry = source.ids.get((a, b, pin))
+        choices = {s for s in (a, b) if s and text.startswith(s)}
+        if not entry or len(choices) != 1 or tag == "PUNCT":
+            raise ValueError(f"Invalid replacement at {start}: {spec}")
+        w, = choices
+        token = dict(w=w, start=start, traditional=a, simplified=b, pinyin=pin,
+                     entry=entry, tag=tag, form=form)
+        if label(token) != spec or (len(w) == 1 and form in {"IDIOM", "PHRASE", "SEP"}):
+            raise ValueError("Noncanonical replacement")
+        result.append(token)
+        start += len(w)
+        text = text[len(w):]
+    if text:
+        raise ValueError("Replacement does not cover the old span")
+    return result
+
+
 def revise(sentences, changes, source):
     """Never rewrite the text or generalize an edit to a different context."""
     result, counts = [], Counter()
@@ -68,27 +93,19 @@ def revise(sentences, changes, source):
             span = tokens[i:i + len(old)]
             if [label(x) for x in span] != old or any("entry" not in x for x in span):
                 raise ValueError(f"Unexpected original label at {key}@{start}")
-            w = "".join(x["w"] for x in span)
-            a, b, pin, pos = target.split("|")
-            tag, _, form = pos.partition("/")
-            form = form or "WORD"
-            features(tag, form)
-            entry = source.ids.get((a, b, pin))
-            if not entry or w not in (a, b) or tag == "PUNCT":
-                raise ValueError(f"Invalid replacement for {w} at {key}@{start}")
-            token = dict(w=w, start=start, traditional=a, simplified=b, pinyin=pin,
-                         entry=entry, tag=tag, form=form)
-            if label(token) != target:
-                raise ValueError(f"Noncanonical replacement at {key}@{start}")
-            if len(span) > 1:
+            updated = replacements("".join(x["w"] for x in span), start, target, source)
+            if len(updated) > 1:
+                counts["split" if len(span) == 1 else "resegmented"] += 1
+            elif len(span) > 1:
                 counts["joined"] += 1
             else:
-                counts["reading"] += t["pinyin"] != pin
-                counts["pair"] += (t["traditional"], t["simplified"]) != (a, b)
-                counts["tag"] += t["tag"] != tag
-                counts["form"] += t["form"] != form
+                token, = updated
+                counts["reading"] += t["pinyin"] != token["pinyin"]
+                counts["pair"] += any(t[x] != token[x] for x in ("traditional", "simplified"))
+                counts["tag"] += t["tag"] != token["tag"]
+                counts["form"] += t["form"] != token["form"]
             counts["edits"] += 1
-            new.append(token)
+            new.extend(updated)
             i += len(span)
             applied.add(start)
         if applied != edits.keys():
