@@ -37,9 +37,9 @@ def cue_rows(path=CUES):
                     sides.append(None)
                     continue
                 surface, _, label = item.rpartition("/")
-                if not surface or not adjacent(surface) or label not in UPOS | {"CLF"}:
+                if not surface or not adjacent(surface) or label not in UPOS | {"CLF", "LEX"}:
                     raise ValueError(f"Invalid neighbor {item} in {sentence}")
-                sides.append(label)
+                sides.append("=" + surface if label == "LEX" else label)
             yield text, len(prefix), word, (*features(tag, "WORD"), pin), tuple(sides)
 
 
@@ -145,6 +145,31 @@ def classes(path):
     return result
 
 
+def cue_features(cues, groups):
+    """LEX singles out an adjacent word, sharing only reciprocal spellings."""
+    for _, _, word, label, neighbors in cue_rows(cues):
+        keys = []
+        for value in neighbors:
+            if value and value.startswith("="):
+                if value[1:] not in groups:
+                    raise ValueError(f"No dictionary neighbor for {value[1:]}")
+                value = "=" + key_of(groups, value[1:])
+            keys.append(value)
+        yield key_of(groups, word), label, tuple(keys)
+
+
+def context_side(costs, identity):
+    return (tuple(sorted(costs.items())), identity) if costs or identity else None
+
+
+def neighbor_cost(state, other, category):
+    if not state:
+        return 0
+    costs = dict(state[0])
+    # An observed lexical cue replaces its broad category, never doubling it.
+    return costs.get(other[1] if other else None, costs.get(category, 0))
+
+
 def fit(directory, out, source, paths, cpp, cues=CUES):
     groups = spellings(source.rows.values())
     upos, readings, labels = (defaultdict(set) for _ in range(3))
@@ -158,8 +183,9 @@ def fit(directory, out, source, paths, cpp, cues=CUES):
     prior = majorities(paths, groups, upos)
     single = [(key_of(groups, w), pin, neighbors) for w, pin, neighbors in cpp_neighbors(directory, cpp)]
     marked = preferences(single, readings, marked=True)
-    authored = [(key_of(groups, w), label, neighbors) for _, _, w, label, neighbors in cue_rows(cues)]
+    authored = list(cue_features(cues, groups))
     corrections = preferences(authored, labels, marked=False)
+    cue_words = [{k[i] for _, _, k in authored if k[i] and k[i].startswith("=")} for i in (0, 1)]
     left, right = (classes(directory / name) for name in ("left-id.def", "right-id.def"))
 
     def context(row):
@@ -169,14 +195,16 @@ def fit(directory, out, source, paths, cpp, cues=CUES):
             if offsets := table.get((word, key)):
                 before.update(offsets[0])
                 after.update(offsets[1])
-        return (tuple(sorted(before.items())) or None, tuple(sorted(after.items())) or None,
+        identity = "=" + word
+        return (context_side(before, identity if identity in cue_words[1] else None),
+                context_side(after, identity if identity in cue_words[0] else None),
                 prior.get((word, row[4]), 0))
 
     def transition(r, prev, l, nxt):
         # The previous token selects by its successor's left ID, and vice versa.
-        return (dict(prev or ()).get(left[l], 0) + dict(nxt or ()).get(right[r], 0))
+        return neighbor_cost(prev, nxt, left[l]) + neighbor_cost(nxt, prev, right[r])
 
     stats = extend(directory, out, context, transition)
     return {**stats, "single": len(single), "examples": len(authored), "example_sha256": sha256(cues),
             "gsd_upos_costs": len(prior), "cpp_reading_contexts": len(marked),
-            "manual_contexts": len(corrections)}
+            "manual_contexts": len(corrections), "lexical_neighbors": len(set.union(*cue_words))}

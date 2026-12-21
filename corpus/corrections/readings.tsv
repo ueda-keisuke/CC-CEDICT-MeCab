@@ -68,3 +68,48 @@ sentence	pinyin	tag	previous	next
 树上有三[只]鸟。	zhi1	NOUN.CLF.NOM	三/NUM	-
 我[只]带了手机。	zhi3	ADV.GENERAL	我/PRON	带/VERB
 她[只]买了一张票。	zhi3	ADV.GENERAL	她/PRON	买/VERB
+她這幾天都[在]看紀錄片。	zai4	ADV.TIME	-	看/LEX
+我[在]等末班车。	zai4	ADV.TIME	-	等/LEX
+他們[在]聽收音機。	zai4	ADV.TIME	-	聽/LEX
+妹妹[在]寫日記。	zai4	ADV.TIME	-	寫/LEX
+我[在]讀小說。	zai4	ADV.TIME	-	讀/LEX
+大家都[在]想办法。	zai4	ADV.TIME	-	想/LEX
+我[在]打電話呢。	zai4	ADV.TIME	-	打電話/LEX
+你[在]做什么菜？	zai4	ADV.TIME	-	做/LEX
+姐姐[在]睡觉呢。	zai4	ADV.TIME	-	睡觉/LEX
+她[在]说悄悄话。	zai4	ADV.TIME	-	说/LEX
+妹妹[在]听我讲故事。	zai4	ADV.TIME	-	听/LEX
+她[在]等我回來。	zai4	ADV.TIME	-	等/LEX
+[蘋果]宣布調整售價。	Ping2 guo3	PROPN.NAME.ORG	-	宣布/LEX
+[苹果]推出了新款耳机。	Ping2 guo3	PROPN.NAME.ORG	-	推出/LEX
+[蘋果]申請了多項專利。	Ping2 guo3	PROPN.NAME.ORG	-	申請/LEX
+[苹果]收购了一家初创企业。	Ping2 guo3	PROPN.NAME.ORG	-	收购/LEX
+[蘋果]發布新版作業系統。	Ping2 guo3	PROPN.NAME.ORG	-	發布/LEX
+[苹果]发布季度财报。	Ping2 guo3	PROPN.NAME.ORG	-	发布/LEX
+[蘋果]發表季度業績。	Ping2 guo3	PROPN.NAME.ORG	-	發表/LEX
+这是[苹果]开发的软件。	Ping2 guo3	PROPN.NAME.ORG	-	开发/LEX
+[苹果]更新了安全补丁。	Ping2 guo3	PROPN.NAME.ORG	-	更新/LEX
+这颗[苹果]掉到地上了。	ping2 guo3	NOUN.COMMON	颗/CLF	-
+盤子裡還有一個[蘋果]。	ping2 guo3	NOUN.COMMON	個/CLF	-
+爱吃[苹果]的孩子来了。	ping2 guo3	NOUN.COMMON	吃/LEX	-
+我給他洗了兩個[蘋果]。	ping2 guo3	NOUN.COMMON	個/CLF	-
+红[苹果]真甜。	ping2 guo3	NOUN.COMMON	红/ADJ	-
+信件[被]粗心的同事寄错了。	bei4	ADP.PASS	-	粗心/LEX
+我[被]新上司批評了。	bei4	ADP.PASS	-	新/LEX
+路口[被]大货车堵住了。	bei4	ADP.PASS	-	大/LEX
+试卷[被]小陈收走了。	bei4	ADP.PASS	-	小/LEX
+文件[被]小张带走了。	bei4	ADP.PASS	-	小/LEX
+窗簾[被]頑皮的孩子扯了下來。	bei4	ADP.PASS	-	頑皮/LEX
+孩子有了[新]玩具。	xin1	ADJ.QUAL	-	玩具/NOUN
+我想听听你的[新]想法。	xin1	ADJ.QUAL	的/PART	想法/NOUN
+他買了一部[新]車。	xin1	ADJ.QUAL	部/CLF	車/NOUN
+他一向[好]喝酒。	hao4	VERB.MAIN	-	喝酒/LEX
+老人年輕時就[好]收藏古書。	hao4	VERB.MAIN	-	收藏/LEX
+少年時他便[好]讀書，常去書院。	hao4	VERB.MAIN	-	讀書/LEX
+祖父一生[好]读书，藏书数千册。	hao4	VERB.MAIN	-	读书/LEX
+这位先生生性[好]读书。	hao4	VERB.MAIN	-	读书/LEX
+她[好]喜欢这朵花。	hao3	ADV.DEGREE	-	喜欢/LEX
+我[好]想念家乡。	hao3	ADV.DEGREE	-	想念/LEX
+這裡[好]安靜。	hao3	ADV.DEGREE	-	安靜/LEX
+哥哥也[好]喝茶。	hao4	VERB.MAIN	-	喝茶/LEX
+他[在]看地图。	zai4	ADV.TIME	-	看/LEX

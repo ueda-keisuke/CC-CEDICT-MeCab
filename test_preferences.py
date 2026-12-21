@@ -4,7 +4,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from corpus.correct import DATA, load
-from corpus.preferences import BORDER, classes, cpp_neighbors, cue_rows, majorities, preferences
+from corpus.preferences import (BORDER, classes, context_side, cpp_neighbors, cue_features,
+                                cue_rows, majorities, neighbor_cost, preferences)
 from corpus.prepare import entries, script_tools
 from corpus.teacher import contrasts
 from pos.annotation import HERE
@@ -38,6 +39,21 @@ class ContextPreferencesTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     file.write_text(header + wrong, encoding="utf-8")
                     list(cue_rows(file))
+
+    def test_lexical_context_is_specific_and_can_share_one_reciprocal_pair(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "cues.tsv"
+            path.write_text("sentence\tpinyin\ttag\tprevious\tnext\n"
+                            "她[在]聽歌。\tzai4\tADV.TIME\t她/PRON\t聽/LEX\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                list(cue_features(path, {}))
+            row, = cue_features(path, {"聽": ("听", "聽")})
+            self.assertEqual(row[-1], ("PRON", "=听"))
+            state = context_side({"VERB": 5, "=听": -9}, None)
+            self.assertEqual(neighbor_cost(state, context_side({}, "=听"), "VERB"), -9)
+            self.assertEqual(neighbor_cost(state, context_side({}, "=看"), "VERB"), 5)
+            self.assertEqual(neighbor_cost(state, None, "NOUN"), 0)
+            self.assertIsNone(context_side({}, None))
 
     def test_model_supplies_neighbor_tags_but_never_the_training_reading(self):
         data = [("他 读过", 3, "guo5"), ("过河", 0, "guo4"), ("过了", 0, "guo4")]
