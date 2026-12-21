@@ -13,7 +13,7 @@ from corpus.correct import (
 )
 from corpus.prepare import script_tools
 from pos.segments import ROOT, decode
-from word_context import contexts, read, save
+from word_context import EOS, contexts, read, save
 
 TOOLS = ["mecab", "mecab-dict-index", "mecab-cost-train", "mecab-dict-gen"]
 SOURCE = """#! entries=5
@@ -86,6 +86,64 @@ class Corrections(unittest.TestCase):
                 model.write_text(data + extra, encoding="utf-8")
                 with self.assertRaises(ValueError):
                     read(model)
+
+    def test_end_marker_is_never_a_surface_or_a_neutral_context(self):
+        word = ("这个", "這個")
+        pairs = {(word, EOS): -81}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "end.tsv"
+            save(path, pairs)
+            self.assertEqual(read(path), pairs)
+            with self.assertRaisesRegex(ValueError, "exclusive EOS"):
+                contexts(pairs)
+            ids, matrix = contexts(pairs, reserve_zero=True)
+            self.assertEqual(ids, {"这个": 2, "這個": 2})
+            self.assertEqual(matrix, "3 3\n0 0 0\n2 0 -81\n")
+            for invalid in [{(EOS, word): 1}, {(word, ("<EOS>", "它")): 2}]:
+                path.unlink()
+                save(path, invalid)
+                with self.assertRaises(ValueError):
+                    read(path)
+
+    @unittest.skipUnless(all(shutil.which(t) for t in TOOLS), "needs MeCab training tools")
+    def test_transfer_only_attested_sentence_endings(self):
+        from cedict_to_csv import read_entries
+        groups = spellings(read_entries(io.StringIO(SOURCE)))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "end"
+            rows = [["请", "把门"], ["把", "门", "打开"]]
+            with self.assertRaisesRegex(ValueError, "No training sentence"):
+                train(path, rows, groups, final_words=["门"])
+            costs = train(path, rows, groups, final_words=["把門"])
+            self.assertLess(costs[groups["把门"], EOS], 0)
+            self.assertEqual([a for a, b in costs if b == EOS], [groups["把門"]])
+
+    @unittest.skipUnless(all(shutil.which(t) for t in TOOLS[:2]), "needs the MeCab compiler")
+    def test_terminal_cost_reaches_only_eos_or_final_punctuation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("char.def", "dicrc", "unk.def"):
+                shutil.copyfile(ROOT / name, root / name)
+            (root / "matrix.def").write_text("2 2\n0 0 0\n0 1 0\n1 0 0\n1 1 0\n")
+            pairs = {(("這個",), EOS): -810}
+            with self.assertRaisesRegex(ValueError, "Unknown words"):
+                project(root, root / "bad", pairs)
+            unk = root / "unk.def"
+            unk.write_text(unk.read_text().replace(",0,0,", ",1,1,"))
+            with (root / "cedict.csv").open("w", encoding="utf-8", newline="") as f:
+                for w in ("這個", "人", "。", "，"):
+                    tag = "PUNCT" if w in "。，" else "NOUN"
+                    print(f"{w},1,1,-1,{tag},*,*,WORD,*,{w},{w},*", file=f)
+            d = root / "out"
+            project(root, d, pairs)
+            with (d / "cedict.csv").open(encoding="utf-8", newline="") as src:
+                rows = list(csv.reader(src))
+            data = (d / "matrix.def").read_text().splitlines()[1:]
+            costs = {(r, l): int(n) for r, l, n in (line.split() for line in data)}
+            right = rows[0][2]
+            self.assertEqual(costs[right, "0"], -810)
+            self.assertEqual([costs[right, x[1]] for x in rows], [0, 0, -810, 0])
+            self.assertEqual(costs["1", "0"], 0)
 
     @unittest.skipUnless(all(shutil.which(t) for t in TOOLS), "needs MeCab training tools")
     def test_train_sparse_connections_and_transfer_to_the_other_spelling(self):

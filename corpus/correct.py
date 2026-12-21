@@ -12,7 +12,7 @@ from pathlib import Path
 from cedict_to_csv import convert
 from pos.annotation import HERE
 from pos.segments import analyze, conllu_sentences, scores, spans
-from word_context import MODEL, contexts, read, save
+from word_context import EOS, MODEL, contexts, read, save
 from .compact import compact as compact_matrix, read_matrix
 from .evaluate import scaled
 from .prepare import entries, script_tools, sha256
@@ -130,7 +130,13 @@ def learn(path, phrases, groups, cost, *, unigram=False):
     return learned, labels
 
 
-def train(path, phrases, groups, cost=1.0):
+def train(path, phrases, groups, cost=1.0, *, final_words=()):
+    # Many corrections are fragments. Only transfer explicitly requested
+    # sentence endings that actually occur in the training labels.
+    ends = {groups[row[-1]] for row in phrases}
+    if any(groups.get(w) not in ends for w in final_words):
+        raise ValueError("No training sentence ending in the requested word")
+    final = {groups[w] for w in final_words}
     learned, labels = learn(path, phrases, groups, cost)
 
     def context(side):
@@ -148,6 +154,8 @@ def train(path, phrases, groups, cost=1.0):
         r, l, value = map(int, line.split())
         if value and r in right and l in left:
             pairs[right[r], left[l]] = value
+        elif value and l == 0 and right.get(r) in final:
+            pairs[right[r], EOS] = value
     if not pairs:
         raise ValueError("No learnable word pairs")
     return pairs
@@ -163,12 +171,21 @@ def project(base, out, pairs, *, compact=False, sparse=False):
     """Combine word-pair states with existing POS states, never dropping a reading."""
     previous = {w: x for x, _ in pairs for w in x}
     following = {w: y for _, y in pairs for w in y}
+    endings = EOS[0] in following
+    if endings:
+        with (base / "unk.def").open(encoding="utf-8", newline="") as f:
+            if any(int(row[1]) == 0 for row in csv.reader(f) if row):
+                raise ValueError("Unknown words must not share the EOS ID")
 
     def context(row):
-        return following.get(row[0]), previous.get(row[0]), 0
+        if endings and int(row[1]) == 0:
+            raise ValueError("Lexical entries must not share the EOS ID")
+        # load() strips these sentence-final marks in the training input.
+        terminal = endings and row[4] == "PUNCT" and row[0] in ("。", "！", "？", "!", "?")
+        return EOS if terminal else following.get(row[0]), previous.get(row[0]), 0
 
     def transition(r, prev, l, nxt):
-        return pairs.get((prev, nxt), 0)
+        return pairs.get((prev, EOS if endings and l == 0 else nxt), 0)
 
     return extend(base, out, context, transition, compact=compact, sparse=sparse)
 
@@ -245,21 +262,29 @@ def changes(reference, before, after):
 def plain(out, pairs):
     """Generate the same sparse matrix and CSV as the root converter."""
     out.mkdir(parents=True)
-    ids, matrix = contexts(pairs)
+    endings = any(y == EOS for _, y in pairs)
+    ids, matrix = contexts(pairs, reserve_zero=endings)
     for name in ("char.def", "unk.def", "dicrc"):
         shutil.copyfile(ROOT / name, out / name)
+    if endings:
+        with (ROOT / "unk.def").open(encoding="utf-8") as src, (out / "unk.def").open(
+                "w", encoding="utf-8", newline="") as dst:
+            writer = csv.writer(dst, lineterminator="\n")
+            for row in csv.reader(src):
+                writer.writerow([row[0], 1, 1, *row[3:]])
     with (out / "dicrc").open("a", encoding="utf-8") as f:
         f.write("\nnode-format-spans = %m\\t\nunk-format-spans = %m\\t\n"
                 "bos-format-spans =\neos-format-spans = \\n\n")
     (out / "matrix.def").write_text(matrix, encoding="utf-8")
     with (ROOT / "cedict_ts.u8").open(encoding="utf-8") as src, (
             out / "cedict.csv").open("x", encoding="utf-8", newline="") as f:
-        _, total = convert(src, f, context_ids=ids)
+        _, total = convert(src, f, context_ids=ids, default_context=int(endings))
     compile_dictionary(out.parent, out.name)
-    return {"total": total, "pairs": len(pairs), "surfaces": len(ids), "contexts": len(set(ids.values())) + 1}
+    return {"total": total, "pairs": len(pairs), "surfaces": len(ids),
+            "contexts": len(set(ids.values())) + 1 + int(endings)}
 
 
-def experiment(out, files, checks, dev, cost, factor, additions=()):
+def experiment(out, files, checks, dev, cost, factor, additions=(), final_words=()):
     source = entries()
     groups = spellings(source)
     _, family = script_tools(source)
@@ -284,7 +309,7 @@ def experiment(out, files, checks, dev, cost, factor, additions=()):
         if remaining:
             rows[name] = remaining
     out.mkdir(parents=True, exist_ok=False)
-    learned = weighted(train(out / "training", rows["train"], groups, cost), factor)
+    learned = weighted(train(out / "training", rows["train"], groups, cost, final_words=final_words), factor)
     save(out / "model.tsv", learned)
     inputs = [*files, *additions, *checks, HERE / "short.txt", ROOT / "cedict_ts.u8"]
     if extra:
@@ -296,6 +321,8 @@ def experiment(out, files, checks, dev, cost, factor, additions=()):
     result = {"inputs": hashes, "cost": cost, "factor": factor,
               "model_sha256": sha256(out / "model.tsv"), "excluded": excluded, "replaced": replaced,
               "baseline": "bundled" if extra else "short", "changes": {}}
+    if final_words:
+        result["final_words"] = list(final_words)
     before = {}
     for name, links in (("before", read() if extra else {}), ("after", read(out / "model.tsv"))):
         dimension = plain(out / name, links)
@@ -325,6 +352,7 @@ if __name__ == "__main__":
                      help="add corrections, replacing earlier labels of the same sentence family")
     fit.add_argument("--check", type=Path, nargs="+", default=[])
     fit.add_argument("--gsd-dev", type=Path)
+    fit.add_argument("--final-words", nargs="+", default=[], help="retain learned costs before sentence end")
     fit.add_argument("--cost", type=float, default=5.0)
     fit.add_argument("--factor", type=float, default=1.5)
     apply = actions.add_parser("apply", help="add a trained model to a POS dictionary")
@@ -334,7 +362,8 @@ if __name__ == "__main__":
     apply.add_argument("--compact", action="store_true", help="share equivalent context IDs and verify all costs")
     args = parser.parse_args()
     if args.action == "train":
-        report = experiment(args.out, args.train, args.check, args.gsd_dev, args.cost, args.factor, args.add)
+        report = experiment(args.out, args.train, args.check, args.gsd_dev, args.cost, args.factor,
+                            args.add, args.final_words)
         print("baseline", report["baseline"], "replaced", report["replaced"], "excluded", report["excluded"])
         for name in ("before", "after"):
             print(name, report[name]["setup"])

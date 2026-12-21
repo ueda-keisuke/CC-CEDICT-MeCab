@@ -6,6 +6,7 @@ from pathlib import Path
 
 MODEL = Path(__file__).resolve().parent / "corpus/corrections/model.tsv"
 HEADER = ["previous", "next", "cost"]
+EOS = ("<EOS>",)
 
 
 def save(path, pairs):
@@ -24,7 +25,9 @@ def read(path=MODEL):
             raise ValueError("Expected MeCab word-pair costs")
         for previous, following, raw in rows:
             key = tuple(tuple(field.split("|")) for field in (previous, following))
-            for group in key:
+            for side, group in enumerate(key):
+                if side == 1 and group == EOS:
+                    continue
                 if tuple(sorted(set(group))) != group:
                     raise ValueError("Repeated or unordered spellings")
                 for word in group:
@@ -37,15 +40,19 @@ def read(path=MODEL):
     return pairs
 
 
-def contexts(pairs):
-    """Use one ID per lexical group in both directions. ID 0 stays neutral."""
-    groups = sorted({group for pair in pairs for group in pair})
-    if len(groups) >= 65535:
+def contexts(pairs, *, reserve_zero=False):
+    """Only a dictionary with nonzero default and unknown IDs can target EOS."""
+    groups = {group for pair in pairs for group in pair}
+    if EOS in groups and not reserve_zero:
+        raise ValueError("Sentence-final costs require an exclusive EOS ID")
+    first = 2 if reserve_zero else 1
+    groups = sorted(groups - {EOS})
+    size = len(groups) + first
+    if size > 65535:
         raise ValueError("Too many lexical contexts for MeCab")
-    ids = {w: i for i, group in enumerate(groups, 1) for w in group}
-    size = len(groups) + 1
+    ids = {w: i for i, group in enumerate(groups, first) for w in group}
     # MeCab 0.996 initializes unlisted cells to 0. Previous right ID comes first.
     lines = [f"{size} {size}", "0 0 0"]
     for (a, b), value in sorted(pairs.items()):
-        lines.append(f"{ids[a[0]]} {ids[b[0]]} {value}")
+        lines.append(f"{ids[a[0]]} {0 if b == EOS else ids[b[0]]} {value}")
     return ids, "\n".join(lines) + "\n"

@@ -35,7 +35,7 @@ def read_entries(source):
 
 
 def convert(source, output, *, short=True, overrides=None, source_order=False, observed=None,
-            context_ids=None):
+            context_ids=None, default_context=0):
     writer = csv.writer(output, lineterminator="\n")
     entries = read_entries(source)
     selected, support = unit_plan(entries, overrides) if short else (None, {})
@@ -59,7 +59,7 @@ def convert(source, output, *, short=True, overrides=None, source_order=False, o
             adjusted = max(-32768, cost - support.get(surface, 0).bit_length())
             if surface in winners and winners[surface] != key:
                 adjusted += 1
-            context = context_ids.get(surface, 0)
+            context = context_ids.get(surface, default_context)
             preferred[surface] = [
                 surface, context, context, adjusted, "*", "*", "*", "*",
                 pinyin, traditional, simplified, definition,
