@@ -215,26 +215,14 @@ cmp work/update.json pos/results/update.json
 
 ## 新規推論と再開
 
-[コーパスの準備](../corpus/SCALE.md#再現)を済ませ、[照合した重み](results/README.md#実行条件)
-を `work/full` に置く。下記は1スロットの基本形。
-モデルは [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) の
-[Q4_K_M](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06)。
-サーバーは外向きのポートを開かない。
-
-```sh
-umask 077
-mkdir -p work/full
-llama-server -m work/full/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
-  --offline --host "$PWD/work/full/q4.sock" --no-webui --no-slots --no-mmproj \
-  --reasoning off --no-context-shift --cache-ram 0 -c 8192 -np 1
-```
-
-別のターミナルで、リポジトリ直下から実行する。使用した重みとランタイムに合わせて
+[コーパスの準備](../corpus/SCALE.md#再現)を済ませ、リポジトリ直下から実行する。
+使用する重みとランタイムに合わせて
 `model` を設定する。まず配布ファイルを取り込み、未処理の件数を確認する。
 同じ版なら未処理0件となり、サーバーを起動する必要はない。
 
 ```sh
 umask 077
+mkdir -p work/full
 db=work/full/next.sqlite
 ev=work/evidence-1200.jsonl
 model='Qwen4-35B-A3B-Q4_K_M@3491e7cd686ae33d406931faf76db98fc6cb9c06/llama.cpp-7b923e60a/reasoning-off/8192'
@@ -242,7 +230,32 @@ python3 -m pos.full run "$db" "$ev" --model "$model" \
   --reuse-answers pos/results/paired.jsonl.gz --limit 0
 ```
 
-変更がある場合だけ上のサーバーを起動する。入力とする原本と文の集計は同じ版を使う。
+変更がある場合だけ別のターミナルでサーバーを起動する。
+使ったモデルは [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) の
+[Q4_K_M](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06)。
+分割ファイル3個で約30.6 GiB。ファイルがすでにある場合はダウンロードを省き、
+[照合した SHA-256](results/README.md#実行条件)と一致することを確認する。
+下記は1スロットの基本形。ローカルの Unix ソケットを使う。
+
+```sh
+umask 077
+mkdir -p work/full
+url=https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06
+for n in 1 2 3
+do
+  f=Qwen4-35B-A3B-Q4_K_M-0000${n}-of-00003.gguf
+  if [ ! -f "work/full/$f" ]; then
+    curl -fL --retry 3 -C - "$url/$f" -o "work/full/$f.part" || exit 1
+    mv "work/full/$f.part" "work/full/$f" || exit 1
+  fi
+done
+shasum -a 256 -c pos/qwen4.sha256 || exit 1
+llama-server -m work/full/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
+  --offline --host "$PWD/work/full/q4.sock" --no-webui --no-slots --no-mmproj \
+  --reasoning off --no-context-shift --cache-ram 0 -c 8192 -np 1
+```
+
+最初のターミナルに戻って実行する。入力とする原本と文の集計は同じ版を使う。
 未処理の原本だけを対象とし、出力先には新しいディレクトリを指定する。
 
 ```sh
