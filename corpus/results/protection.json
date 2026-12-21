@@ -1,0 +1,516 @@
+{
+  "inputs": {
+    "zh_gsd-ud-train.conllu": "e49c17c615b3492073825a5c2abcd68b5087d58686db0f314553ba103d3c65e9",
+    "zh_gsd-ud-dev.conllu": "bf166510a2841a2ed98ee383abd76118ce9a3df23a94774b0e2c2bd9c0ff3e68",
+    "zh_gsd-ud-test.conllu": "0ec6919aa6250a754f623ba4ac456879385f9f2c8a217dc40a3ae5653ac14cbb",
+    "zh_gsdsimp-ud-dev.conllu": "bd494a95dc3ba35005141daf44f35f51b5bc3497c6921fc2af419313e01857b1",
+    "zh_gsdsimp-ud-test.conllu": "5af5c5b74afb334f2d4f6e95e32764a22569c809726edaa2be59761616452f0b",
+    "zh_pud-ud-test.conllu": "38ad4f76224567a275f3492a87a9b7ed91690b8f0959ee4eabac0ae022d6cf41",
+    "train.txt": "d974053412a0a6ce4238005e938be416fd18f11d23755215ec91c2f21499395f",
+    "more.txt": "fab8c0490dc4f292eff18bc358798dd6f7bc976950ee030d793d783dee4e213e",
+    "contrast.txt": "1da746419f6a60d49a22dd4c82070be6774e46dd43f877c63f2c4e3789fdbaac",
+    "additional.txt": "63810f706645be74a254ec4ae78dff18ae4b616a6bd35d138a3d2940b0629c34",
+    "short-train.txt": "4b209f65d2464bc6181c2c586d207d81db08c82a6cb277c1f31044690e502fff",
+    "short-contrast.txt": "dc54b4578bc24a63c35071cc738746b8f0514b98a81e8dd471d96085674210e5",
+    "dev.txt": "e4fe767440f0f78dbab2a11aeb38c5958886714ec6b2924b10254e41ed2db1d5",
+    "short-dev.txt": "848adf710b4ecdcefe4b921444e25bf24e2c19fdef9995f64be92192d3372442",
+    "test.txt": "953a8a63ca70cb14c0e5374c777f4d4f421fa33412c7289399e9b516f1df64ed",
+    "check.txt": "cf0b6d5e3ce6853e0063ab48b053163526acce32c7df81b9a6b4ed70c462157f",
+    "probe.txt": "c241dc38cbf99fcbdb1624ccf6e0bc27f6f66dbe06412247bfc234cbcc0fc30e",
+    "short-check.txt": "f9e95a88c05b7848fdd92064ef8b8df00a833d738f97d821312be389e375d53c",
+    "short.txt": "d396e9197455e5db00d943dc944d75b7d4202e7cacfb05f8d0bf5a2209f5c4bd"
+  },
+  "training_sentences": 3997,
+  "pair_count": 110,
+  "pair_sha256": "3968f275f85be406d961ee1a04aacf850c61f129c0b1d5b17af999bb0d694d68",
+  "initial": {
+    "cost": 5.0,
+    "factor": 1.5,
+    "model_sha256": "cdfe66f47eca40c85d01e98d203be7ec96d80a6723c4471c183484ec59cefe1c",
+    "replaced": 0,
+    "changes": {
+      "train": {
+        "changed": 79,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 189
+      },
+      "added": {
+        "changed": 79,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 189
+      },
+      "dev": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "short-dev": {
+        "changed": 18,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 39
+      },
+      "short": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "gsd": {
+        "changed": 38,
+        "with_losses": 8,
+        "lost": 9,
+        "gained": 69
+      }
+    },
+    "excluded": {
+      "short": 2,
+      "gsd": 0
+    },
+    "before": {
+      "metrics": {
+        "train": {
+          "sentences": 350,
+          "exact": 271,
+          "reference": 1942,
+          "predicted": 1855,
+          "correct": 1753,
+          "precision": 0.9450134770889488,
+          "recall": 0.9026776519052523,
+          "f1": 0.9233605478008955
+        },
+        "added": {
+          "sentences": 126,
+          "exact": 47,
+          "reference": 728,
+          "predicted": 641,
+          "correct": 539,
+          "precision": 0.8408736349453978,
+          "recall": 0.7403846153846154,
+          "f1": 0.787436084733382
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 17,
+          "reference": 80,
+          "predicted": 80,
+          "correct": 80,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "short-dev": {
+          "sentences": 26,
+          "exact": 8,
+          "reference": 128,
+          "predicted": 108,
+          "correct": 89,
+          "precision": 0.8240740740740741,
+          "recall": 0.6953125,
+          "f1": 0.7542372881355932
+        },
+        "short": {
+          "sentences": 38,
+          "exact": 38,
+          "reference": 83,
+          "predicted": 83,
+          "correct": 83,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 58,
+          "reference": 12665,
+          "predicted": 12869,
+          "correct": 10474,
+          "precision": 0.8138938534462662,
+          "recall": 0.827003553099092,
+          "f1": 0.8203963342993655
+        }
+      },
+      "setup": {
+        "total": 203749,
+        "pairs": 1759,
+        "surfaces": 923,
+        "contexts": 658
+      }
+    },
+    "after": {
+      "metrics": {
+        "train": {
+          "sentences": 350,
+          "exact": 350,
+          "reference": 1942,
+          "predicted": 1942,
+          "correct": 1942,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "added": {
+          "sentences": 126,
+          "exact": 126,
+          "reference": 728,
+          "predicted": 728,
+          "correct": 728,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 17,
+          "reference": 80,
+          "predicted": 80,
+          "correct": 80,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "short-dev": {
+          "sentences": 26,
+          "exact": 26,
+          "reference": 128,
+          "predicted": 128,
+          "correct": 128,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "short": {
+          "sentences": 38,
+          "exact": 38,
+          "reference": 83,
+          "predicted": 83,
+          "correct": 83,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 63,
+          "reference": 12665,
+          "predicted": 12909,
+          "correct": 10534,
+          "precision": 0.8160198311255713,
+          "recall": 0.831741018555073,
+          "f1": 0.8238054273871901
+        }
+      },
+      "setup": {
+        "total": 203749,
+        "pairs": 2817,
+        "surfaces": 1300,
+        "contexts": 920
+      }
+    }
+  },
+  "refined": {
+    "cost": 5.0,
+    "factor": 1.5,
+    "model_sha256": "188be29832184089a0f26dc2506be35eb5b5d37034179044e7a030eb2c883b43",
+    "replaced": 0,
+    "changes": {
+      "train": {
+        "changed": 86,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 203
+      },
+      "added": {
+        "changed": 86,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 203
+      },
+      "dev": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "short-dev": {
+        "changed": 18,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 39
+      },
+      "test": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "check": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "probe": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "short-check": {
+        "changed": 18,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 42
+      },
+      "short": {
+        "changed": 0,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 0
+      },
+      "gsd": {
+        "changed": 22,
+        "with_losses": 0,
+        "lost": 0,
+        "gained": 48
+      }
+    },
+    "excluded": {
+      "short": 2,
+      "gsd": 0
+    },
+    "before": {
+      "metrics": {
+        "train": {
+          "sentences": 474,
+          "exact": 388,
+          "reference": 2215,
+          "predicted": 2121,
+          "correct": 2012,
+          "precision": 0.9486091466289486,
+          "recall": 0.908352144469526,
+          "f1": 0.9280442804428044
+        },
+        "added": {
+          "sentences": 250,
+          "exact": 164,
+          "reference": 1001,
+          "predicted": 907,
+          "correct": 798,
+          "precision": 0.8798235942668137,
+          "recall": 0.7972027972027972,
+          "f1": 0.8364779874213837
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 17,
+          "reference": 80,
+          "predicted": 80,
+          "correct": 80,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "short-dev": {
+          "sentences": 26,
+          "exact": 8,
+          "reference": 128,
+          "predicted": 108,
+          "correct": 89,
+          "precision": 0.8240740740740741,
+          "recall": 0.6953125,
+          "f1": 0.7542372881355932
+        },
+        "test": {
+          "sentences": 20,
+          "exact": 20,
+          "reference": 111,
+          "predicted": 111,
+          "correct": 111,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "check": {
+          "sentences": 32,
+          "exact": 31,
+          "reference": 170,
+          "predicted": 169,
+          "correct": 168,
+          "precision": 0.9940828402366864,
+          "recall": 0.9882352941176471,
+          "f1": 0.9911504424778761
+        },
+        "probe": {
+          "sentences": 16,
+          "exact": 16,
+          "reference": 92,
+          "predicted": 92,
+          "correct": 92,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "short-check": {
+          "sentences": 30,
+          "exact": 10,
+          "reference": 189,
+          "predicted": 164,
+          "correct": 137,
+          "precision": 0.8353658536585366,
+          "recall": 0.7248677248677249,
+          "f1": 0.7762039660056658
+        },
+        "short": {
+          "sentences": 38,
+          "exact": 38,
+          "reference": 83,
+          "predicted": 83,
+          "correct": 83,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 58,
+          "reference": 12665,
+          "predicted": 12869,
+          "correct": 10474,
+          "precision": 0.8138938534462662,
+          "recall": 0.827003553099092,
+          "f1": 0.8203963342993655
+        }
+      },
+      "setup": {
+        "total": 203749,
+        "pairs": 1759,
+        "surfaces": 923,
+        "contexts": 658
+      }
+    },
+    "after": {
+      "metrics": {
+        "train": {
+          "sentences": 474,
+          "exact": 474,
+          "reference": 2215,
+          "predicted": 2215,
+          "correct": 2215,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "added": {
+          "sentences": 250,
+          "exact": 250,
+          "reference": 1001,
+          "predicted": 1001,
+          "correct": 1001,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "dev": {
+          "sentences": 17,
+          "exact": 17,
+          "reference": 80,
+          "predicted": 80,
+          "correct": 80,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "short-dev": {
+          "sentences": 26,
+          "exact": 26,
+          "reference": 128,
+          "predicted": 128,
+          "correct": 128,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "test": {
+          "sentences": 20,
+          "exact": 20,
+          "reference": 111,
+          "predicted": 111,
+          "correct": 111,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "check": {
+          "sentences": 32,
+          "exact": 31,
+          "reference": 170,
+          "predicted": 169,
+          "correct": 168,
+          "precision": 0.9940828402366864,
+          "recall": 0.9882352941176471,
+          "f1": 0.9911504424778761
+        },
+        "probe": {
+          "sentences": 16,
+          "exact": 16,
+          "reference": 92,
+          "predicted": 92,
+          "correct": 92,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "short-check": {
+          "sentences": 30,
+          "exact": 25,
+          "reference": 189,
+          "predicted": 184,
+          "correct": 179,
+          "precision": 0.9728260869565217,
+          "recall": 0.9470899470899471,
+          "f1": 0.9597855227882037
+        },
+        "short": {
+          "sentences": 38,
+          "exact": 38,
+          "reference": 83,
+          "predicted": 83,
+          "correct": 83,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gsd": {
+          "sentences": 500,
+          "exact": 62,
+          "reference": 12665,
+          "predicted": 12893,
+          "correct": 10522,
+          "precision": 0.8161017606453114,
+          "recall": 0.8307935254638769,
+          "f1": 0.8233821112763127
+        }
+      },
+      "setup": {
+        "total": 203749,
+        "pairs": 3282,
+        "surfaces": 1543,
+        "contexts": 1095
+      }
+    }
+  },
+  "training_tokens": {
+    "initial": {
+      "lost": 118,
+      "gained": 403
+    },
+    "refined": {
+      "lost": 6,
+      "gained": 364
+    }
+  }
+}
