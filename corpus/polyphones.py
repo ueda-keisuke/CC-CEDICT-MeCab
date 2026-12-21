@@ -92,6 +92,17 @@ def predict(dictionary, rows):
     return [extract(text, i, block) for (text, i, _), block in zip(rows, analyses, strict=True)]
 
 
+def standalone(dictionary, rows, *, batch=2048):
+    """Take boundaries from the seed, but always take the marked reading from CPP."""
+    if batch <= 0:
+        raise ValueError("Expected a positive batch size")
+    for start in range(0, len(rows), batch):
+        sample = rows[start:start + batch]
+        for row, ((_, length), _) in zip(sample, predict(dictionary, sample), strict=True):
+            if length == 1:
+                yield row
+
+
 def score(rows, guesses, baseline):
     right = Counter()
     total = Counter()

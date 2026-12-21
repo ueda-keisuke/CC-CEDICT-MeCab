@@ -8,10 +8,11 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from cedict_to_csv import convert
 from corpus.calibrate import eligible, log_penalties, rank
-from corpus.polyphones import examples, extract, marked, score, spelling_scores
+from corpus.polyphones import examples, extract, marked, score, spelling_scores, standalone
 from corpus.prepare import sha256
 from corpus.train import ROOT, write_seed
 from corpus.transfer import frozen
@@ -38,6 +39,15 @@ def make_csv(**kwargs):
 
 
 class ReadingTests(unittest.TestCase):
+    def test_standalone_filters_compounds_without_copying_seed_predictions(self):
+        samples = [("三行", 1, "hang2"), ("银行", 1, "hang2"), ("他得走", 1, "dei3")]
+        guesses = [[(("xing2", 1), []), (("hang2", 2), [])], [(("de2", 1), [])]]
+        with patch("corpus.polyphones.predict", side_effect=guesses) as predict:
+            self.assertEqual(list(standalone("seed", samples, batch=2)), [samples[0], samples[2]])
+            self.assertEqual(predict.call_count, 2)
+        with self.assertRaises(ValueError):
+            list(standalone("seed", samples, batch=0))
+
     def test_smoothed_penalty_keeps_the_winner_and_discriminates_case(self):
         bias = log_penalties(ROWS)
         for w in ("觀", "观"):

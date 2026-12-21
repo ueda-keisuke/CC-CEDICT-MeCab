@@ -14,7 +14,7 @@ from pos.source import Source
 from short_units import reading_ranks
 from .evaluate import evaluate, mix
 from .evidence import complete_sentences
-from .polyphones import examples, family, hashes, predict, score
+from .polyphones import examples, family, hashes, predict, score, standalone
 from .prepare import sha256, ud
 from .tags import measure as tag_metrics, predict as predict_tags
 from .teacher import read_rows
@@ -86,7 +86,9 @@ def measure(path, gold, cpp, tagged=None):
 
 
 def study(directory, annotations, answers, out, *, scope="pilot", balance_punctuation=False,
-          punctuation_train=None, base_csv=None, aligned=False, cpp_prior=False):
+          punctuation_train=None, base_csv=None, aligned=False, cpp_prior=False, cpp_single=False):
+    if cpp_prior and cpp_single:
+        raise ValueError("Choose one CPP training subset")
     source = Source.bundled()
     records = scoped_answers(answers, source, scope)
     rows = list(complete_sentences(read_rows(annotations), source.rows.values()))
@@ -99,7 +101,6 @@ def study(directory, annotations, answers, out, *, scope="pilot", balance_punctu
     cpp = [r for r in examples(folder, "dev") if family(r[0]) not in used]
     if not cpp or not gold:
         raise ValueError("Missing development examples")
-    evidence = log_penalties(source.rows.values(), training_rows if cpp_prior else ())
     tagged = list(ud(dev).values()) if aligned else None
     out.mkdir(parents=True, exist_ok=False)
     scores, training = {}, {}
@@ -111,6 +112,12 @@ def study(directory, annotations, answers, out, *, scope="pilot", balance_punctu
                                       balance_punctuation=balance_punctuation,
                                       punctuation_train=punctuation_train, aligned=aligned)
             if not scores:
+                observed = training_rows if cpp_prior else []
+                if cpp_single:
+                    observed = list(standalone(trial / "seed", training_rows))
+                    if not observed:
+                        raise ValueError("No standalone CPP training targets")
+                evidence = log_penalties(source.rows.values(), observed)
                 scores["seed"] = measure(trial / "seed", gold, cpp, tagged)
                 if not eligible(scores["seed"], scores["seed"]):
                     raise ValueError("Seed no longer preserves the short units")
@@ -128,7 +135,9 @@ def study(directory, annotations, answers, out, *, scope="pilot", balance_punctu
                         selected = label
                         shutil.copytree(candidate, out / "selected", dirs_exist_ok=True)
 
-    result = {"scope": scope, "lexical_entries": len(records), "aligned": aligned, "cpp_prior": cpp_prior,
+    result = {"scope": scope, "lexical_entries": len(records), "aligned": aligned,
+              "cpp_prior": cpp_prior or cpp_single, "cpp_single": cpp_single,
+              "cpp_train": len(training_rows), "cpp_observed": len(observed),
               "weight": WEIGHT, "answers_sha256": sha256(answers), "annotations_sha256": sha256(annotations),
               "dev_sha256": {dev.name: sha256(dev), **hashes(folder, "train"), **hashes(folder, "dev")},
               "training": training, "scores": scores, "selected": selected, "fixed": FIXED,
@@ -152,11 +161,13 @@ if __name__ == "__main__":
                         help="give observed punctuation the same prior as unknown SYMBOL nodes")
     parser.add_argument("--punctuation-train", type=Path, nargs="+", help="GSD train view(s) for punctuation")
     parser.add_argument("--aligned", action="store_true", help="train on unique matches and score joint UPOS F1")
-    parser.add_argument("--cpp-prior", action="store_true", help="use CPP train counts for ambiguous readings")
+    cpp = parser.add_mutually_exclusive_group()
+    cpp.add_argument("--cpp-prior", action="store_true", help="use CPP train counts for ambiguous readings")
+    cpp.add_argument("--cpp-single", action="store_true", help="use CPP train targets decoded as one-character words")
     args = parser.parse_args()
     report = study(args.directory, args.annotations, args.answers, args.out, scope=args.scope,
                    balance_punctuation=args.balance_punctuation, punctuation_train=args.punctuation_train,
-                   base_csv=args.base_csv, aligned=args.aligned, cpp_prior=args.cpp_prior)
+                   base_csv=args.base_csv, aligned=args.aligned, cpp_prior=args.cpp_prior, cpp_single=args.cpp_single)
     for name, row in report["scores"].items():
         print(name, row["short"]["exact"], row["dev"]["f1"], row["cpp"]["accuracy"], row["contrast"]["all"])
     print("selected", report["selected"])
