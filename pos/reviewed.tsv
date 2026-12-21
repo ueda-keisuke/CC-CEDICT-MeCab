@@ -35,3 +35,6 @@ a708cb7e1e03f0dda2434ddf	3	ADV.TIME	WORD	example	他在图书馆看书呢。	場
 5429052098add5a019335c48	4	NOUN.COMMON	WORD	example	这种问题很少见，那种很常见，每种都有种。	末尾で種類以外の意味が混入
 927f51106a7d387fe6b9426c	6	ADJ.QUAL	WORD	collocation	行人	通行人を意味する名詞であり能力を表さない
 b8aadb7db0811edf411d903f	7	NOUN.COMMON	WORD	collocation	主观观	自然な連語として確認できない
+28be230dbf8f0b027dbfe021	1	VERB.MAIN	PHRASE	example	大家普遍以此为此事为前车之鉴。	「以此为」に続いて目的語と「为」が重複している
+28be230dbf8f0b027dbfe021	1	VERB.MAIN	PHRASE	synonym	引以为荣	誇りに思う意味が加わり一般的な「…とみなす」とは異なる
+28be230dbf8f0b027dbfe021	2	VERB.MAIN	PHRASE	synonym	引以为戒	戒めとする意味が加わり一般的な「…と扱う」とは異なる

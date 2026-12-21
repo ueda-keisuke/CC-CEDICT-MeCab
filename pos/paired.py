@@ -288,19 +288,28 @@ def decode(source, key, raw):
         normalized["units"] = raw["units"]
     stack = list(raw["details"])
     ambiguous_columns = []
-    normalized_spaces = []
+    issues = []
     for n, gloss in parts.items():
         group = raw[n]
         if not isinstance(group, list) or not 1 <= len(group) <= 4:
             raise ValueError("Expected one to four classifications")
         normalized[n] = []
-        for item in group:
+        seen = set()
+        for index, item in enumerate(group):
             if not isinstance(item, str) or not stack:
                 raise ValueError("Missing candidate or detail")
             profile = stack.pop()
             if (not isinstance(profile, list) or len(profile) < 2 or type(profile[0]) is not int
                     or profile[:2] != [int(n), item]):
                 raise ValueError("Mismatched detail")
+            if len(group) > 1 and item not in ("NOTE", "DEFER"):
+                # Compare the complete raw row before normalizing any text. A
+                # second sense with the same tag can have a distinct profile.
+                key_text = pack(profile)
+                if key_text in seen:
+                    issues.append({"part": int(n), "index": index, "issue": "duplicate_profile"})
+                    continue
+                seen.add(key_text)
             tag, _, form = item.partition("/")
             detail = None
             if tag in ("NOTE", "DEFER"):
@@ -329,7 +338,7 @@ def decode(source, key, raw):
                         # answer, normalize only Unicode space separators (not controls).
                         detail[field] = "".join(" " if unicodedata.category(c) == "Zs" else c for c in text)
                         if detail[field] != text:
-                            normalized_spaces.append({"part": int(n), "field": field, "issue": "unicode_space"})
+                            issues.append({"part": int(n), "field": field, "issue": "unicode_space"})
                 ambiguous_columns.append(len(profile) == 2 + len(FIELDS) and bool(detail["antonym"]))
             if item != label(tag, form):
                 raise ValueError("Invalid label encoding")
@@ -341,7 +350,7 @@ def decode(source, key, raw):
     normalized["profiles"].reverse()
     if parts:
         record = bound.decode(source, key, normalized)
-        record["alignment_issues"].extend(normalized_spaces)
+        record["alignment_issues"].extend(issues)
         for use, ambiguous in zip(record["generated"], ambiguous_columns, strict=True):
             if ambiguous:
                 # An apparent antonym in the pilot was often the noun's classifier.

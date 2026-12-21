@@ -213,6 +213,24 @@ class PairedTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "named relations"):
             paired.decode(self.source, self.keys[2], verb)
 
+    def test_only_exact_repeated_profiles_collapse_and_leave_the_raw_stack_intact(self):
+        key = self.keys[4]
+        raw = {"1": ["NOUN.COMMON"] * 3, "review": [], "details": [detail(), detail(), detail()]}
+        raw["details"][0][6] = "水果"
+        original = pack(raw)
+        record = paired.decode(self.source, key, raw)
+        self.assertEqual(pack(raw), original)
+        self.assertEqual([v["detail"]["zh"] for v in record["generated"]], ["释义", "水果"])
+        self.assertEqual(record["alignment_issues"], [{"part": 1, "index": 1, "issue": "duplicate_profile"}])
+        self.assertIn("same_pos_alternative", record["generated"][1]["issues"])
+        self.assertIn("duplicate_profile", {item["kind"] for item in checks(record, {})})
+        raw["details"][1][0] = 2
+        with self.assertRaisesRegex(ValueError, "Mismatched detail"):
+            paired.decode(self.source, key, raw)
+        raw["details"].pop(1)
+        with self.assertRaisesRegex(ValueError, "Missing candidate"):
+            paired.decode(self.source, key, raw)
+
     def test_fullwidth_space_in_text_does_not_rewrite_raw_output_or_allow_controls(self):
         k = self.keys[4]
         raw = one()
