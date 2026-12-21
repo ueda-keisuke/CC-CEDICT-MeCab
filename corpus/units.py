@@ -69,10 +69,13 @@ def select(source, records, views, groups):
             possible[key] = ("idiom", ())
         elif (not decision and original and t[-1] not in PLACE_SUFFIXES | {"人"}
               and all(item["tag"] in ("PROPN.NAME.PLACE", "PROPN.NAME.PERSON") for item in tags)):
-            # A case-folded match can break a name like 馬來西亞 into unrelated names.
+            # In 馬來西亞, xi1 ya4 is internal to the name and only matches
+            # 西亞 (Xi1 Ya4) after folding case. In 雷州半島, Ban4 dao3 starts
+            # a named component and can stand for the common word 半島.
             syllables = pin.split()
-            if any((t[i:j], s[i:j], " ".join(syllables[i:j])) not in source.ids
-                   for i, j in zip([0, *original], [*original, len(t)])):
+            if any(syllables[i][0].islower()
+                   and (t[i:j], s[i:j], " ".join(syllables[i:j])) not in source.ids
+                   for i, j in zip(original, [*original[1:], len(t)])):
                 possible[key] = ("name", ())
         elif (not original and decision and not seg["blocked"] and not record["pos"]["review"]
               and all(item["form"] != "IDIOM" for item in tags)

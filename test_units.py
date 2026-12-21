@@ -20,6 +20,9 @@ class WordUnitTests(unittest.TestCase):
             ("大氣", "大气", "da4 qi4", "atmosphere/"),
             ("層", "层", "ceng2", "layer/"),
             ("浙江省", "浙江省", "Zhe4 jiang1 Sheng3", "Zhejiang Province/"),
+            ("雷州半島", "雷州半岛", "Lei2 zhou1 Ban4 dao3", "Leizhou Peninsula/"),
+            ("雷州", "雷州", "Lei2 zhou1", "Leizhou/"),
+            ("半島", "半岛", "ban4 dao3", "peninsula/"),
         ]
         self.source = Source(self.rows)
         self.groups = spellings(self.rows)
@@ -34,6 +37,7 @@ class WordUnitTests(unittest.TestCase):
             self.keys[1]: proposal([], [2], "PROPN.NAME.PLACE"),
             self.keys[4]: proposal([2], [], "NOUN.COMMON"),
             self.keys[7]: proposal([], [2], "PROPN.NAME.PLACE"),
+            self.keys[8]: proposal([], [2], "PROPN.NAME.PLACE"),
         }
         self.views = [{"zhgsd/train1": [(w, "NOUN") for w in words]}
                       for words in (["大氣", "層"], ["大气", "层"])]
@@ -46,6 +50,12 @@ class WordUnitTests(unittest.TestCase):
                                             self.keys[4]: ("split", (2,))})
         self.records[self.keys[0]]["pos"]["review"] = ["UNCERTAIN"]
         self.assertNotIn(self.keys[0], self.selection())
+
+    def test_capitalizing_an_ordinary_geographic_component_does_not_force_a_join(self):
+        self.assertNotIn(self.keys[8], self.selection())
+        self.assertIn(self.keys[1], self.selection())
+        self.source.ids["西亞", "西亚", "xi1 ya4"] = "additional-reading"
+        self.assertNotIn(self.keys[1], self.selection())
 
     def test_one_observation_per_pair_and_reject_conflicting_or_unaligned_boundaries(self):
         word = ("大氣層", "大气层")
