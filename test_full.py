@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from pos import full, paired
 from pos.receipts import audit, check_input
-from pos.cache import Cache, pack
+from pos.cache import Cache, digest, pack
 from pos.expand import raw_answers, replay, scoped_answers
 from pos.lookup import display, lookup
 from pos.reconcile import checks
@@ -193,6 +193,19 @@ class PairedTest(unittest.TestCase):
         raw["details"][0][7] = "我喜欢\n~。"
         with self.assertRaisesRegex(ValueError, "Invalid detail"):
             paired.decode(self.source, k, raw)
+
+    def test_existing_hash_selects_only_the_exact_recorded_text_grammar(self):
+        data, grammar = paired.request(self.source, self.keys[0], {})
+        old = paired.grammar(data, legacy_text=True)
+        self.assertNotEqual(old, grammar)
+        self.assertIn("sentence{0,19} slot sentence", grammar)
+        self.assertNotIn("sentence{", old)
+        self.assertEqual(full.request_grammar(data), (grammar, "restricted"))
+        for rule, name in ((grammar, "restricted"), (old, "previous")):
+            signature = digest([data, rule])
+            self.assertEqual(full.request_grammar(data, signature), (rule, name))
+            with self.assertRaisesRegex(ValueError, "changed"):
+                full.request_grammar({**data, "simplified": "研究生"}, signature)
 
 
 class FullRunTest(unittest.TestCase):

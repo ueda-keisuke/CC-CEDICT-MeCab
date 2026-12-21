@@ -45,6 +45,8 @@ def display(row):
     print(f'{entry["traditional"]} | {entry["simplified"]} [{entry["pinyin"]}]')
     for n, gloss in entry["parts"].items():
         print(f"  {n}. {gloss}")
+        if note := row.get("usage_notes", {}).get(n):
+            print(f'     編註 · {note["note"]} ({note["source"]})')
         uses = [u for u in row["generated"] if u["part"] == int(n)]
         if not uses:
             explicit = [a for a in row["pos"]["analyses"] if int(n) in a["parts"]]
@@ -58,14 +60,15 @@ def display(row):
             if d["domain"] != "GENERAL":
                 codes.append(d["domain"])
             print("     Qwen4 · " + " · ".join(codes))
-            print("     " + "  ".join(s for s in (d["zh"], d["example"], d["collocation"]) if s))
+            if text := "  ".join(s for s in (d["zh"], d["example"], d["collocation"]) if s):
+                print("     " + text)
             related = [name + " " + d[k] for k, name in (
                 ("synonym", "近义词"), ("antonym", "反义词"), ("classifier", "量词")) if d[k]]
             if related:
                 print("     " + " · ".join(related))
     if seg := row.get("segmentation"):
         if not seg["blocked"]:
-            print("  Qwen4 → " + seg["surface"])
+            print("  Qwen4 → " + " | ".join(dict.fromkeys([seg["traditional"], seg["simplified"]])))
     flags = set(row["pos"]["review"]) | {check["kind"] for check in row["checks"]}
     if flags:
         print("  ⚑ " + ", ".join(sorted(flags)))

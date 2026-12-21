@@ -63,6 +63,23 @@ def from_export(source, key, answer):
     return method.decode(source, key, answer)
 
 
+def request_grammar(data, saved_hash=None):
+    """Use the current grammar for new work and only the recorded version for a replay."""
+    current = paired.grammar(data)
+    if saved_hash is None or digest([data, current]) == saved_hash:
+        return current, "restricted"
+    previous = paired.grammar(data, legacy_text=True)
+    if digest([data, previous]) == saved_hash:
+        return previous, "previous"
+    raise ValueError("Request grammar or input changed")
+
+
+def frozen_grammar(cache, key, data):
+    row = cache.db.execute("SELECT request_hash FROM attempts WHERE id=? ORDER BY attempt LIMIT 1",
+                           (key,)).fetchone()
+    return request_grammar(data, row[0] if row else None)[0]
+
+
 def recheck(cache, source):
     """Revalidate complete failures offline, preserving the first validation error."""
     if cache.args.limit or cache.args.retry_failed:
@@ -73,7 +90,7 @@ def recheck(cache, source):
     for key, in targets:
         if key in source.rows:
             data = source_payload(source, key, {}, cache.original(key))
-            record, _ = cache.resolve(key, data, paired.grammar(data),
+            record, _ = cache.resolve(key, data, frozen_grammar(cache, key, data),
                                       lambda raw: paired.decode(source, key, raw))
             counts["recovered" if record is not None else "invalid"] += 1
     return counts
@@ -116,7 +133,7 @@ def run(cache, source, evidence, args):
                     data = source_payload(source, key, evidence, local.original(key))
                     local.stats.clear()
                     record, error = local.resolve(
-                        key, data, paired.grammar(data), lambda raw: paired.decode(source, key, raw))
+                        key, data, frozen_grammar(local, key, data), lambda raw: paired.decode(source, key, raw))
                     with lock:
                         totals.update(local.stats)
                         totals["processed"] += 1
@@ -142,7 +159,7 @@ def run(cache, source, evidence, args):
     return dict(totals)
 
 
-def validated(cache, source, evidence):
+def validated(cache, source, evidence, counts=None):
     """Revalidate the most recent answer for each live entry in a single snapshot."""
     rows = cache.db.execute("""SELECT id, input, request_hash, raw, finish, 0 FROM attempts AS a
         WHERE attempt = (SELECT max(attempt) FROM attempts WHERE id = a.id)
@@ -155,13 +172,15 @@ def validated(cache, source, evidence):
             yield key, answer, from_export(source, key, answer)
             continue
         data = source_payload(source, key, evidence, json.loads(original))
-        if digest([data, paired.grammar(data)]) != fingerprint:
-            raise ValueError(f"Request grammar changed for {key}")
+        _, version = request_grammar(data, fingerprint)
         try:
             answer = json.loads(text, object_pairs_hook=unique_fields)
             result = paired.decode(source, key, answer)
         except ValueError:
             continue
+        if counts is not None:
+            # Editorial-only requests have an identical grammar in both versions.
+            counts["text_grammar_" + (version if data["parts"] else "editorial")] += 1
         yield key, answer, result
 
 
@@ -180,7 +199,7 @@ def save(cache, source, evidence, out, *, partial=False):
         counts["attempts"] = cache.db.execute("SELECT count(*) FROM attempts").fetchone()[0]
         dest = out / "answers.jsonl.gz"
         with dest.open("xb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=0) as stream:
-            for key, answer, record in validated(cache, source, evidence):
+            for key, answer, record in validated(cache, source, evidence, counts):
                 if key in records:
                     raise ValueError(f"Repeated entry {key}")
                 records[key] = record

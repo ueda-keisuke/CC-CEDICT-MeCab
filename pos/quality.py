@@ -1,0 +1,123 @@
+"""Separate suspect generated text from usable fields, without modifying source data."""
+
+import csv
+import re
+from collections import Counter
+from functools import lru_cache
+
+from .annotation import HERE
+from .enrich import STRINGS
+
+FORMAT = re.compile(r"[{}\[\]<>\\|\x60]|'{2}|%[sd]|[,，]{2}|(?:let me|tool_call|未知字段)"
+                    r"|(?:NOUN|VERB|PROPN|GENERAL|UNKNOWN|ADJ\.|ADV\.|MAIN|colloc|synonym|classifier)")
+PAIRS = ("（）", "「」", "『』", "《》", "“”", "()")
+
+
+@lru_cache(maxsize=1)
+def usage_notes():
+    notes = {}
+    with (HERE / "usage-notes.tsv").open(encoding="utf-8", newline="") as f:
+        for note in csv.DictReader(f, delimiter="\t"):
+            key, n = note["id"], note["part"]
+            if (not n.isdecimal() or not note["note"] or not note["source"].startswith("https://")
+                    or n in notes.setdefault(key, {})):
+                raise ValueError(f"Invalid or duplicate usage note for {key}/{n}")
+            notes[key][n] = note
+    return notes
+
+
+def project_units(entry, seg):
+    """Apply the same validated cut positions to both source spellings."""
+    offsets = [0, *seg["cuts"], len(entry["traditional"])]
+    forms = {k: " ".join(entry[k][a:b] for a, b in zip(offsets, offsets[1:]))
+             for k in ("traditional", "simplified")}
+    if (forms["traditional"] != seg["surface"]
+            or any(forms[k].replace(" ", "") != entry[k] for k in forms)):
+        raise ValueError("Short units cannot reconstruct both spellings")
+    return {**seg, **forms}
+
+
+def suspect(entry, item):
+    """Return field and reason pairs. A questionable example does not cancel its POS."""
+    detail = item["detail"]
+    forms = (entry["traditional"], entry["simplified"])
+    for field in STRINGS:
+        text = detail[field]
+        if not text:
+            continue
+        residual = text
+        if field in ("collocation", "example"):
+            residual = text.replace(forms[1], "", 1)
+        if FORMAT.search(residual) or "\ufffd" in text:
+            yield field, "format_in_text"
+        elif field in ("zh", "example") and any(text.count(x) != text.count(y) for x, y in PAIRS):
+            yield field, "unbalanced_punctuation"
+        elif field == "example" and re.search(r"[a-z]{3,}", residual):
+            yield field, "latin_example"
+        elif field == "collocation" and re.fullmatch(r"[a-zA-Z]+\d*", residual):
+            yield field, "latin_collocation"
+        elif field in ("example", "collocation") and len(forms[1]) > 1 and forms[1] * 2 in text:
+            yield field, "adjacent_repetition"
+        elif field == "zh" and (text.strip() in forms or "mixed_paraphrase" in item["issues"]):
+            yield field, "circular_paraphrase" if text.strip() in forms else "mixed_paraphrase"
+        elif field in ("synonym", "antonym", "classifier") and text.strip() in forms:
+            yield field, "self_" + field
+        elif field == "classifier" and "unexpected_classifier" in item["issues"]:
+            yield field, "unexpected_classifier"
+        elif field in ("synonym", "antonym") and detail["synonym"] == detail["antonym"]:
+            yield field, "conflicting_relations"
+        elif field == "antonym" and text in ("个", "种", "匹", "场", "条", "枚", "瓶", "度"):
+            yield field, "possible_classifier_in_antonym"
+
+
+def screen(row):
+    """Only screen the presentation layer. Keep all pending values and the original checks."""
+    result, flags = [], list(row["checks"])
+    if seg := row.get("segmentation"):
+        row = {**row, "segmentation": project_units(row["entry"], seg)}
+    notes = usage_notes().get(row["id"], {})
+    pending_uses = []
+    for n, note in notes.items():
+        if (n not in row["entry"]["parts"] or any(
+                note[k] != row["entry"][k] for k in ("traditional", "simplified", "pinyin"))):
+            raise ValueError("Usage note no longer matches its entry")
+        flags.append({"kind": "editorial_note", "part": int(n)})
+    for index, item in enumerate(row["generated"]):
+        if str(item["part"]) in notes:
+            pending_uses.append(item)
+            continue
+        reasons = dict(suspect(row["entry"], item))
+        if reasons:
+            detail = dict(item["detail"])
+            pending = {}
+            for field, reason in reasons.items():
+                pending[field] = {"value": detail[field], "reason": reason}
+                detail[field] = ""
+                if not any(f["kind"] == reason and f.get("part") == item["part"] for f in flags):
+                    flags.append({"kind": reason, "part": item["part"], "field": field, "use": index})
+            item = {**item, "detail": detail, "pending_fields": pending}
+        result.append(item)
+    if notes:
+        row = {**row, "usage_notes": notes, "pending_uses": pending_uses}
+    return {**row, "generated": result, "checks": flags}
+
+
+def totals():
+    return {"shown": Counter(), "withheld": Counter(), "reasons": Counter()}
+
+
+def count_fields(summary, row):
+    for item in row.get("pending_uses", []):
+        for field in STRINGS:
+            if item["detail"][field]:
+                summary["withheld"][field] += 1
+                summary["reasons"]["editorial_note"] += 1
+    for item in row["generated"]:
+        for field in STRINGS:
+            summary["shown"][field] += bool(item["detail"][field])
+        for field, pending in item.get("pending_fields", {}).items():
+            summary["withheld"][field] += 1
+            summary["reasons"][pending["reason"]] += 1
+        for field in item.get("pending_relations", {}):
+            summary["withheld"][field] += 1
+            summary["reasons"]["positional_relations"] += 1

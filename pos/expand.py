@@ -11,6 +11,7 @@ from . import bound, by_part, enrich, layered, paired
 from .annotation import as_entry
 from .cache import Cache, RequestChanged, arguments, digest, pack
 from .pilot import cases, compare, contrast_coverage, unique_fields
+from .quality import count_fields, screen, totals
 from .reconcile import checks
 from .source import Source
 
@@ -209,8 +210,8 @@ def join(records, evidence):
         observations = evidence.get(key, {})
         if suggestion := paired.supported_reference(record, records):
             record = {**record, "reference_pos": suggestion}
-        yield {**record, "observations": observations, "checks": checks(record, observations),
-               "linked_proposals": enrich.references(record, records)}
+        yield screen({**record, "observations": observations, "checks": checks(record, observations),
+                      "linked_proposals": enrich.references(record, records)})
 
 
 def summarize(records, pilot=False):
@@ -248,9 +249,11 @@ def summarize(records, pilot=False):
 
 def export(out, records, evidence, result):
     flagged = Counter()
+    fields = totals()
     with (out / "entries.jsonl").open("x", encoding="utf-8") as entries, (
             out / "review.jsonl").open("x", encoding="utf-8") as review:
         for row in join(records, evidence):
+            count_fields(fields, row)
             print(pack(row), file=entries)
             signals = row["checks"]
             if signals or row["pos"]["review"]:
@@ -261,6 +264,7 @@ def export(out, records, evidence, result):
                         "checks": signals}
                 print(pack(item), file=review)
     result["review_queue"] = flagged
+    result["generated_text"] = fields
     (out / "report.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

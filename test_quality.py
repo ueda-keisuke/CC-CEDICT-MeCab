@@ -1,0 +1,72 @@
+import copy
+import unittest
+
+from pos.annotation import as_entry, entry_id
+from pos.enrich import STRINGS
+from pos.quality import count_fields, project_units, screen, totals, usage_notes
+
+
+class PublicationTest(unittest.TestCase):
+    def row(self):
+        entry = as_entry(("手推車", "手推车", "shou3 tui1 che1", "handcart/"))
+        detail = dict.fromkeys(STRINGS, "")
+        detail.update(zh="用手推动的小车", example="手推车坏了。", collocation="推手推车",
+                      classifier="辆", synonym="小推车")
+        return {"entry": entry, "id": entry_id(entry), "checks": [],
+                "generated": [{"part": 1, "issues": [], "detail": detail}],
+                "segmentation": {"cuts": [1], "surface": "手 推車", "blocked": False}}
+
+    def test_same_cuts_on_both_forms(self):
+        row = self.row()
+        result = screen(row)
+        self.assertEqual(result["segmentation"]["simplified"], "手 推车")
+        self.assertEqual(result["segmentation"]["traditional"], "手 推車")
+        self.assertEqual(result["generated"], row["generated"])
+        self.assertNotIn("simplified", row["segmentation"])
+        with self.assertRaises(ValueError):
+            project_units(row["entry"], {"surface": "手推 車", "cuts": [1]})
+
+    def test_only_affected_fields_are_withheld(self):
+        row = self.row()
+        row["generated"][0]["detail"].update(example="]}]</think>手推车。", synonym="手推車")
+        original = copy.deepcopy(row)
+        output = screen(row)
+        self.assertEqual(row, original)
+        item, = output["generated"]
+        self.assertEqual(item["detail"]["classifier"], "辆")
+        self.assertEqual(item["detail"]["synonym"], "")
+        self.assertEqual(item["detail"]["example"], "")
+        self.assertEqual(item["pending_fields"]["example"]["value"], "]}]</think>手推车。")
+        self.assertEqual({x["kind"] for x in output["checks"]}, {"self_synonym", "format_in_text"})
+        counts = totals()
+        count_fields(counts, output)
+        self.assertEqual(counts["shown"]["classifier"], 1)
+        self.assertEqual(counts["withheld"], {"synonym": 1, "example": 1})
+
+    def test_conflicts_and_foreign_fragments(self):
+        for text in ("他已装好手推车（。", "%s手推车坏了。", "修理手推车 before dinner。",
+                     "他有手推车手推车。"):
+            row = self.row()
+            row["generated"][0]["detail"].update(example=text, synonym="车", antonym="车")
+            item, = screen(row)["generated"]
+            self.assertEqual(set(item["pending_fields"]), {"example", "synonym", "antonym"})
+        row = self.row()
+        row["entry"].update(traditional="Mac", simplified="Mac")
+        row.pop("segmentation")
+        row["generated"][0]["detail"].update(example="我用Mac工作。")
+        self.assertEqual(screen(row)["generated"][0]["detail"]["example"], "我用Mac工作。")
+
+    def test_editorial_note_preserves_previous_proposal_for_review(self):
+        row = self.row()
+        row.pop("segmentation")
+        row["entry"] = as_entry(("功夫病毒", "功夫病毒", "gong1 fu5 bing4 du2", "kung flu/"))
+        row["id"] = entry_id(row["entry"])
+        self.assertIn(row["id"], usage_notes())
+        clean = screen(row)
+        self.assertEqual(clean["generated"], [])
+        self.assertEqual(clean["pending_uses"], row["generated"])
+        self.assertIn("COVID-19", clean["usage_notes"]["1"]["note"])
+        self.assertEqual(clean["entry"], row["entry"])
+        row["entry"]["pinyin"] = "wrong"
+        with self.assertRaises(ValueError):
+            screen(row)

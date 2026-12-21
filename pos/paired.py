@@ -60,12 +60,12 @@ def payload(source, key, evidence):
     return data
 
 
-def grammar(data):
+def grammar(data, *, legacy_text=False):
     """Bind the numbered classification and its detail, with no repeated field names."""
     multiple = len(data["parts"]) + len(data.get("check", {})) > 1
     rules = tuple((n, *map(tuple, by_part.options(gloss, multiple))) for n, gloss in data["parts"].items())
     return _grammar(rules, tuple(data.get("check", ())), tuple(data.get("units", ())),
-                    len(data["traditional"]) == 1)
+                    len(data["traditional"]) == 1, legacy_text)
 
 
 def relations(classifier):
@@ -81,8 +81,16 @@ def relations(classifier):
 
 
 @lru_cache(maxsize=128)
-def _grammar(parts, check, units, single):
+def _grammar(parts, check, units, single, legacy_text):
     definitions = bound.definitions()
+    if not legacy_text:
+        # A JSON string can itself contain half an array or the model's
+        # commentary. Keep Latin names available in definitions. In examples
+        # the source spelling (including any Latin letters) replaces the slot.
+        definitions["char"] = r'[\u3400-\u9FFF\uF900-\uFAFFA-Za-z0-9〇，、；（）《》「」“”·—％%./ +\x2D]'
+        definitions["sentence"] = r'[\u3400-\u9FFF\uF900-\uFAFF0-9〇，、·]'
+        definitions["example"] = definitions["example"].replace("char{", "sentence{")
+        definitions["word"] = r'[\u3400-\u9FFF\uF900-\uFAFF0-9〇]'
     rules = {"root": "", "review": definitions["review"]}
     end = []
     if check:
