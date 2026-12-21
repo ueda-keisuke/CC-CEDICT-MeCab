@@ -114,3 +114,20 @@ python3 -m pos.full export "$db" "$ev" work/full/export
 
 辞書と原本の加工データは MDBG 配布の CC-CEDICT に基づく。
 [CC BY-SA 4.0](../LICENSE) で配布する。モデル本体と学習用の原文は含めない。
+
+## タグを付けた実行記録と照合する
+
+`pos.receipts` は回答が元の1件用リクエストに対応するかを検証する。
+入力した繁体字、簡体字、声調を含む読み、語釈番号と本文を原本に照らし、
+正常終了の記録・トークン数と、保存した回答の全フィールドを確認する。
+インポートの記録だけでは確認済みにしない。取り込み元を含む全実行の DB が必要になる。
+移行前の方式が一部の編集注記を事前に処理した件数や、失敗から復旧した件数は分けて集計する。
+
+```sh
+python3 -m pos.receipts work/full/export/answers.jsonl.gz \
+  work/phase1/v4.sqlite work/full/annotations.sqlite work/full/named.sqlite
+```
+
+これはローカルの実行記録を持つ場合の検査。第三者はモデルや DB を使わずに
+`pos.expand restore` で原本と回答の対応や出力を検証できる。
+語義や用例についての言語学的な正しさまでは保証しない。

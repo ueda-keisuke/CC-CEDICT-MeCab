@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pos import full, paired
+from pos.receipts import audit, check_input
 from pos.cache import Cache, pack
 from pos.expand import raw_answers, replay, scoped_answers
 from pos.lookup import display, lookup
@@ -54,6 +55,11 @@ class PairedTest(unittest.TestCase):
                                 "parts": {"1": "research", "3": "to research"},
                                 "check": {"2": "CL:項|项[xiang4]"}, "observed": {"gsd_upos": {"NOUN": 4}}})
         self.assertIn("last3", grammar)
+        self.assertEqual(check_input(ROWS[0], data, full.TASK)["editorial_parts_sent"], 1)
+        pilot = {k: v for k, v in data.items() if k != "check"}
+        self.assertEqual(check_input(ROWS[0], pilot, "lexical")["editorial_parts_preclassified"], 1)
+        with self.assertRaises(ValueError):
+            check_input(ROWS[0], pilot, full.TASK)
         raw = {"1": ["NOUN.COMMON"], "3": ["VERB.MAIN"], "check": {"2": ["META", ""]},
                "details": [detail(3, "VERB.MAIN"), detail()], "review": []}
         record = paired.decode(self.source, self.keys[0], raw)
@@ -246,6 +252,8 @@ class FullRunTest(unittest.TestCase):
         a = self.base / "ready/answers.jsonl.gz"
         self.assertEqual(a.read_bytes(), (self.base / "again/answers.jsonl.gz").read_bytes())
         self.assertEqual(len(list(raw_answers(a))), 4)
+        with self.assertRaisesRegex(ValueError, "No matching original request"):
+            audit(self.source, a, [self.args.cache])
         self.assertEqual(list(replay(a, self.source, self.source.rows)), self.ids)
         self.args.cache = self.base / "after-update.sqlite"
         self.args.reuse_answers = [a]
@@ -270,6 +278,23 @@ class FullRunTest(unittest.TestCase):
                 self.assertEqual(full.run(c, self.source, {}, self.args)["valid"], 1)
                 self.assertEqual(rpc.call_count, 2)
                 self.assertEqual(c.db.execute("SELECT count(*) FROM attempts").fetchone()[0], 2)
+                full.save(c, self.source, {}, self.base / "ready")
+        a = self.base / "ready/answers.jsonl.gz"
+        totals = audit(self.source, a, [self.args.cache])["totals"]
+        self.assertEqual(totals["attempts"], 2)
+        self.assertEqual(totals["retried_entries"], 1)
+        self.assertEqual(totals["verified"], 1)
+        self.assertEqual(totals["distinct_spellings"], 1)
+        with self.assertRaisesRegex(ValueError, "Duplicate completed"):
+            audit(self.source, a, [self.args.cache, self.args.cache])
+        with self.cache() as c, c.db:
+            c.db.execute("UPDATE attempts SET raw = '{}' WHERE state = 'done'")
+        with self.assertRaisesRegex(ValueError, "differs"):
+            audit(self.source, a, [self.args.cache])
+        with self.cache() as c, c.db:
+            c.db.execute("UPDATE attempts SET input = replace(input, '苹果', '蘋果')")
+        with self.assertRaisesRegex(ValueError, "both original"):
+            audit(self.source, a, [self.args.cache])
 
     def test_offline_recheck_recovers_complete_output_and_keeps_original_error(self):
         self.source = Source([ROWS[4]])
@@ -287,6 +312,9 @@ class FullRunTest(unittest.TestCase):
             self.assertEqual(full.recheck(c, self.source), {})
             self.assertEqual(c.db.execute("SELECT state,error,raw FROM attempts").fetchall(),
                              [("done", "old error", pack(answer))])
+            full.save(c, self.source, {}, self.base / "verified")
+            a = self.base / "verified/answers.jsonl.gz"
+            self.assertEqual(audit(self.source, a, [self.args.cache])["totals"]["revalidated_offline"], 1)
             self.assertEqual(rpc.call_count, 1)
 
     def test_paired_replay_never_silently_fills_in_missing_surnames(self):
