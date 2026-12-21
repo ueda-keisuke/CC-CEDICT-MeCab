@@ -1,0 +1,81 @@
+# 辞書を入れ替えて同じ文を解析する
+
+[比較プログラム](assess.py)は、各辞書を一時ディレクトリでビルドし、
+同じ MeCab の第一候補を測定する。
+
+| 結果中のキー | 辞書 |
+| --- | --- |
+| `original` | [2020年の初版](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/tree/61e2794c475313adf241b739fcde8acb4520c1ea)のソース |
+| `short` | ルートにある2026年の全読みを残した短単位辞書。品詞なし、224例で接続コストを学習 |
+| `qwen4` | [繁簡を一組にして注釈した辞書](../pos/FULL.md)と学習済みの接続コストを収めた ZIP |
+
+初版からの差には見出しの増減、CSV の修正、未知語の扱い、読みの選び方なども含まれる。
+`short` からの差にも品詞と分割例の追加、読みの学習など複数の変更がある。
+この実験だけでは Qwen4 単独の寄与は分からない。
+
+## 比較する文
+
+[UD Chinese GSD](https://universaldependencies.org/treebanks/zh_gsd/index.html) と
+[GSDSimp](https://universaldependencies.org/treebanks/zh_gsdsimp/index.html) は
+繁体字と簡体字で並行するデータなので同じ ID の組を使う。
+[PUD](https://universaldependencies.org/treebanks/zh_pud/index.html) は別の翻訳文。
+UD はいずれも r2.19。読みは [CPP](POLYPHONES.md) の対象字の印を除いた全文を入力する。
+
+`--split test` では教師文、短単位・語の組の例、文脈・項構造の確認例、
+GSD 両表記と CPP の訓練・開発用に現れた文を除く。
+[重複検出](prepare.py)では、辞書と訓練用の対応から結んだ繁簡を同一視し、
+句読点や空白などを除く。実際に解析する文の表記は変えない。
+GSD、PUD、CPP の順に重複を除く。CPP で同じ文に複数の対象字がある場合も
+最初の1例を使う。除いた UD の ID と CPP の0始まりの行番号は `excluded` に残す。
+過去の実験でも同じ公開テストセットの集計値を掲載している。調整には開発用を使う。
+
+- 分割 F1 は、句読点と未知語も含めて開始・終了位置が一致した語を全体で集計。
+  `change_from_*` の区間は同一の文を対応させて2,000回復元抽出した
+  分割 F1 の差の95%区間。`oov` は3辞書のどれにも表記のない金標準の語
+  （句読点を除く）のうち正しく区切れた割合。
+- `upos.labeled_f1` は分割と UPOS が同時に正しい語の F1。
+  `*` や `UNK` は正解に数えない。`accuracy_on_aligned` は境界一致時だけの品詞正解率。
+  [本辞書の品詞体系](../pos/README.md)と UD の注釈方針には差がある。
+- `cpp` は指定された一字の声調番号付き音節のみを比較。大文字小文字の差を無視し、
+  対応を決められなかった例も分母に含める。`gained` と `lost` は `short` に対する増減。
+- `conversion` は同じ長さの文対で参照表記への変換を照合。初版は未知文字を保持しないため
+  `short` と `qwen4` だけを比較する。`binary_bytes` は辞書本体、未知語辞書、
+  文字情報、接続表の4ファイルのバイト数の合計。
+
+## 保存結果を再現する
+
+Git の初版までの履歴、Python 3.10 以上、`mecab` と `mecab-dict-index` を用意する。
+公開した除外リストを利用すれば Qwen4、学習用の文や実行 DB は不要。
+リポジトリのルートで次を実行する。
+
+```sh
+mkdir -p work/sources/cpp
+ud=https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese
+for name in GSD GSDSimp PUD
+do
+  lower=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')
+  file=zh_$lower-ud-test.conllu
+  curl -fL "$ud-$name/r2.19/$file" -o "work/sources/$file" || exit 1
+done
+cpp=https://raw.githubusercontent.com/kakaobrain/g2pM/170526efad0a3ef9b55a9ad4579f73218f9be06c/data
+for file in test.sent test.lb
+do
+  curl -fL "$cpp/$file" -o "work/sources/cpp/$file" || exit 1
+done
+python3 -m corpus.assess work/sources pos/results/qwen4.zip work/evaluation.json \
+  --replay corpus/results/evaluation.json
+cmp work/evaluation.json corpus/results/evaluation.json
+python3 -m corpus.bench work/sources pos/results/qwen4.zip work/evaluation.json work/benchmark.json
+```
+
+新しい除外リストを作るには [学習入力](../pos/FULL.md#全件の回答から学習し配布用辞書を作る)
+と [保護した語の組](corrections/PAIRED.md#再現)が必要。上記の `--replay` の代わりに
+`--teachers work/revised/annotations.jsonl --protected work/protected/gsd-pairs.txt` を使う。
+開発用の比較は `--split dev` を付ける。
+
+[速度計測](bench.py)は macOS または Linux 用。除外後の全 UD 文を順番に繰り返し、
+5万文以上にする。`-Owakati` の出力から全入力を復元できることを確認した後、
+辞書の順番を毎回ずらして6回ずつ測る。ファイルからの読み込み、プロセス起動と出力を含み、
+出力先は `/dev/null`。改行を含めない文字数を経過時間で割った値と、MeCab プロセスの
+最大常駐メモリの中央値を示す。辞書のコンパイルや注釈の生成は計測に含めない。
+マシンやキャッシュ状態、MeCab のビルドで値が変わる。
