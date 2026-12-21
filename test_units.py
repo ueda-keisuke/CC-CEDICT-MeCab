@@ -57,6 +57,17 @@ class WordUnitTests(unittest.TestCase):
         self.source.ids["西亞", "西亚", "xi1 ya4"] = "additional-reading"
         self.assertNotIn(self.keys[1], self.selection())
 
+    def test_only_an_idiom_reference_can_override_a_missing_direct_analysis(self):
+        key = self.keys[0]
+        self.records[key]["pos"]["analyses"] = []
+        with patch("corpus.units.supported_reference") as support:
+            support.return_value = {"tag": "VERB.MAIN", "form": "WORD"}
+            self.assertNotIn(key, self.selection())
+            support.return_value = {"tag": "VERB.MAIN", "form": "IDIOM"}
+            self.assertEqual(self.selection()[key], ("idiom", ()))
+            self.records[key]["pos"]["review"] = ["UNCERTAIN"]
+            self.assertNotIn(key, self.selection())
+
     def test_one_observation_per_pair_and_reject_conflicting_or_unaligned_boundaries(self):
         word = ("大氣層", "大气层")
         self.assertEqual(observations(self.views, {word})[word], {(2,): 1})

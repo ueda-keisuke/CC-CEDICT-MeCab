@@ -5,7 +5,7 @@ from functools import lru_cache
 from itertools import combinations
 
 from corpus.evidence import hints
-from short_units import boundaries
+from short_units import aligned, boundaries, index_key
 from . import bound, by_part, enrich
 from .annotation import INVENTORY, allowed_forms, as_entry, system_prompt
 from .cache import pack
@@ -223,6 +223,22 @@ def short_place(a, b):
     return False
 
 
+def single_change(a, b, vocabulary):
+    """Find a one-character substitution with both readings independently attested."""
+    if not aligned(*a) or not aligned(*b) or len(a[0]) < 2 or len(a[0]) != len(b[0]):
+        return None
+    first = list(zip(a[0], a[1], a[2].split(), strict=True))
+    second = list(zip(b[0], b[1], b[2].split(), strict=True))
+    changes = [i for i, (x, y) in enumerate(zip(first, second)) if x != y]
+    if len(changes) != 1:
+        return None
+    i, = changes
+    if first[i][:2] == second[i][:2] or not all(
+            index_key(*part) in vocabulary for part in (first[i], second[i])):
+        return None
+    return i
+
+
 def supported_reference(record, records):
     """Propose a CSV tag only on agreement with an unambiguous direct target.
 
@@ -247,21 +263,39 @@ def supported_reference(record, records):
         return None
     relation = record["explicit"][n]["links"][0]["relation"]
     a, b = record["entry"], target["entry"]
-    if decision["kind"] == "VARIANT":
+    basis = "pos_agreement"
+    if decision["kind"] == "VARIANT" and relation == "erhua variant of":
+        if (len(b["traditional"]) < 2 or item["form"] in ("BOUND", "PREFIX", "SUFFIX")
+                or a["traditional"] != b["traditional"] + "兒"
+                or a["simplified"] != b["simplified"] + "儿"
+                or a["pinyin"] != b["pinyin"] + " r5"):
+            return None
+        basis = "erhua_variant"
+    elif decision["kind"] == "VARIANT":
         if (relation not in ("variant of", "old variant of", "unofficial variant of")
                 or a["pinyin"] != b["pinyin"]):
             return None
-        if not decision["proposal"] and (relation != "variant of"
-                                         or not any(a[k] == b[k] for k in ("traditional", "simplified"))):
+        if not decision["proposal"]:
+            if relation != "variant of":
+                return None
+            if any(a[k] == b[k] for k in ("traditional", "simplified")):
+                basis = "shared_variant"
+            elif "substitution_index" in record:
+                basis = "aligned_variant"
+            else:
+                return None
+    elif decision["kind"] == "SEE":
+        if (relation != "see" or "substitution_index" not in record or len(a["traditional"]) < 4
+                or item["form"] != "IDIOM" or not any("(idiom)" in g for g in b["parts"].values())):
             return None
+        basis = "idiom_reference"
     elif decision["kind"] == "SHORT":
         if (relation != "see" or decision["proposal"] != "PROPN.NAME.PLACE"
                 or not short_place(a, b)):
             return None
     else:
         return None
-    return {"part": int(n), "target": target["id"], "tag": item["tag"], "form": item["form"],
-            "basis": "pos_agreement" if decision["proposal"] else "shared_variant"}
+    return {"part": int(n), "target": target["id"], "tag": item["tag"], "form": item["form"], "basis": basis}
 
 
 def decode(source, key, raw):
@@ -370,4 +404,10 @@ def decode(source, key, raw):
             }
     if check:
         record["editorial"] = audit(entry, raw["check"])
+        link = record["redirects"].get("1")
+        if len(entry["parts"]) == 1 and link and link["state"] == "linked" and len(link["path"]) == 1:
+            dest = source.rows[link["path"][0]]
+            index = single_change(row[:3], dest[:3], source.vocabulary)
+            if index is not None:
+                record["substitution_index"] = index
     return curate(record)

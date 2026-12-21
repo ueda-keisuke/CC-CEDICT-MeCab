@@ -205,22 +205,32 @@ def replay(path, source, keys=None):
     return {key: records[key] for key in order if key in records}
 
 
+def with_reference(record, records):
+    if not (suggestion := paired.supported_reference(record, records)):
+        return record
+    result = {**record, "reference_pos": suggestion}
+    seg = record.get("segmentation")
+    if suggestion["form"] == "IDIOM" and seg and seg["cuts"]:
+        result["segmentation"] = {**seg, "blocked": True}
+    return result
+
+
 def join(records, evidence):
     for key, record in records.items():
         observations = evidence.get(key, {})
-        if suggestion := paired.supported_reference(record, records):
-            record = {**record, "reference_pos": suggestion}
+        record = with_reference(record, records)
         yield screen({**record, "observations": observations, "checks": checks(record, observations),
                       "linked_proposals": enrich.references(record, records)})
 
 
 def summarize(records, pilot=False):
     issues, counts = Counter(), Counter()
-    for r in records.values():
+    for record in records.values():
+        r = with_reference(record, records)
         counts["entries"] += 1
         counts["source_parts"] += len(r["entry"]["parts"])
         counts["pos_candidates"] += len(r["pos"]["analyses"])
-        if paired.supported_reference(r, records):
+        if "reference_pos" in r:
             counts["reference_pos"] += 1
         counts["unresolved_parts"] += len(r["pos"]["unresolved"])
         if r.get("pending_uses"):

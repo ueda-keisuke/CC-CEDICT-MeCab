@@ -11,7 +11,7 @@ from unittest.mock import patch
 from pos import full, paired
 from pos.receipts import audit, check_input
 from pos.cache import Cache, digest, pack
-from pos.expand import raw_answers, replay, scoped_answers
+from pos.expand import raw_answers, replay, scoped_answers, with_reference
 from pos.lookup import display, lookup
 from pos.reconcile import checks
 from pos.source import Source
@@ -178,6 +178,56 @@ class PairedTest(unittest.TestCase):
                     place("三江區", "三江区", "San1 jiang1 Qu1"), place("三", "三", "San1")):
             self.assertFalse(paired.short_place(bad, full))
         self.assertFalse(paired.short_place(short, {**full, "parts": {"1": "a river"}}))
+
+    def test_verified_character_substitution_in_a_variant_and_an_idiom(self):
+        src = Source([
+            ("佳賓", "佳宾", "jia1 bin1", "variant of 嘉賓|嘉宾[jia1 bin1]/"),
+            ("嘉賓", "嘉宾", "jia1 bin1", "honored guest/"),
+            ("一掃而光", "一扫而光", "yi1 sao3 er2 guang1", "see 一掃而空|一扫而空[yi1 sao3 er2 kong1]/"),
+            ("一掃而空", "一扫而空", "yi1 sao3 er2 kong1", "(idiom) to clean out/"),
+            ("嘉", "嘉", "jia1", "excellent/"), ("佳", "佳", "jia1", "fine/"),
+            ("空", "空", "kong1", "empty/"), ("光", "光", "guang1", "used up/")])
+        first, base, alias, idiom, *_ = src.rows
+
+        def ref(key, kind):
+            return paired.decode(src, key, {"check": {"1": [kind, ""]}, "review": [], "details": []})
+
+        detail_row = detail(1, "VERB.MAIN")
+        detail_row[1] += "/IDIOM"
+        records = {first: ref(first, "VARIANT"), base: paired.decode(src, base, one("NOUN.COMMON.HUMAN")),
+                   alias: ref(alias, "SEE"), idiom: paired.decode(src, idiom,
+                   {"1": ["VERB.MAIN/IDIOM"], "review": [], "details": [detail_row]})}
+        self.assertEqual(records[first]["substitution_index"], 0)
+        self.assertEqual(paired.supported_reference(records[first], records)["basis"], "aligned_variant")
+        records[alias]["segmentation"] = {"cuts": [2], "blocked": False}
+        row = with_reference(records[alias], records)
+        self.assertEqual(row["reference_pos"]["basis"], "idiom_reference")
+        self.assertTrue(row["segmentation"]["blocked"])
+        self.assertFalse(records[alias]["segmentation"]["blocked"])
+        self.assertEqual(row["entry"]["pinyin"], "yi1 sao3 er2 guang1")
+        self.assertEqual(row["pos"]["unresolved"], [1])
+        records[idiom]["entry"]["parts"]["1"] = "to clean out"
+        self.assertIsNone(paired.supported_reference(records[alias], records))
+        absent = src.vocabulary - {("佳", "佳", "jia1")}
+        self.assertIsNone(paired.single_change(src.rows[first][:3], src.rows[base][:3], absent))
+        self.assertIsNone(paired.single_change(("佳賓", "佳宾", "jia1 bin4"), src.rows[base][:3],
+                                              src.vocabulary))
+
+    def test_erhua_requires_exact_suffix_and_never_changes_reading(self):
+        src = Source([("小孩", "小孩", "xiao3 hai2", "child/"),
+                      ("小孩兒", "小孩儿", "xiao3 hai2 r5", "erhua variant of 小孩[xiao3 hai2]/")])
+        head, alias = src.rows
+        raw = {"check": {"1": ["VARIANT", ""]}, "review": [], "details": []}
+        if "units" in paired.payload(src, alias, {}):
+            raw["units"] = "小孩兒"
+        records = {head: paired.decode(src, head, one("NOUN.COMMON.HUMAN")),
+                   alias: paired.decode(src, alias, raw)}
+        row = with_reference(records[alias], records)
+        self.assertEqual(row["reference_pos"]["basis"], "erhua_variant")
+        self.assertEqual(row["entry"]["pinyin"], "xiao3 hai2 r5")
+        for field, wrong in (("simplified", "小孩"), ("traditional", "小孩儿"), ("pinyin", "xiao3 hai2 er2")):
+            changed = {**row, "entry": {**row["entry"], field: wrong}}
+            self.assertIsNone(paired.supported_reference(changed, records))
 
     def test_wrong_spelling_or_missing_gloss_cannot_be_used_as_cached_input(self):
         k = self.keys[4]

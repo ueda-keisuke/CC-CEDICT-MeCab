@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from pos.expand import scoped_answers
+from pos.paired import supported_reference
 from pos.segments import analyze
 from pos.source import Source
 from short_units import FIXED, PLACE_SUFFIXES, aligned, attested_units
@@ -56,6 +57,10 @@ def select(source, records, views, groups):
     for key, record in records.items():
         seg = record.get("segmentation")
         tags = record["pos"]["analyses"]
+        if seg and not tags:
+            ref = supported_reference(record, records)
+            if ref and ref["form"] == "IDIOM":
+                tags = [ref]
         if not seg or not tags or "UNCERTAIN" in record["pos"]["review"]:
             continue
         t, s, pin, gloss = source.rows[key]
