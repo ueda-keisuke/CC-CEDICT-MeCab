@@ -4,7 +4,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from corpus.assess import exclusions, keep, unpack
+from corpus.assess import exclusions, keep, reading_span, unpack
 from corpus.bench import workload
 from corpus.bundle import SOURCES
 from corpus.prepare import sha256
@@ -47,6 +47,16 @@ class ReleaseComparisonTest(unittest.TestCase):
                 workload(rows, 1)
         with self.assertRaises(ValueError):
             workload({"first": [[("a",)]]}, 0)
+
+    def test_target_reading_is_independent_of_compound_boundaries(self):
+        compound = "道观\tNOUN,COMMON,*,WORD,dao4 guan4,道觀,道观\n"
+        split = "道\tNOUN,COMMON,*,WORD,dao4,道,道\n观\tNOUN,COMMON,*,WORD,guan4,觀,观\n"
+        for analysis in (compound, split):
+            self.assertEqual(reading_span("道观", 1, "观", analysis), "guan4")
+            self.assertEqual(reading_span("道观", 0, "道观", analysis), "dao4 guan4")
+        self.assertIsNone(reading_span("道观", 1, "观", compound.replace("dao4 ", "")))
+        with self.assertRaises(ValueError):
+            reading_span("道观", 0, "观", compound)
 
     def test_only_unpack_checked_source_files(self):
         with tempfile.TemporaryDirectory() as tmp:

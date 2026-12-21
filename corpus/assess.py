@@ -16,7 +16,8 @@ from .bundle import BINARIES, SOURCES
 from .correct import DATA, changes, load
 from .heldout import oov
 from .parallel import paired_interval
-from .polyphones import examples, hashes, predict, score, spelling_scores
+from .evaluate import contextual
+from .polyphones import blocks, examples, hashes, nodes, predict, score, spelling_scores
 from .preferences import cue_rows
 from .prepare import entries, script_tools, sha256, ud
 from .tags import measure, predict as predict_tags, tag_options
@@ -185,12 +186,52 @@ def conversions(paths, rows):
     return scores
 
 
+def reading_span(text, i, target, analysis):
+    """Compare the target syllables even if the decoder kept a larger lexical unit."""
+    if not target or not text.startswith(target, i):
+        raise ValueError("Diagnostic target changed")
+    result = []
+    for start, end, fields in nodes(text, analysis):
+        a, b = max(i, start), min(i + len(target), end)
+        if a < b:
+            pin = fields.split(",", 5)[4].split()
+            if len(pin) != end - start or pin == ["*"]:
+                return None
+            result.extend(pin[a-start:b-start])
+    return " ".join(result) if len(result) == len(target) else None
+
+
+def diagnostics(paths):
+    # Local examples used for model development, separate from test metrics.
+    probes = [HERE / "short.txt", *(DATA / (name + ".txt") for name in
+                                  ("dev", "short-dev", "links-dev", "homographs-dev"))]
+    local = {}
+    for path in probes:
+        gold = load(path)
+        local[path.stem] = {name: scores(gold, analyze(d, gold)) for name, d in paths.items()}
+    cases = list(contrasts())
+    sentences = [(r["text"],) for r in cases]
+    agreement = {}
+    for name, d in paths.items():
+        misses = []
+        for r, analysis in zip(cases, blocks(d, sentences), strict=True):
+            exp = r["expected"]
+            pin = reading_span(r["text"], exp["start"], exp["w"], analysis)
+            if pin != exp["pinyin"]:
+                misses.append({"id": r["id"], "pinyin": pin})
+        agreement[name] = {"correct": len(cases) - len(misses), "total": len(cases), "misses": misses}
+    return {"short_units": local, "pinyin_at_target": agreement,
+            "qwen4_strict": contextual(paths["qwen4"])}
+
+
 def sample(directory, archive, split, teachers=None, protected=None, replay=None):
     views, cpp, checksums = inputs(directory, split)
     checks = {"split": split, "original_git": ORIGINAL, "archive_sha256": sha256(archive),
               "short_sha256": {n: sha256(ROOT / n) for n in ("cedict.csv", "matrix.def", "unk.def",
                                                              "char.def", "dicrc")},
-              "evaluation_sha256": checksums}
+              "evaluation_sha256": checksums,
+              "diagnostic_sha256": {p.name: sha256(p) for p in [
+                  HERE / "contrasts.tsv", HERE / "short.txt", *sorted(DATA.glob("*dev.txt"))]}}
     if replay:
         previous = json.loads(replay.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
         if previous["inputs"] != checks:
@@ -222,8 +263,9 @@ def evaluate(directory, archive, split, teachers=None, protected=None, replay=No
         script_scores = conversions(paths, rows)
         readings = {name: [x for x, _ in predict(d, marked)] for name, d in paths.items()}
         cpp_scores = {k: score(marked, data, readings["short"]) for k, data in readings.items()}
+        local = diagnostics(paths)
     return {**setup, "binary_bytes": sizes, "segmentation": ud_scores,
-            "conversion": script_scores, "cpp": cpp_scores}
+            "conversion": script_scores, "cpp": cpp_scores, "development": local}
 
 
 if __name__ == "__main__":
