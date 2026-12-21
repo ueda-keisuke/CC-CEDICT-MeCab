@@ -16,6 +16,7 @@ from .annotation import as_entry
 from .cache import Cache, arguments, digest, pack
 from .expand import export, import_answers, observations, select, summarize
 from .pilot import unique_fields
+from .quality import curate
 from .source import Source
 
 TASK = "lexical-paired-v1"
@@ -59,8 +60,9 @@ def source_payload(source, key, evidence, original=None):
 
 def from_export(source, key, answer):
     """Allow reuse of both previous POS-first pilots and the paired export."""
-    method = paired if "details" in answer else bound
-    return method.decode(source, key, answer)
+    if "details" in answer:
+        return paired.decode(source, key, answer)
+    return curate(bound.decode(source, key, answer))
 
 
 def request_grammar(data, saved_hash=None):

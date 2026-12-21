@@ -19,3 +19,14 @@ id	part	traditional	simplified	pinyin	note	source	tag	form
 85746a8ba64c31466772d35e	1	么點	幺点	yao1 dian3	纸牌、骰子等上的一点。这里的 ace 指点数，与“高手”义无关。	https://yun.dreye.com/dict_new/dict.php?w=ace	NOUN.COMMON	WORD
 8bc37bdf736aabae35b9d60f	1	成方兒	成方儿	cheng2 fang1 r5	“成方”的儿化形式，指已有的、配方固定的中药方。	https://zdic.net/hans/%E6%88%90%E6%96%B9	NOUN.COMMON	WORD
 aae48e6587382722db82a9fb	1	真亮	真亮	zhen1 liang4	方言中形容看得清楚、真切。注意区别于表示程度的“真”和形容词“亮”连用。	https://zdic.net/hans/%E7%9C%9F%E4%BA%AE	ADJ.QUAL	WORD
+8de4c888f23403292fcb691b	3	行	行	hang2	指营业机构，如“商行”“银行”。“外行”里的“行”跟行业有关，并不指商号。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=4898&ver=4	-	-
+8de4c888f23403292fcb691b	4	行	行	hang2	指兄弟姐妹中的长幼次序，如“她在家行三”。	https://zdic.net/hans/%E8%A1%8C	-	-
+8de4c888f23403292fcb691b	5	行	行	hang2	表格中的“行”在大陆通常指横排。台湾也有把直排称作“行”、横排称作“列”的用法，须看具体的术语约定。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=4898&ver=4	-	-
+927f51106a7d387fe6b9426c	3	行	行	xing2	在“行宫”里表示出行时临时使用。这个义项与“行车”中表示行驶的“行”不同。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=110792	-	-
+b8aadb7db0811edf411d903f	5	觀	观	guan1	古书中“观”有通“劝”的用法。现代汉语一般用“劝”或“劝告”。	https://zdic.net/hans/%E8%A7%80	-	-
+b8aadb7db0811edf411d903f	8	觀	观	guan1	常跟在名词后，表示对某一方面的总体看法，如“世界观”“人生观”“饮食观”。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=4327	-	-
+e64a024e3e9ba6a96cdfa3c8	3	研究生	研究生	yan2 jiu1 sheng1	在本科之后继续深造的学生。这里说的是学生身份，范围比“研究人员”窄。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=155151	-	-
+5f71c7737cb51d9d26201b4e	1	過來	过来	guo4 lai2	从别处来到说话人所在的地方，如“你方便过来一趟吗？”	https://zdic.net/hans/%E8%BF%87%E6%9D%A5	VERB.MAIN	WORD
+5f71c7737cb51d9d26201b4e	2	過來	过来	guo4 lai2	放在动词后，表示时间或能力足以完成。如“这么多订单，你忙得过来吗？”	https://zdic.net/hans/%E8%BF%87%E6%9D%A5	VERB.RESULT	WORD
+5f71c7737cb51d9d26201b4e	3	過來	过来	guo4 lai2	常用“动词＋得／不＋过来”表示能否应付。如“消息太多，我一时看不过来。”	https://ccl.pku.edu.cn/ccgd/detail/2166	VERB.RESULT	WORD
+5f71c7737cb51d9d26201b4e	4	過來	过来	guo4 lai2	如“病人这么多，一个人照顾不过来。”否定成分“不”放在动词和“过来”之间。	https://ccl.pku.edu.cn/ccgd/detail/2166	VERB.RESULT	WORD

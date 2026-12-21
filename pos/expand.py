@@ -11,7 +11,7 @@ from . import bound, by_part, enrich, layered, paired
 from .annotation import as_entry
 from .cache import Cache, RequestChanged, arguments, digest, pack
 from .pilot import cases, compare, contrast_coverage, unique_fields
-from .quality import count_fields, screen, totals
+from .quality import count_fields, curate, screen, totals
 from .reconcile import checks
 from .source import Source
 
@@ -179,6 +179,7 @@ def replay(path, source, keys=None):
     """Validate raw answers. Only legacy exports can omit editorial-only entries."""
     records = {}
     paired_format = False
+    imported = []
     order = source.rows if keys is None else list(keys)
     expected = source.rows.keys() if keys is None else set(order)
     for key, answer in raw_answers(path):
@@ -188,6 +189,13 @@ def replay(path, source, keys=None):
                   else bound if "profiles" in answer else enrich)
         paired_format |= method is paired
         records[key] = method.decode(source, key, answer)
+        if method is bound:
+            imported.append(key)
+    if paired_format:
+        # Apply the same sourced corrections on both sides of a mixed export.
+        # Standalone historical pilots still reproduce their original scores.
+        for key in imported:
+            records[key] = curate(records[key])
     for key in order:
         if key not in records:
             if paired_format:

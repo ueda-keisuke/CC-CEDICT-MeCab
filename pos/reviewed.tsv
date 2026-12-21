@@ -38,3 +38,12 @@ b8aadb7db0811edf411d903f	7	NOUN.COMMON	WORD	collocation	主观观	自然な連�
 28be230dbf8f0b027dbfe021	1	VERB.MAIN	PHRASE	example	大家普遍以此为此事为前车之鉴。	「以此为」に続いて目的語と「为」が重複している
 28be230dbf8f0b027dbfe021	1	VERB.MAIN	PHRASE	synonym	引以为荣	誇りに思う意味が加わり一般的な「…とみなす」とは異なる
 28be230dbf8f0b027dbfe021	2	VERB.MAIN	PHRASE	synonym	引以为戒	戒めとする意味が加わり一般的な「…と扱う」とは異なる
+8de4c888f23403292fcb691b	1	NOUN.COMMON	BOUND	example	行列。	名詞を示しただけで、文中での使い方が分からない
+927f51106a7d387fe6b9426c	4	ADJ.QUAL	BOUND	collocation	行钱	流通しているという語義を明確に示していない
+b8aadb7db0811edf411d903f	1	VERB.MAIN	WORD	example	他观了窗外的风景。	現代語で過去の動作を表す文として不自然
+b8aadb7db0811edf411d903f	2	VERB.MAIN	WORD	example	我们去体育场观比赛吧。	話し言葉なら「看比赛」「观看比赛」が自然
+b8aadb7db0811edf411d903f	3	VERB.MAIN	WORD	example	科学家正在观天文现象。	現代語の天文観測なら「观测」「观察」が自然
+b8aadb7db0811edf411d903f	3	VERB.MAIN	WORD	collocation	观自然	観察を表す連語として不明確
+b8aadb7db0811edf411d903f	6	NOUN.COMMON	WORD	example	这种观影响了很多人的行为。	「观点」「观念」を単字で置き換えた不自然な文
+b8aadb7db0811edf411d903f	7	NOUN.COMMON	WORD	example	每个人的观都不尽相同。	独立した名詞なら「观点」「看法」が自然
+8b55bdad732489ccaa0e6b3b	2	NOUN.COMMON	WORD	collocation	观上	場所を示す後置詞が付いただけで、宮門の楼台を示さない

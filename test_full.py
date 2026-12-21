@@ -49,6 +49,27 @@ class PairedTest(unittest.TestCase):
         self.source = Source(ROWS)
         self.keys = list(self.source.rows)
 
+    def test_mixed_archives_apply_edits_to_imported_pilots_in_either_order(self):
+        from pos.annotation import HERE
+        source = Source.bundled()
+        key = source.ids["過來", "过来", "guo4 lai2"]
+        original = dict(raw_answers(HERE / "results/expanded.jsonl"))[key]
+        edited = full.from_export(source, key, original)
+        self.assertEqual(edited["model_pos"]["analyses"][0]["form"], "SEP")
+        self.assertEqual(edited["pos"]["analyses"], [
+            {"tag": "VERB.MAIN", "form": "WORD", "parts": [1]},
+            {"tag": "VERB.RESULT", "form": "WORD", "parts": [2, 3, 4]}])
+        second = source.ids["日語", "日语", "Ri4 yu3"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "mixed.jsonl"
+            rows = [pack({"id": key, "answer": original}), pack({"id": second, "answer": one()})]
+            for order in (rows, rows[::-1]):
+                path.write_text("\n".join(order) + "\n", encoding="utf-8")
+                self.assertEqual(replay(path, source, [key, second])[key], edited)
+                record, = lookup(source, path, ["過來", "过来"], pinyin="guo4 lai2")
+                self.assertEqual(record["pos"], edited["pos"])
+                self.assertEqual(record["pending_uses"], edited["generated"])
+
     def test_one_source_pair_and_all_numbered_parts(self):
         data, grammar = paired.request(self.source, self.keys[0], {"gsd_upos": {"NOUN": 4}})
         self.assertEqual(data, {"traditional": "研究", "simplified": "研究", "pinyin": "yan2 jiu1",
