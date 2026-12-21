@@ -19,7 +19,7 @@ from .train import ROOT, compile_dictionary
 
 COST, FACTOR = 5.0, 1.5
 WHOLE = DATA / "whole.txt"
-BOOSTS = (2.0, 2.5)
+BOOSTS = (2.0, 2.5, 3.25)
 FILES = ("dicrc", "char.def", "unk.def", "matrix.def", "pos-id.def")
 
 

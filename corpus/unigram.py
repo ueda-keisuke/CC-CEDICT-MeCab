@@ -12,13 +12,14 @@ from pathlib import Path
 
 from pos.pilot import unique_fields
 from short_units import FIXED, HAN
-from .correct import DATA, TRAINING, learn, load, spellings
+from .correct import DATA, TRAINING, learn, load, spellings, training_examples
 from .evidence import complete_sentences
 from .prepare import entries, script_tools, sha256, ud
 from .teacher import read_rows
 from .train import ROOT
 
-CORRECTIONS = [*TRAINING, DATA / "short-train.txt", DATA / "short-contrast.txt", DATA / "lexemes.txt"]
+REVISIONS = [DATA / "short-train.txt", DATA / "short-contrast.txt", DATA / "lexemes.txt"]
+CORRECTIONS = [*TRAINING, *REVISIONS]
 COST = 1.0
 FACTOR = 0.6
 
@@ -38,7 +39,9 @@ def training(source, groups, annotations, gsd):
     if not raw or not all(re.fullmatch(r"zhgsd/train[0-9]+", k) for k in raw):
         raise ValueError("Expected the GSD training split")
     # Use the original view once. The 110 protected pairs already come from it.
-    local = [r for f in CORRECTIONS for r in load(f)]
+    _, family = script_tools(source)
+    local, _, _ = training_examples([r for f in TRAINING for r in load(f)],
+                                    [r for f in REVISIONS for r in load(f)], groups, family)
     teachers = [[t["w"] for t in r["tokens"]]
                 for r in complete_sentences(read_rows(annotations), source)]
     if not teachers:
@@ -46,7 +49,6 @@ def training(source, groups, annotations, gsd):
     known_whole = {w for row in local + teachers for w in row}
     known_whole.update(w for t, s, _, gloss in source if FIXED.search(gloss) for w in (t, s))
     protected = {x for w in known_whole for x in groups.get(w, ())}
-    _, family = script_tools(source)
     phrases, seen, stats = [], set(), {}
     for name, rows in [("corrections", local), ("qwen", teachers),
                        ("gsd", [[w for w, *_ in s] for s in raw.values()])]:

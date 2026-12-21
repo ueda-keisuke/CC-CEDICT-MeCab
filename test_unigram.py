@@ -71,7 +71,9 @@ class WordCostTest(unittest.TestCase):
         self.assertEqual(data["corrections"], {p.name: sha256(p) for p in CORRECTIONS})
         self.assertEqual(data["surfaces"], len(data["penalties"]))
         self.assertTrue(data["penalties"]["中的"] > 0)
-        for w in ["圖書館", "人民", "研究生", "中医", "中醫", "路口", "美元", "因此", "一語中的"]:
+        self.assertEqual(data["training"]["corrections"]["distinct"], 488)
+        for w in ["圖書館", "人民", "研究生", "中医", "中醫", "路口", "美元", "因此", "一語中的",
+                  "起來", "過來", "這裡", "这里"]:
             self.assertNotIn(w, data["penalties"])
 
     @unittest.skipUnless(all(shutil.which(t) for t in ("mecab-cost-train", "mecab-dict-gen",
