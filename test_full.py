@@ -169,6 +169,38 @@ class PairedTest(unittest.TestCase):
         records[five]["pos"]["review"].append("UNCERTAIN")
         self.assertIsNone(paired.supported_reference(records[variant], records))
 
+    def test_all_place_references_must_support_the_same_class_and_reading(self):
+        from corpus.train import candidates
+        src = Source([("西安", "西安", "Xi1 an1", "see 西安市[Xi1 an1 Shi4]/see 西安區|西安区[Xi1 an1 Qu1]/"),
+                      ("西安市", "西安市", "Xi1 an1 Shi4", "Xi'an city/"),
+                      ("西安區", "西安区", "Xi1 an1 Qu1", "Xi'an district/")])
+        head, city, district = src.rows
+        place = "PROPN.NAME.PLACE"
+        raw = {"check": {"1": ["SHORT", place], "2": ["SEE", ""]}, "review": [], "details": []}
+        ref = paired.decode(src, head, raw)
+        records = {head: ref, city: paired.decode(src, city, one(place)),
+                   district: paired.decode(src, district, one(place))}
+        self.assertIsNone(paired.supported_reference(ref, {city: records[city]}))
+        combined = with_reference(ref, records)
+        self.assertEqual(combined["reference_pos"]["targets"], [city, district])
+        self.assertEqual(combined["pos"]["unresolved"], [1, 2])
+        tags, _ = candidates([], records)
+        self.assertEqual(tags[head], tags[city])
+        output = StringIO()
+        with redirect_stdout(output):
+            display({**combined, "checks": []})
+        self.assertEqual(output.getvalue().count(place), 2)
+        for field, value in [("pinyin", "Xi1 an4 Qu1"), ("traditional", "西岸區"), ("simplified", "西岸区")]:
+            with patch.dict(records[district]["entry"], {field: value}):
+                self.assertIsNone(paired.supported_reference(ref, records))
+        for decision in [{"kind": "SEE", "proposal": ""}, {"kind": "SHORT", "proposal": "NOUN.COMMON"}]:
+            with patch.dict(ref["editorial"]["1"], decision):
+                self.assertIsNone(paired.supported_reference(ref, records))
+        ref["editorial"]["2"].update(kind="SHORT", proposal=place)
+        self.assertEqual(paired.supported_reference(ref, records)["parts"], [1, 2])
+        records[district]["pos"]["analyses"][0]["tag"] = "NOUN.COMMON"
+        self.assertIsNone(paired.supported_reference(ref, records))
+
     def test_shared_variant_can_use_a_unique_tag_but_cannot_override_a_disagreement(self):
         src = Source([("發布", "发布", "fa1 bu4", "to announce/"),
                       ("發佈", "发布", "fa1 bu4", "variant of 發布|发布[fa1 bu4]/"),

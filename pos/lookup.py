@@ -50,8 +50,9 @@ def display(row):
         uses = [u for u in row["generated"] if u["part"] == int(n)]
         if not uses:
             explicit = [a for a in row["pos"]["analyses"] if int(n) in a["parts"]]
-            if row.get("reference_pos", {}).get("part") == int(n):
-                explicit.append(row["reference_pos"])
+            ref = row.get("reference_pos", {})
+            if ref.get("part") == int(n) or int(n) in ref.get("parts", ()):
+                explicit.append(ref)
             for a in explicit:
                 print("     " + label(a["tag"], a["form"]))
         for u in uses:

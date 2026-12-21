@@ -60,3 +60,5 @@ d2a50fdd7ba865cb967a7884	3	ADV.GENERAL	WORD	collocation	第二再说	列挙の�
 428539bdda723f260232d4bb	4	VERB.RESULT	WORD	example	他看了看，觉得这活儿起来了。	「看起来」のような知覚からの判断を表す用法になっていない
 428539bdda723f260232d4bb	4	VERB.RESULT	WORD	collocation	听起来了	聞いた印象を述べる述語が欠けている
 8a39afe6aa5ae20931cec785	4	VERB.MAIN	WORD	example	他忙到车站时车已经开了。	急いでたどり着いたことを表す「赶到」の用法との混同
+ec2e48accbaf8100c83670eb	1	VERB.MAIN	SEP	example	我国成功放卫星了一颗通信卫星。	目的語の「衛星」を二度述べている。「發射了一顆通信衛星」が自然
+ec2e48accbaf8100c83670eb	1	VERB.MAIN	SEP	collocation	放卫星任务	字義通りなら「衛星發射任務」が自然

@@ -240,20 +240,11 @@ def single_change(a, b, vocabulary):
     return i
 
 
-def supported_reference(record, records):
-    """Propose a CSV tag only on agreement with an unambiguous direct target.
-
-    Never rewrite the unresolved source part or borrow the target's reading.
-    """
-    if (record["pos"]["analyses"] or len(record.get("editorial", {})) != 1
-            or len(record["entry"]["parts"]) != 1
-            or "UNCERTAIN" in record["pos"]["review"]):
-        return None
-    (n, decision), = record["editorial"].items()
-    if not decision["consistent"]:
-        return None
+def direct_target(record, records, n):
+    """A single hop to one unflagged reading, without conflicting tags."""
+    decision = record["editorial"][n]
     link = record["redirects"].get(n)
-    if not link or link["state"] != "linked" or len(link["path"]) != 1:
+    if not decision["consistent"] or not link or link["state"] != "linked" or len(link["path"]) != 1:
         return None
     target = records.get(link["path"][0])
     if (not target or target["pos"]["review"] or target.get("pending_uses")
@@ -262,6 +253,46 @@ def supported_reference(record, records):
     item = target["pos"]["analyses"][0]
     if decision["proposal"] and decision["proposal"] != label(item["tag"], item["form"]):
         return None
+    return target
+
+
+def place_references(record, records):
+    """西安 can mean a city or a district. Share only the agreed lexical class."""
+    checks = record["editorial"]
+    if (set(record["pos"]["review"]) != {"REFERENCE"} or checks.keys() != record["redirects"].keys()
+            or not any(c["kind"] == "SHORT" for c in checks.values())):
+        return None
+    targets = []
+    for n, decision in checks.items():
+        if ((decision["kind"], decision["proposal"]) not in (("SHORT", "PROPN.NAME.PLACE"), ("SEE", ""))
+                or record["explicit"][n]["links"][0]["relation"] != "see"):
+            return None
+        target = direct_target(record, records, n)
+        if not target or not short_place(record["entry"], target["entry"]):
+            return None
+        item, = target["pos"]["analyses"]
+        if (item["tag"], item["form"]) != ("PROPN.NAME.PLACE", "WORD"):
+            return None
+        targets.append(target["id"])
+    return {"parts": list(map(int, checks)), "targets": targets, "tag": "PROPN.NAME.PLACE",
+            "form": "WORD", "basis": "place_references"}
+
+
+def supported_reference(record, records):
+    """Propose a CSV tag only on agreement with unambiguous direct targets.
+
+    Never rewrite the unresolved source part or borrow a target's reading.
+    """
+    if (record["pos"]["analyses"] or not record.get("editorial")
+            or record["editorial"].keys() != record["entry"]["parts"].keys()
+            or "UNCERTAIN" in record["pos"]["review"]):
+        return None
+    if len(record["editorial"]) > 1:
+        return place_references(record, records)
+    (n, decision), = record["editorial"].items()
+    if not (target := direct_target(record, records, n)):
+        return None
+    item, = target["pos"]["analyses"]
     relation = record["explicit"][n]["links"][0]["relation"]
     a, b = record["entry"], target["entry"]
     basis = "pos_agreement"
