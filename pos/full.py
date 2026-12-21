@@ -65,17 +65,16 @@ def from_export(source, key, answer):
 
 def request_grammar(data, saved_hash=None):
     """Use the current grammar for new work and only the recorded version for a replay."""
-    current = paired.grammar(data)
-    if saved_hash is None or digest([data, current]) == saved_hash:
-        return current, "restricted"
-    previous = paired.grammar(data, legacy_text=True)
-    if digest([data, previous]) == saved_hash:
-        return previous, "previous"
+    for name, options in [("bounded", {}), ("restricted", {"limit": None}),
+                          ("previous", {"legacy_text": True}), ("single", {"limit": 1})]:
+        rule = paired.grammar(data, **options)
+        if saved_hash is None or digest([data, rule]) == saved_hash:
+            return rule, name
     raise ValueError("Request grammar or input changed")
 
 
 def frozen_grammar(cache, key, data):
-    row = cache.db.execute("SELECT request_hash FROM attempts WHERE id=? ORDER BY attempt LIMIT 1",
+    row = cache.db.execute("SELECT request_hash FROM attempts WHERE id=? ORDER BY attempt DESC LIMIT 1",
                            (key,)).fetchone()
     return request_grammar(data, row[0] if row else None)[0]
 
@@ -100,12 +99,17 @@ def run(cache, source, evidence, args):
     """The loop assigns individual keys. Only the server's independent slots overlap."""
     if args.jobs < 1 or args.every < 1:
         raise ValueError("jobs and every must be positive")
+    only_failed = getattr(args, "failures_only", False)
+    if only_failed and not args.retry_failed:
+        raise ValueError("--failures-only requires --retry-failed")
     cache.db.execute("PRAGMA journal_mode=WAL")
     imported = import_answers(cache, source, from_export, args.reuse_answers)
     states = latest(cache.db)
     order = select(source, evidence, "all") if args.order == "evidence" else sorted(source.rows)
     todo = [k for k in order if k not in imported and
             (k not in states or (args.retry_failed and states[k] != "done"))]
+    if only_failed:
+        todo = [k for k in todo if states.get(k) == "failed"]
     scheduled = todo[:args.limit]
     print(pack({**report(cache, source), "scheduled": len(scheduled), "jobs": args.jobs}), flush=True)
     if not scheduled:
@@ -133,7 +137,8 @@ def run(cache, source, evidence, args):
                     data = source_payload(source, key, evidence, local.original(key))
                     local.stats.clear()
                     record, error = local.resolve(
-                        key, data, frozen_grammar(local, key, data), lambda raw: paired.decode(source, key, raw))
+                        key, data, frozen_grammar(local, key, data), lambda raw: paired.decode(source, key, raw),
+                        length_retry=lambda item: paired.grammar(item, limit=1))
                     with lock:
                         totals.update(local.stats)
                         totals["processed"] += 1
@@ -228,6 +233,8 @@ def main():
     job.add_argument("--jobs", type=int, default=1, help="independent requests in flight")
     job.add_argument("--every", type=int, default=100, help="print progress after every N entries")
     job.add_argument("--order", choices=("evidence", "id"), default="evidence")
+    job.add_argument("--failures-only", action="store_true",
+                     help="with --retry-failed, exclude new and in-flight requests")
     job.add_argument("--reuse-answers", type=Path, action="append", default=[],
                      help="reuse a paired or POS-first export (JSONL or JSONL.gz)")
     for command in ("status", "recheck", "export"):

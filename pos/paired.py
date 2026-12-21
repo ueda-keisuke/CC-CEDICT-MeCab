@@ -60,12 +60,14 @@ def payload(source, key, evidence):
     return data
 
 
-def grammar(data, *, legacy_text=False):
+def grammar(data, *, legacy_text=False, limit=4):
     """Bind the numbered classification and its detail, with no repeated field names."""
+    if limit not in (1, 4, None):
+        raise ValueError("Expected four labels, one label for recovery, or a legacy grammar")
     multiple = len(data["parts"]) + len(data.get("check", {})) > 1
     rules = tuple((n, *map(tuple, by_part.options(gloss, multiple))) for n, gloss in data["parts"].items())
     return _grammar(rules, tuple(data.get("check", ())), tuple(data.get("units", ())),
-                    len(data["traditional"]) == 1, legacy_text)
+                    len(data["traditional"]) == 1, legacy_text, None if legacy_text else limit)
 
 
 def relations(classifier):
@@ -81,7 +83,7 @@ def relations(classifier):
 
 
 @lru_cache(maxsize=128)
-def _grammar(parts, check, units, single, legacy_text):
+def _grammar(parts, check, units, single, legacy_text, limit):
     definitions = bound.definitions()
     if not legacy_text:
         # A JSON string can itself contain half an array or the model's
@@ -156,8 +158,18 @@ def _grammar(parts, check, units, single, legacy_text):
         # close before this one, as in the original POS-first grammar.
         header = pack("[" + n + ",")
         rules["last" + n] = " ".join([*tail, header])
-        if branches:
+        if branches and limit is None:
             rules["next" + n] = f'"," tags{n} "," {header} | last{n}'
+        elif branches:
+            # Unroll the former recursive list. A model that starts enumerating
+            # the inventory must still close the list and complete each profile.
+            current = "next" + n
+            for depth in range(2, limit + 1):
+                child = f"tags{n}depth{depth}"
+                rules[current] = f'"," {child} "," {header} | last{n}'
+                current = f"next{n}depth{depth}"
+                rules[child] = rules["tags" + n].replace(" next" + n + " ", " " + current + " ")
+            rules[current] = "last" + n
     return "".join(f"{name} ::= {value}\n" for name, value in rules.items())
 
 

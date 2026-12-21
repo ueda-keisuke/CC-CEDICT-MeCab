@@ -86,7 +86,7 @@ class Cache:
                               (key,)).fetchone()
         return json.loads(row[0], object_pairs_hook=unique_fields)
 
-    def resolve(self, key, data, schema, decode):
+    def resolve(self, key, data, schema, decode, *, length_retry=None):
         """Returns (validated result, issue). Failures cannot silently become labels."""
         fingerprint = digest([data, schema])
         row = self.db.execute("""SELECT attempt,request_hash,state,raw,finish,error FROM attempts
@@ -112,6 +112,11 @@ class Cache:
             if not self.args.retry_failed:
                 self.stats["blocked"] += 1
                 return None, error or state
+            if state == "failed" and finish == "length" and length_retry is not None:
+                # The exact earlier request was checked above. Record the more
+                # constrained grammar as a new attempt without editing the first.
+                schema = length_retry(data)
+                fingerprint = digest([data, schema])
         else:
             attempt = 0
         if self.stats["calls"] >= self.args.limit:

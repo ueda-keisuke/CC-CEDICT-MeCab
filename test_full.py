@@ -200,8 +200,14 @@ class PairedTest(unittest.TestCase):
         self.assertNotEqual(old, grammar)
         self.assertIn("sentence{0,19} slot sentence", grammar)
         self.assertNotIn("sentence{", old)
-        self.assertEqual(full.request_grammar(data), (grammar, "restricted"))
-        for rule, name in ((grammar, "restricted"), (old, "previous")):
+        self.assertEqual(full.request_grammar(data), (grammar, "bounded"))
+        limited = paired.grammar(data, limit=1)
+        self.assertIn("next1depth4 ::= last1\n", grammar)
+        self.assertNotIn("depth5", grammar)
+        self.assertIn("next1 ::= last1\n", limited)
+        self.assertNotIn("depth2", limited)
+        for rule, name in ((grammar, "bounded"), (old, "previous"), (limited, "single"),
+                           (paired.grammar(data, limit=None), "restricted")):
             signature = digest([data, rule])
             self.assertEqual(full.request_grammar(data, signature), (rule, name))
             with self.assertRaisesRegex(ValueError, "changed"):
@@ -308,6 +314,30 @@ class FullRunTest(unittest.TestCase):
             c.db.execute("UPDATE attempts SET input = replace(input, '苹果', '蘋果')")
         with self.assertRaisesRegex(ValueError, "both original"):
             audit(self.source, a, [self.args.cache])
+
+    def test_length_recovery_keeps_the_input_and_hash_of_both_attempts(self):
+        self.source = Source([ROWS[4]])
+        usage = {"prompt_tokens": 20, "completion_tokens": 100}
+        with patch("pos.cache.ask", side_effect=[('{"1":[', "length", usage),
+                                                 (pack(one()), "stop", usage)]) as rpc, self.cache() as c:
+            self.assertEqual(full.run(c, self.source, {}, self.args)["invalid"], 1)
+            self.source = Source([ROWS[4], ROWS[0]])
+            self.args.failures_only = True
+            with self.assertRaisesRegex(ValueError, "retry-failed"):
+                full.run(c, self.source, {}, self.args)
+            self.args.retry_failed = True
+            self.assertEqual(full.run(c, self.source, {}, self.args)["valid"], 1)
+            self.assertFalse(full.run(c, self.source, {}, self.args))
+            self.assertEqual(rpc.call_count, 2)
+            first, retry = rpc.call_args_list
+            self.assertEqual(first.args[2], retry.args[2])
+            self.assertNotEqual(first.args[3], retry.args[3])
+            self.assertEqual(retry.args[3], paired.grammar(first.args[2], limit=1))
+            rows = c.db.execute("SELECT input,request_hash FROM attempts ORDER BY attempt").fetchall()
+            self.assertEqual([full.request_grammar(json.loads(x), h)[1] for x, h in rows], ["bounded", "single"])
+            report = full.save(c, self.source, {}, self.base / "retry", partial=True)
+            self.assertEqual(report["usage"]["text_grammar_single"], 1)
+            self.assertEqual(report["unavailable"], 1)
 
     def test_offline_recheck_recovers_complete_output_and_keeps_original_error(self):
         self.source = Source([ROWS[4]])
