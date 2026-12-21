@@ -6,13 +6,18 @@ from collections import Counter
 from functools import lru_cache
 
 from .annotation import HERE, features, validate
-from .enrich import STRINGS
+from .enrich import DOMAIN, FRAMES, SEMANTIC, STRINGS, USAGE
 
 FORMAT = re.compile(r"[{}\[\]<>\\|\x60]|'{2}|%[sd]|[,，]{2}|(?:let me|tool_call|未知字段)"
                     r"|(?:NOUN|VERB|PROPN|GENERAL|UNKNOWN|ADJ\.|ADV\.|MAIN|colloc|synonym|classifier)")
 PAIRS = ("（）", "「」", "『』", "《》", "“”", "()")
+LABELS = frozenset(DOMAIN + FRAMES + SEMANTIC + USAGE)
+HAN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U000323af]")
+LOOP = re.compile(r"([\u3400-\u9fff、，]{3,})\1{2,}|([\u3400-\u9fff])\2{4,}|([\u3400-\u9fff]{2})\3{3,}")
 INCOMPLETE = re.compile(r"[,，、；（《“「]$|(?:相当于|本字为|意思是|又称为|也称为|参见条目|常用来|"
-                        r"常与|多与|也与|通常与|[,，、；]与|[,，、；]表示|[,，、；]指|[,，、；]即)$")
+                        r"常与|多与|也与|通常与|[,，、；]与|[,，、；]表示|[,，、；]指|[,，、；]即)$"
+                        r"|^(?:见|本字|见词条|参见.*词条|另见|与|用于|同前|亦作)$"
+                        r"|(?:^|[，；、])(?:见于|同上|参见|一般用于|多用于|仅见于|常用于|多见于|同义词为)$")
 
 
 @lru_cache(maxsize=1)
@@ -132,10 +137,21 @@ def suspect(entry, item):
         residual = text
         if field in ("collocation", "example"):
             residual = text.replace(forms[1], "", 1)
-        if FORMAT.search(residual) or "\ufffd" in text:
+        if detail["zh"].strip() in LABELS and field in ("zh", "example", "collocation"):
+            # A usage code in the paraphrase column can push gloss text into
+            # the example and a full sentence into the collocation.
+            yield field, "misplaced_label"
+        elif FORMAT.search(residual) or "\ufffd" in text:
             yield field, "format_in_text"
+        elif LOOP.search(residual):
+            yield field, "repetition_loop"
+        elif field == "zh" and not HAN.search(text):
+            yield field, "non_chinese_paraphrase"
         elif field == "zh" and INCOMPLETE.search(text.strip()):
             yield field, "incomplete_paraphrase"
+        elif field == "zh" and len(text) == 32:
+            # The bound and paired grammars must stop here, even mid-word.
+            yield field, "possible_truncation"
         elif field in ("synonym", "antonym", "classifier") and text in ("暂无", "暂无信息", "不适用", "无对应词"):
             yield field, "empty_relation"
         elif field in ("zh", "example") and any(text.count(x) != text.count(y) for x, y in PAIRS):
@@ -146,6 +162,11 @@ def suspect(entry, item):
             yield field, "latin_collocation"
         elif field in ("example", "collocation") and len(forms[1]) > 1 and forms[1] * 2 in text:
             yield field, "adjacent_repetition"
+        elif (field in ("example", "collocation") and len(forms[1]) > 1
+              and sum(text.count(w) for w in set(forms)) > 1):
+            yield field, "repeated_headword"
+        elif field == "example" and re.search(r"^[，、]|[，、][。！？]$", text):
+            yield field, "unfinished_example"
         elif field == "zh" and (text.strip() in forms or "mixed_paraphrase" in item["issues"]):
             yield field, "circular_paraphrase" if text.strip() in forms else "mixed_paraphrase"
         elif field in ("synonym", "antonym", "classifier") and text.strip() in forms:

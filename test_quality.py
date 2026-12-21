@@ -104,6 +104,36 @@ class PublicationTest(unittest.TestCase):
                 for field in ("traditional", "simplified", "pinyin"):
                     self.assertEqual(entry[field], note[field])
 
+    def test_label_instead_of_a_paraphrase_quarantines_shifted_text_only(self):
+        row = self.row()
+        row["generated"][0]["detail"].update(zh="TW")
+        item, = screen(row)["generated"]
+        self.assertEqual(set(item["pending_fields"]), {"zh", "example", "collocation"})
+        self.assertEqual(item["pending_fields"]["example"]["reason"], "misplaced_label")
+        self.assertEqual(item["detail"]["classifier"], "辆")
+        self.assertEqual(item["detail"]["synonym"], "小推车")
+
+    def test_truncated_or_non_chinese_paraphrases_and_runaway_examples(self):
+        for field, value, issue in (
+                ("zh", "原子核在磁场中吸收和释放射频能量而产生信号的物理现象，广泛用于磁", "possible_truncation"),
+                ("zh", " handcart", "non_chinese_paraphrase"),
+                ("zh", "参见另一词条", "incomplete_paraphrase"),
+                ("example", "他把手推车推到路边手推车。", "repeated_headword"),
+                ("example", "手推车搬货、搬货、搬货、路。", "repetition_loop"),
+                ("example", "他把手推车推到路边，。", "unfinished_example"),
+                ("collocation", "手推車上的手推车", "repeated_headword")):
+            with self.subTest(value=value):
+                row = self.row()
+                row["generated"][0]["detail"][field] = value
+                item, = screen(row)["generated"]
+                self.assertEqual(item["pending_fields"][field], {"value": value, "reason": issue})
+                self.assertEqual(item["detail"][field], "")
+        row = self.row()
+        row.pop("segmentation")
+        row["entry"] = as_entry(("一", "一", "yi1", "one/"))
+        row["generated"][0]["detail"].update(zh="数目字，1", example="一个又一个。")
+        self.assertEqual(screen(row)["generated"][0]["detail"]["example"], "一个又一个。")
+
     def test_sourced_tag_changes_only_the_target_reading_and_keeps_evidence(self):
         from corpus.train import candidates
         from pos.annotation import features
