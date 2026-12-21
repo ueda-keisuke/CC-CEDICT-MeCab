@@ -97,6 +97,42 @@ class PublicationTest(unittest.TestCase):
             entry = as_entry(source.rows[key])
             for n, *_ in decisions:
                 self.assertIn(str(n), entry["parts"])
+        for key, notes in usage_notes().items():
+            entry = as_entry(source.rows[key])
+            for n, note in notes.items():
+                self.assertIn(n, entry["parts"])
+                for field in ("traditional", "simplified", "pinyin"):
+                    self.assertEqual(entry[field], note[field])
+
+    def test_sourced_tag_changes_only_the_target_reading_and_keeps_evidence(self):
+        from corpus.train import candidates
+        from pos.annotation import features
+        row = self.row()
+        row.pop("segmentation")
+        entry = as_entry(("把", "把", "ba4", "handle/"))
+        proposal = {"analyses": [{"tag": "NOUN.CLF.NOM", "form": "WORD", "parts": [1]}],
+                    "notes": [], "unresolved": [], "review": []}
+        row.update(id=entry_id(entry), entry=entry, pos=proposal)
+        fixed = screen(curate(row))
+        self.assertEqual(fixed["model_pos"], proposal)
+        self.assertEqual(fixed["pending_uses"], row["generated"])
+        self.assertFalse(fixed["generated"])
+        tags, _ = candidates([], {row["id"]: fixed})
+        self.assertEqual(tags[row["id"]], {features("NOUN.COMMON", "WORD")})
+        row["entry"]["pinyin"] = "ba3"
+        with self.assertRaises(ValueError):
+            curate(row)
+        row["id"] = entry_id(row["entry"])
+        self.assertEqual(curate(row)["pos"], proposal)
+
+    def test_sourced_parts_merge_without_discarding_deferred_judgment(self):
+        entry = as_entry(("差事", "差事", "cha4 shi4", "poor/not up to standard/"))
+        proposal = {"analyses": [], "notes": [], "unresolved": [1, 2], "review": ["UNCERTAIN"]}
+        fixed = curate({"entry": entry, "id": entry_id(entry), "pos": proposal})
+        self.assertEqual(fixed["model_pos"], proposal)
+        self.assertEqual(fixed["pos"]["analyses"], [{"tag": "ADJ.QUAL", "form": "WORD", "parts": [1, 2]}])
+        self.assertEqual(fixed["pos"]["unresolved"], [])
+        self.assertEqual(fixed["pos"]["review"], ["UNCERTAIN"])
 
     def test_editorial_note_preserves_previous_proposal_for_review(self):
         row = self.row()

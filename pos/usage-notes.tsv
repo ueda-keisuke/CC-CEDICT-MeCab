@@ -1,2 +1,6 @@
-id	part	traditional	simplified	pinyin	note	source
-03b4a9f0193a7072c34b96a1	1	功夫病毒	功夫病毒	gong1 fu5 bing4 du2	英语中把 kung fu 和 flu 拼合而成、带贬义的 COVID-19 称呼。	https://link.springer.com/chapter/10.1007/978-3-031-95345-3_4
+id	part	traditional	simplified	pinyin	note	source	tag	form
+03b4a9f0193a7072c34b96a1	1	功夫病毒	功夫病毒	gong1 fu5 bing4 du2	英语中把 kung fu 和 flu 拼合而成、带贬义的 COVID-19 称呼。	https://link.springer.com/chapter/10.1007/978-3-031-95345-3_4	-	-
+262fc3f07ad4f2f231875c31	1	把	把	ba4	器具上用手握住的部分，如“刀把”。“一把刀”的量词读 bǎ。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=26&la=1&powerMode=0	NOUN.COMMON	WORD
+9def84fe27018010f1066279	1	嗎	吗	ma2	口语中用来问“什么”，如“你在干吗？”句末表示是非问的助词读轻声。	https://zdic.net/hans/%E5%90%97	PRON.INT	WORD
+04308fca11acc7cc18e05f3b	1	差事	差事	cha4 shi4	质量差，做得不好。这里“差”读 chà。	https://zdic.net/hant/%E5%B7%AE%E4%BA%8B	ADJ.QUAL	WORD
+04308fca11acc7cc18e05f3b	2	差事	差事	cha4 shi4	达不到应有的标准，如“这活儿干得太差事了”。	https://zdic.net/hant/%E5%B7%AE%E4%BA%8B	ADJ.QUAL	WORD

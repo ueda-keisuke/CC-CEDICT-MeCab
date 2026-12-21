@@ -35,6 +35,7 @@ def reviewed():
 
 def curate(record):
     """Withhold reviewed proposals without dropping a POS supported by another part."""
+    record = editorial_pos(record)
     decisions = reviewed().get(record["id"])
     if not decisions:
         return record
@@ -66,13 +67,47 @@ def curate(record):
 def usage_notes():
     notes = {}
     with (HERE / "usage-notes.tsv").open(encoding="utf-8", newline="") as f:
-        for note in csv.DictReader(f, delimiter="\t"):
+        rows = csv.DictReader(f, delimiter="\t")
+        if rows.fieldnames != ["id", "part", "traditional", "simplified", "pinyin", "note", "source", "tag", "form"]:
+            raise ValueError("Invalid usage note header")
+        for note in rows:
             key, n = note["id"], note["part"]
-            if (not n.isdecimal() or not note["note"] or not note["source"].startswith("https://")
+            if (not re.fullmatch("[0-9a-f]{24}", key) or not re.fullmatch("[1-9][0-9]*", n)
+                    or not note["note"] or not note["source"].startswith("https://")
                     or n in notes.setdefault(key, {})):
                 raise ValueError(f"Invalid or duplicate usage note for {key}/{n}")
+            if (note["tag"], note["form"]) != ("-", "-"):
+                features(note["tag"], note["form"])
             notes[key][n] = note
     return notes
+
+
+def notes_for(row):
+    notes = usage_notes().get(row["id"], {})
+    for n, note in notes.items():
+        if (n not in row["entry"]["parts"] or any(
+                note[k] != row["entry"][k] for k in ("traditional", "simplified", "pinyin"))):
+            raise ValueError("Usage note no longer matches its entry")
+    return notes
+
+
+def editorial_pos(row):
+    """Replace only sourced parts; retain the original judgment and any review flags."""
+    edits = {int(n): (v["tag"], v["form"]) for n, v in notes_for(row).items() if v["tag"] != "-"}
+    if not edits:
+        return row
+    original = row["pos"]
+    grouped = {}
+    for item in original["analyses"]:
+        parts = set(item["parts"]) - edits.keys()
+        if parts:
+            grouped[item["tag"], item["form"]] = parts
+    for n, key in edits.items():
+        grouped.setdefault(key, set()).add(n)
+    analyses = [{"tag": tag, "form": form, "parts": sorted(parts)} for (tag, form), parts in grouped.items()]
+    pos = {**original, "analyses": analyses, "unresolved": sorted(set(original["unresolved"]) - edits.keys())}
+    validate(row["entry"], pos)
+    return {**row, "pos": pos, "model_pos": original}
 
 
 def project_units(entry, seg):
@@ -128,14 +163,11 @@ def screen(row):
     result, flags = [], list(row["checks"])
     if seg := row.get("segmentation"):
         row = {**row, "segmentation": project_units(row["entry"], seg)}
-    notes = usage_notes().get(row["id"], {})
+    notes = notes_for(row)
     pending_uses = list(row.get("pending_uses", []))
     for item in pending_uses:
         flags.append({"kind": "reviewed_analysis", "part": item["part"], "reason": item["reason"]})
-    for n, note in notes.items():
-        if (n not in row["entry"]["parts"] or any(
-                note[k] != row["entry"][k] for k in ("traditional", "simplified", "pinyin"))):
-            raise ValueError("Usage note no longer matches its entry")
+    for n in notes:
         flags.append({"kind": "editorial_note", "part": int(n)})
     for index, item in enumerate(row["generated"]):
         if str(item["part"]) in notes:

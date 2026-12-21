@@ -257,7 +257,9 @@ def export(out, records, evidence, result):
             out / "review.jsonl").open("x", encoding="utf-8") as review:
         for row in join(records, evidence):
             count_fields(fields, row)
-            if row["pos"]["analyses"]:
+            if "model_pos" in row:
+                sources["editorial"] += 1
+            elif row["pos"]["analyses"]:
                 sources["direct"] += 1
             elif suggestion := row.get("reference_pos"):
                 sources[suggestion["basis"]] += 1
