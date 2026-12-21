@@ -76,7 +76,7 @@ def disjoint(words, seen, family):
     return [w for w in words if family("".join(w)) not in seen]
 
 
-def seed(path, phrases, groups):
+def seed(path, phrases, groups, *, unigram=False):
     surfaces = set()
     longest = max(map(len, groups))
     for row in phrases:
@@ -91,9 +91,13 @@ def seed(path, phrases, groups):
     shutil.copyfile(ROOT / "char.def", path / "char.def")
     (path / "dicrc").write_text("cost-factor = 700\nbos-feature = BOS/EOS\neval-size = 1\n"
                                 "unk-eval-size = 1\nconfig-charset = utf8\n", encoding="utf-8")
-    (path / "feature.def").write_text("BIGRAM PAIR:%L[0]/%R[0]\n", encoding="utf-8")
-    (path / "rewrite.def").write_text("".join(f"[{name} rewrite]\n* $1\n\n"
-                                               for name in ("unigram", "left", "right")), encoding="utf-8")
+    template = "UNIGRAM W:%F[0]" if unigram else "BIGRAM PAIR:%L[0]/%R[0]"
+    (path / "feature.def").write_text(template + "\n", encoding="utf-8")
+    with (path / "rewrite.def").open("x", encoding="utf-8") as out:
+        for name in ("unigram", "left", "right"):
+            # A unigram model needs just one context, regardless of vocabulary size.
+            label = "F" if unigram and name != "unigram" else "$1"
+            print(f"[{name} rewrite]\n* {label}\n", file=out)
     (path / "matrix.def").write_text("1 1\n0 0 0\n", encoding="utf-8")
     with (ROOT / "unk.def").open(encoding="utf-8") as f, (path / "unk.def").open("x", encoding="utf-8") as g:
         for row in csv.reader(f):
@@ -109,11 +113,11 @@ def seed(path, phrases, groups):
     return {label: group for group, label in identities.items()}
 
 
-def train(path, phrases, groups, cost=1.0):
+def learn(path, phrases, groups, cost, *, unigram=False):
     if not math.isfinite(cost) or cost <= 0:
         raise ValueError("Cost must be positive and finite")
     path.mkdir(parents=True, exist_ok=False)
-    labels = seed(path / "seed", phrases, groups)
+    labels = seed(path / "seed", phrases, groups, unigram=unigram)
     compile_dictionary(path, "seed")
     log = run(path, "train", ["mecab-cost-train", "-p", "1", "-d", "seed", "-c", str(cost),
                               "train.txt", "model"])
@@ -122,6 +126,11 @@ def train(path, phrases, groups, cost=1.0):
     learned = path / "learned"
     learned.mkdir()
     run(path, "generate", ["mecab-dict-gen", "-d", "seed", "-m", "model", "-o", "learned"])
+    return learned, labels
+
+
+def train(path, phrases, groups, cost=1.0):
+    learned, labels = learn(path, phrases, groups, cost)
 
     def context(side):
         data = {}
@@ -290,15 +299,15 @@ def experiment(out, files, checks, dev, cost, factor, additions=()):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
-    learn = actions.add_parser("train", help="estimate boundary corrections with mecab-cost-train")
-    learn.add_argument("out", type=Path)
-    learn.add_argument("--train", type=Path, nargs="+", default=TRAINING)
-    learn.add_argument("--add", type=Path, action="append", default=[],
-                       help="add corrections, replacing earlier labels of the same sentence family")
-    learn.add_argument("--check", type=Path, nargs="+", default=[])
-    learn.add_argument("--gsd-dev", type=Path)
-    learn.add_argument("--cost", type=float, default=5.0)
-    learn.add_argument("--factor", type=float, default=1.5)
+    fit = actions.add_parser("train", help="estimate boundary corrections with mecab-cost-train")
+    fit.add_argument("out", type=Path)
+    fit.add_argument("--train", type=Path, nargs="+", default=TRAINING)
+    fit.add_argument("--add", type=Path, action="append", default=[],
+                     help="add corrections, replacing earlier labels of the same sentence family")
+    fit.add_argument("--check", type=Path, nargs="+", default=[])
+    fit.add_argument("--gsd-dev", type=Path)
+    fit.add_argument("--cost", type=float, default=5.0)
+    fit.add_argument("--factor", type=float, default=1.5)
     apply = actions.add_parser("apply", help="add a trained model to a POS dictionary")
     apply.add_argument("model", type=Path)
     apply.add_argument("base", type=Path, help="a compiled POS directory with CSV, defs and no pair adjustments")

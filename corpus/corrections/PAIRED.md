@@ -91,3 +91,64 @@ python3 -m corpus.tags work/full/combined \
 UPOS と一致すれば正解。未付与 `*` と未知語 `UNK` は不正解に含める。
 分割 F1 と品詞込みの F1 は語数で集計する。句読点だけで改善した量が分かるよう、
 正解が PUNCT 以外の語の区間再現率・品詞込み再現率も別に示す。
+
+## 二字語の学習と、語の組の再学習
+
+短単位を優先しても、長い見出しの一部分とその隣の字が結合する場合がある。
+「島上工事」が「島／上工／事」になる例を受け、[MeCab の学習機能](https://taku910.github.io/mecab/learn.html)
+で語ごとの調整値も推定した。[学習スクリプト](../unigram.py)は次の資料を用いる。
+
+| 出所 | 入力文・例 | 既知の漢字語が連続する区間 |
+|---|---:|---:|
+| 分割の修正例 | 488 | 488 |
+| Qwen4 が注釈し、検査を通過した文 | 1,049 | 1,173 |
+| GSD 学習用、繁体字側のみ | 3,997 | 14,936 |
+
+未知語・数字列・句読点などをまたいで断片をつなげない。出所をまたいで同じ文を
+二重に数えず、GSD から抽出した110組も語単独の学習では再度加えない。
+一意に対応する繁簡は同じ素性にする。単語コストの学習には表記の UNIGRAM のみを
+使い、品詞と語の組の学習とは分ける。
+
+GSD の境界には「研究／生」「聯合／國」「美／元」など、この辞書で一語としたい例もある。
+[中国語 UD の資料](https://universaldependencies.org/zh/tokenization.html)にも
+接辞の扱いに差がある旨の説明がある。そこで単語の学習値は結合を抑える向きにだけ使い、
+対象を二字の漢字語に絞った。固定表現や、修正例・Qwen4 の文で一語として
+採用した表記は除外する。C は1、倍率は0.6。開発用の例で条件を比較した。
+[学習結果](splits.json)は3,013表記・3,071行に適用する。同じ表記の全候補に同じ差を
+与え、単語コストの変更だけで異読の順序が変わるのを避ける。
+
+二字語の学習だけでは「中／医」「路／口」といった誤分割も増えた。
+[124例](lexemes.txt)を追加して語の組を計598例で再学習した。
+[得られた接続コスト](lexical.tsv)は非ゼロ4,294組。
+次の例は学習と調整に使った種類の文で、独立した評価に含めない。
+
+```text
+開始構築島上工事    → 開始 構築 島 上 工事
+学校里共有十五个班  → 学校 里 共 有 十 五 个 班
+这块土地由两人共有  → 这 块 土地 由 两 人 共有
+中國人民銀行        → 中國 人民 銀行
+```
+
+### 再現方法
+
+上で抽出した `gsd-pairs.txt` と[選別済みの文](../SCALE.md#再現)を使う。
+単語の学習には `corpus.unigram train`、語の組の学習には `corpus.correct train` を使う。
+既存の学習値を使う場合は最後の `apply` だけでよい。
+
+```sh
+src=work/sources
+corr=corpus/corrections
+python3 -m corpus.unigram train "$src/zh_gsd-ud-train.conllu" \
+  work/screen-1200/annotations.jsonl work/word-model
+cmp work/word-model/splits.json "$corr/splits.json"
+python3 -m corpus.correct train work/word-pairs --add "$corr/short-train.txt" \
+  --add work/protected/gsd-pairs.txt --add "$corr/short-contrast.txt" \
+  --add "$corr/lexemes.txt" --check "$corr/dev.txt" "$corr/short-dev.txt" \
+  --gsd-dev "$src/zh_gsd-ud-dev.conllu"
+cmp work/word-pairs/model.tsv "$corr/lexical.tsv"
+python3 -m corpus.unigram apply "$corr/splits.json" work/prior.csv
+```
+
+`work/prior.csv` は品詞学習前の中間ファイルで、左右の接続 ID は未設定。
+`corpus.calibrate` に `--base-csv work/prior.csv` を指定し、品詞学習の後で一度だけ
+`corpus.correct apply` で `lexical.tsv` を反映する。
