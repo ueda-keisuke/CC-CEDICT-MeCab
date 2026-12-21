@@ -1,0 +1,70 @@
+sentence	pinyin	tag	previous	next
+請抄兩[行]詩。	hang2	NOUN.CLF.NOM	兩/NUM	-
+每页印八[行]。	hang2	NOUN.CLF.NOM	八/NUM	-
+纸上只剩一[行]字。	hang2	NOUN.CLF.NOM	一/NUM	-
+这办法真[行]！	xing2	ADJ.QUAL	真/ADV	-
+今天去也[行]吧？	xing2	ADJ.QUAL	也/ADV	吧/PART
+她慢慢[地]合上書。	de5	PART.STRUCT.ADV	慢慢/ADV	合上/VERB
+请清楚[地]说明理由。	de5	PART.STRUCT.ADV	清楚/ADJ	说明/VERB
+他认真[地]听讲。	de5	PART.STRUCT.ADV	认真/ADJ	听讲/VERB
+孩子们高兴[地]唱歌。	de5	PART.STRUCT.ADV	高兴/ADJ	唱歌/VERB
+這塊[地]很貴。	di4	NOUN.COMMON	塊/CLF	很/ADV
+他们买了几亩[地]。	di4	NOUN.COMMON	亩/CLF	-
+我们[得]赶快出发。	dei3	AUX.MODAL	我们/PRON	赶快/ADV
+他[得]亲自去一趟。	dei3	AUX.MODAL	他/PRON	亲自/ADV
+我[得]马上回家。	dei3	AUX.MODAL	我/PRON	马上/ADV
+你们[得]交押金。	dei3	AUX.MODAL	你们/PRON	交/VERB
+明天还[得]上班。	dei3	AUX.MODAL	还/ADV	上班/VERB
+他們都[得]參加。	dei3	AUX.MODAL	都/ADV	參加/VERB
+他写[得]非常漂亮。	de5	PART.STRUCT.COMP	写/VERB	非常/ADV
+姐姐游[得]比我快。	de5	PART.STRUCT.COMP	游/VERB	比/ADP
+你說[得]對。	de5	PART.STRUCT.COMP	說/VERB	對/ADJ
+小队共[得]五分。	de2	VERB.MAIN	共/ADV	五/NUM
+那年他[得]了冠军。	de2	VERB.MAIN	-	了/AUX
+這本小說你看[過]嗎？	guo5	AUX.ASPECT.EXP	看/VERB	嗎/PART
+我去[过]广州。	guo5	AUX.ASPECT.EXP	去/VERB	广州/PROPN
+他到[過]法國兩次。	guo5	AUX.ASPECT.EXP	到/VERB	法國/PROPN
+我听[过]这首歌。	guo5	AUX.ASPECT.EXP	听/VERB	这/DET
+他們學[過]西班牙語。	guo5	AUX.ASPECT.EXP	學/VERB	西班牙語/NOUN
+火車剛剛[過]橋。	guo4	VERB.MAIN	剛剛/ADV	橋/NOUN
+我们一起[过]生日吧。	guo4	VERB.MAIN	一起/ADV	生日/NOUN
+今晚有一個[會]要開。	hui4	NOUN.COMMON	個/CLF	-
+他刚开完一个[会]。	hui4	NOUN.COMMON	个/CLF	-
+本周安排了两个[会]。	hui4	NOUN.COMMON	个/CLF	-
+她[會]開車。	hui4	AUX.MODAL	她/PRON	開車/VERB
+我[会]处理这件事。	hui4	AUX.MODAL	我/PRON	处理/VERB
+明早可能[会]下雨。	hui4	AUX.MODAL	可能/ADV	下雨/VERB
+請[把]車停在這裡。	ba3	ADP.DISPOSAL	請/VERB	車/NOUN
+我[把]錢還給他了。	ba3	ADP.DISPOSAL	我/PRON	錢/NOUN
+她[把]门打开了。	ba3	ADP.DISPOSAL	她/PRON	门/NOUN
+屋里有两[把]椅子。	ba3	NOUN.CLF.NOM	两/NUM	椅子/NOUN
+我少了一[把]鑰匙。	ba3	NOUN.CLF.NOM	一/NUM	鑰匙/NOUN
+蛋糕[被]妹妹吃光了。	bei4	ADP.PASS	-	妹妹/NOUN
+方案[被]他否決了。	bei4	ADP.PASS	-	他/PRON
+合同[被]公司取消了。	bei4	ADP.PASS	-	公司/NOUN
+新书[被]王明借走了。	bei4	ADP.PASS	-	王明/PROPN
+舊樓已經[被]拆除了。	bei4	AUX.PASS	-	拆除/VERB
+提议[被]拒绝了。	bei4	AUX.PASS	-	拒绝/VERB
+他正在[研究]材料的性质。	yan2 jiu1	VERB.MAIN	正在/ADV	材料/NOUN
+他在[研究]昆蟲的習性。	yan2 jiu1	VERB.MAIN	在/ADV	昆蟲/NOUN
+她專門[研究]古代文學。	yan2 jiu1	VERB.MAIN	專門/ADV	-
+这项[研究]发表了。	yan2 jiu1	NOUN.COMMON	项/CLF	-
+他參與了新的[研究]。	yan2 jiu1	NOUN.COMMON	的/PART	-
+他已經有了自己的[打算]。	da3 suan4	NOUN.COMMON	的/PART	-
+他未来的[打算]很明确。	da3 suan4	NOUN.COMMON	的/PART	-
+你有什麼[打算]？	da3 suan4	NOUN.COMMON	什麼/DET	-
+这只是个初步[打算]。	da3 suan4	NOUN.COMMON	初步/ADJ	-
+我們得有長遠[打算]。	da3 suan4	NOUN.COMMON	長遠/ADJ	-
+我[打算]周末回国。	da3 suan4	VERB.MAIN	我/PRON	-
+他們[打算]租一輛車。	da3 suan4	VERB.MAIN	他們/PRON	租/VERB
+他刚[发]了一份通知。	fa1	VERB.MAIN	刚/ADV	了/AUX
+请[发]一份邮件给我。	fa1	VERB.MAIN	请/VERB	一/NUM
+理发师剪掉了他的一缕[发]。	fa4	NOUN.COMMON	缕/CLF	-
+我们在院子里[种]白菜。	zhong4	VERB.MAIN	里/NOUN	白菜/NOUN
+他喜欢[种]蔬菜。	zhong4	VERB.MAIN	喜欢/VERB	蔬菜/NOUN
+他们养了六[种]鱼。	zhong3	NOUN.CLF.NOM	六/NUM	-
+我买了两[种]茶。	zhong3	NOUN.CLF.NOM	两/NUM	-
+他拿来一[只]杯子。	zhi1	NOUN.CLF.NOM	一/NUM	-
+树上有三[只]鸟。	zhi1	NOUN.CLF.NOM	三/NUM	-
+我[只]带了手机。	zhi3	ADV.GENERAL	我/PRON	带/VERB
+她[只]买了一张票。	zhi3	ADV.GENERAL	她/PRON	买/VERB

@@ -160,6 +160,20 @@ def weighted(pairs, factor):
 
 def project(base, out, pairs):
     """Combine word-pair states with existing POS states, never dropping a reading."""
+    previous = {w: x for x, _ in pairs for w in x}
+    following = {w: y for _, y in pairs for w in y}
+
+    def context(row):
+        return following.get(row[0]), previous.get(row[0]), 0
+
+    def transition(r, prev, l, nxt):
+        return pairs.get((prev, nxt), 0)
+
+    return extend(base, out, context, transition)
+
+
+def extend(base, out, context, transition):
+    """Refine MeCab states while retaining each input ID's transitions and unknown rows."""
     out.mkdir(parents=True, exist_ok=False)
     for name in ("dicrc", "char.def", "unk.def", "pos-id.def"):
         if (base / name).is_file():
@@ -179,19 +193,19 @@ def project(base, out, pairs):
         raise ValueError("Incomplete original matrix")
     right = {(i, None): i for i in range(nr)}
     left = {(i, None): i for i in range(nl)}
-    previous = {w: x for x, _ in pairs for w in x}
-    following = {w: y for _, y in pairs for w in y}
     changed = total = 0
     with (base / "cedict.csv").open(encoding="utf-8", newline="") as data, (
             out / "cedict.csv").open("x", encoding="utf-8", newline="") as dest:
         writer = csv.writer(dest, lineterminator="\n")
         for row in csv.reader(data):
-            word = row[0]
             old = (int(row[1]), int(row[2]))
             if not (0 <= old[0] < nl and 0 <= old[1] < nr):
                 raise ValueError("Unknown context ID in input dictionary")
-            new = (left.setdefault((old[0], following.get(word)), len(left)),
-                   right.setdefault((old[1], previous.get(word)), len(right)))
+            before, after, delta = context(row)
+            new = (left.setdefault((old[0], before), len(left)),
+                   right.setdefault((old[1], after), len(right)))
+            if delta:
+                row[3] = scaled(int(row[3]) + delta)
             row[1:3] = new
             changed += new != old
             total += 1
@@ -202,7 +216,7 @@ def project(base, out, pairs):
         print(len(right), len(left), file=matrix)
         for (r, prev), i in right.items():
             for (l, nxt), j in left.items():
-                value = original[r, l] + pairs.get((prev, nxt), 0)
+                value = original[r, l] + transition(r, prev, l, nxt)
                 print(i, j, scaled(value), file=matrix)
     compile_dictionary(out.parent, out.name)
     return {"matrix": [len(right), len(left)], "total": total, "rows_with_pair_context": changed}

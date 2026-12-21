@@ -17,6 +17,7 @@ from .correct import DATA, changes, load
 from .heldout import oov
 from .parallel import paired_interval
 from .polyphones import examples, hashes, predict, score, spelling_scores
+from .preferences import cue_rows
 from .prepare import entries, script_tools, sha256, ud
 from .tags import measure, predict as predict_tags, tag_options
 from .teacher import contrasts, read_rows
@@ -120,6 +121,7 @@ def partition(directory, split, teachers, protected, views, cpp):
     for p in [*DATA.glob("*.txt"), HERE / "short.txt", protected]:
         used.update(family("".join(words)) for words in load(p))
     used.update(family(r["text"]) for r in contrasts())
+    used.update(family(text) for text, *_ in cue_rows())
     used.update(family(line.split("\t")[4]) for line in
                 (HERE / "frames.tsv").read_text(encoding="utf-8").splitlines()[1:])
     for part in (("train", "dev") if split == "test" else ("train",)):

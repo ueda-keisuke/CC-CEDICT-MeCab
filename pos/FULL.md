@@ -175,7 +175,7 @@ train=work/revised/annotations.jsonl
 python3 -m corpus.unigram apply "$corr/splits.json" work/prior.csv
 python3 -m corpus.calibrate "$src" "$train" "$ans" work/study --scope all \
   --base-csv work/prior.csv --balance-punctuation --punctuation-train "$t" "$s" \
-  --aligned --cpp-single
+  --aligned --cpp-single --disambiguate
 python3 -m corpus.correct apply "$corr/lexical.tsv" work/study/selected work/combined
 python3 -m corpus.units work/combined "$ans" "$t" "$s" work/units
 python3 -m corpus.bundle work/units/dictionary "$train" "$ans" work/qwen4.zip \
@@ -188,6 +188,8 @@ python3 -m corpus.bundle work/units/dictionary "$train" "$ans" work/qwen4.zip \
   両表記と大分類で候補が一通りに決まる連続区間も使う。対応が不明な語はまたがない。
   [読みの頻度](../corpus/POLYPHONES.md#一字の単語に使う学習用の読みを選ぶ)は
   CPP の訓練用から一字の単語になった対象位置を選ぶ。
+  [周囲の品詞を使った読みの選択](../corpus/POLYPHONES.md#前後の品詞も使って同じ表記の候補を選ぶ)
+  には CPP と GSD の訓練用、追加の文脈例を使う。
 - [開発用データによる選択](../corpus/calibrate.py)の後、
   [語の組と短単位の学習値](../corpus/corrections/PAIRED.md)を順番に加える。
   学習後の接続 ID は辞書全体で決まる。別の版の CSV と行列を混ぜて使わない。

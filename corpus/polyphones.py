@@ -59,37 +59,49 @@ def build(directory, out):
     return result
 
 
-def extract(text, i, analysis):
-    """Map the marked code point to a syllable, preserving offsets across spaces."""
+def nodes(text, analysis):
+    """Align decoded surfaces to input character offsets, preserving spaces."""
     start = 0
-    selected = None
-    lengths = []
     for line in analysis.splitlines():
-        surface, features = line.split("\t", 1)
+        surface, fields = line.split("\t", 1)
         while start < len(text) and text[start].isspace() and not text.startswith(surface, start):
             start += 1
         if not surface or not text.startswith(surface, start):
             raise ValueError("Surface changed during CPP evaluation")
         end = start + len(surface)
+        yield start, end, fields
+        start = end
+    if text[start:].strip():
+        raise ValueError("Truncated CPP analysis")
+
+
+def extract(text, i, analysis):
+    """Map the marked code point to a syllable, preserving offsets across spaces."""
+    selected = None
+    lengths = []
+    for start, end, fields in nodes(text, analysis):
         lengths.append((start, end))
         if start <= i < end:
-            syllables = features.split(",", 5)[4].casefold().split()
-            reading = syllables[i-start] if len(syllables) == len(surface) else None
-            selected = (reading, len(surface))
-        start = end
-    if selected is None or text[start:].strip():
-        raise ValueError("Truncated analysis or missing target")
+            syllables = fields.split(",", 5)[4].casefold().split()
+            reading = syllables[i-start] if len(syllables) == end - start else None
+            selected = (reading, end - start)
+    if selected is None:
+        raise ValueError("Missing CPP target")
     return selected, lengths
 
 
-def predict(dictionary, rows):
+def blocks(dictionary, rows):
     raw = subprocess.run(["mecab", "-r", os.devnull, "-d", str(dictionary), "-Ocedict"],
                          input="".join(row[0] + "\n" for row in rows),
                          encoding="utf-8", capture_output=True, check=True).stdout
     analyses = raw.split("EOS\n")
     if analyses.pop() or len(analyses) != len(rows):
         raise ValueError("Incorrect number of CPP analyses")
-    return [extract(text, i, block) for (text, i, _), block in zip(rows, analyses, strict=True)]
+    return analyses
+
+
+def predict(dictionary, rows):
+    return [extract(text, i, block) for (text, i, _), block in zip(rows, blocks(dictionary, rows), strict=True)]
 
 
 def standalone(dictionary, rows, *, batch=2048):
