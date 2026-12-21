@@ -1,0 +1,15 @@
+{
+  "input_sha256": "0c9f7c4de9d405b5931e8f5d019ddebae422a04cab6f07f43bc4a4bdc3f63e7a",
+  "patch_sha256": "31259909ed9e4bfdc6dfaf7beea7838f5594850725fad8f3ef324f8d46a70c47",
+  "annotations_sha256": "61592726d34f9c212bfa34746b9becd3096954c49b06d76cf06d676407be9d5c",
+  "sentences": 1049,
+  "tokens_before": 7914,
+  "tokens_after": 7887,
+  "reading": 80,
+  "pair": 47,
+  "tag": 92,
+  "form": 80,
+  "edits": 309,
+  "joined": 25,
+  "changed_sentences": 258
+}

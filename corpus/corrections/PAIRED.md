@@ -92,6 +92,32 @@ UPOS と一致すれば正解。未付与 `*` と未知語 `UNK` は不正解に
 分割 F1 と品詞込みの F1 は語数で集計する。句読点だけで改善した量が分かるよう、
 正解が PUNCT 以外の語の区間再現率・品詞込み再現率も別に示す。
 
+## 文ごとに教師ラベルを見直す
+
+先に Qwen4 が [Tatoeba](https://tatoeba.org/en/downloads) の原文を解析し、
+検査を通った1,049文から見出しごとのヒントを作った。その後、語ごとの回答と
+文ごとのラベルの違い、同じ字に複数の読み・字形がある箇所を点検した。
+兼類や、文脈で補語や方位詞になる用例はそのまま残せるよう、
+[修正表](labels.tsv)に対象の文 ID と開始位置を明記した。文脈を確認して作った
+機械による修正であり、話者による全件の校閲は経ていない。
+
+- 「得」は結果や程度を導く助詞なら `de5`、義務なら `dei3`、取得なら `de2`。
+  [教育部《重編國語辭典修訂本》](https://dict.revised.moe.edu.tw/dictView.jsp?ID=1928&la=0&powerMode=0)
+  と原本を参照。「得救」「值得」「贏得」などは文中で一語に戻した。
+- [北京語言大学の離合詞の説明](https://manage.eblcu.cn/specls/cls/401053/course/1/1/sid003.htm)
+  に沿い、「睡覺」は `SEP`、「看見」は `WORD` とした。どちらも連続していれば一語。
+- 「看」「嗎」「跑」では文脈に合う読みへ、「㝡／最」「傢／家」などでは
+  その文に合う繁簡の組へ修正した。元の異読や異体字も引き続き辞書に残る。
+
+[処理](../revise.py)は学習用のコピーだけを作る。原本と同じ繁簡・読みの組が
+実在し、元のラベル・開始位置・連結後の文字列が一致することを検査する。
+原文や個人名は修正表に入れない。文の出典と帰属はローカルの出力に引き継ぐ。
+Qwen4 への送信履歴を再検証するときは、修正前のヒントを使う。
+
+[変更記録](../results/revisions.json)は258文、309箇所。25箇所で語をまとめ、
+総語数は句読点込みで7,914から7,887に変わった。残りは読み80、繁簡の組47、
+品詞92、形態80で、同じ箇所で複数の変更をした場合を含む。
+
 ## 二字語の学習と、語の組の再学習
 
 短単位を優先しても、長い見出しの一部分とその隣の字が結合する場合がある。
@@ -114,7 +140,7 @@ GSD の境界には「研究／生」「聯合／國」「美／元」など、�
 接辞の扱いに差がある旨の説明がある。そこで単語の学習値は結合を抑える向きにだけ使い、
 対象を二字の漢字語に絞った。固定表現や、修正例・Qwen4 の文で一語として
 採用した表記は除外する。C は1、倍率は0.6。開発用の例で条件を比較した。
-[学習結果](splits.json)は3,013表記・3,071行に適用する。同じ表記の全候補に同じ差を
+[修正後の学習結果](splits.json)は3,005表記・3,063行に適用する。同じ表記の全候補に同じ差を
 与え、単語コストの変更だけで異読の順序が変わるのを避ける。
 
 二字語の学習だけでは「中／医」「路／口」といった誤分割も増えた。
@@ -138,8 +164,10 @@ GSD の境界には「研究／生」「聯合／國」「美／元」など、�
 ```sh
 src=work/sources
 corr=corpus/corrections
+python3 -m corpus.revise work/screen-1200/annotations.jsonl work/revised
+cmp work/revised/report.json corpus/results/revisions.json
 python3 -m corpus.unigram train "$src/zh_gsd-ud-train.conllu" \
-  work/screen-1200/annotations.jsonl work/word-model
+  work/revised/annotations.jsonl work/word-model
 cmp work/word-model/splits.json "$corr/splits.json"
 python3 -m corpus.correct train work/word-pairs --add "$corr/short-train.txt" \
   --add work/protected/gsd-pairs.txt --add "$corr/short-contrast.txt" \

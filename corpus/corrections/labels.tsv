@@ -1,0 +1,150 @@
+locations	before	after
+tatoeba:14061552@6	㕥|以|yi3|ADP.PREP	以|以|yi3|ADP.PREP
+tatoeba:838343@11	㕥|以|yi3|PART.STRUCT.ADV	以|以|yi3|PART.STRUCT.ADV
+tatoeba:1477268@5 tatoeba:1477268@14	㝡|最|zui4|ADV.DEGREE	最|最|zui4|ADV.DEGREE
+tatoeba:11031490@6	㡌|帽|mao4|NOUN.COMMON	帽|帽|mao4|NOUN.COMMON
+tatoeba:604486@4	㧱|拿|na2|VERB.MAIN	拿|拿|na2|VERB.MAIN
+tatoeba:1394889@5	㴱|深|shen1|ADJ.ATTR	深|深|shen1|ADJ.ATTR
+tatoeba:7772050@4	一個人|一个人|yi1 ge4 ren2|VERB.MAIN/SEP	一個人|一个人|yi1 ge4 ren2|ADV.GENERAL
+tatoeba:5551145@7	不了|不了|bu4 liao3|VERB.MAIN/SEP	不了|不了|bu4 liao3|VERB.RESULT
+tatoeba:13958052@1	不是|不是|bu4 shi4|VERB.MAIN	不是|不是|bu4 shi4|ADV.NEG
+tatoeba:8588312@2 tatoeba:1704359@4	不是|不是|bu4 shi4|VERB.MAIN	不是|不是|bu4 shi4|AUX.COP
+tatoeba:5405420@0	不是|不是|bu4 shi5|ADV.NEG	不是|不是|bu4 shi4|ADV.NEG
+tatoeba:5091637@1	不是|不是|bu4 shi5|AUX.COP	不是|不是|bu4 shi4|ADV.NEG
+tatoeba:6119433@7	不是|不是|bu4 shi5|VERB.MAIN	不是|不是|bu4 shi4|AUX.COP
+tatoeba:461264@7	世紀|世纪|shi4 ji4|NOUN.COMMON	世紀|世纪|shi4 ji4|NOUN.TIME
+tatoeba:8388691@4	了|了|liao3|AUX.ASPECT.PERF	了|了|le5|AUX.ASPECT.PERF
+tatoeba:836139@7 tatoeba:5091208@4 tatoeba:13504687@1 tatoeba:830462@16 tatoeba:661540@7 tatoeba:1636262@1	了|了|liao3|PART.FINAL	了|了|le5|PART.FINAL
+tatoeba:9573103@12	于|于|yu2|ADP.PREP	於|于|yu2|ADP.PREP
+tatoeba:846700@1 tatoeba:846700@6	亱|夜|ye4|NOUN.TIME	夜|夜|ye4|NOUN.TIME
+tatoeba:11341477@3 tatoeba:7480209@8 tatoeba:5613641@5 tatoeba:829664@8 tatoeba:13916186@0 tatoeba:735002@0 tatoeba:1316081@1 tatoeba:838343@1 tatoeba:9954763@4 tatoeba:5998478@6 tatoeba:10449292@2 tatoeba:1323306@12 tatoeba:779458@4 tatoeba:4267347@12 tatoeba:848256@0 tatoeba:5092609@2 tatoeba:10642108@0 tatoeba:904045@1 tatoeba:4906193@8	人|人|ren2|NOUN.COMMON	人|人|ren2|NOUN.COMMON.HUMAN
+tatoeba:2121550@2 tatoeba:2121550@14	企業|企业|qi3 ye4|NOUN.COMMON	企業|企业|qi3 ye4|NOUN.COMMON.ORG
+tatoeba:10002030@10	休息|休息|xiu1 xi5|VERB.MAIN/SEP	休息|休息|xiu1 xi5|VERB.MAIN
+tatoeba:13656792@3	值|值|zhi2|VERB.MAIN + 得|得|de2|VERB.MAIN	值得|值得|zhi2 de5|VERB.MAIN
+tatoeba:382438@12	傢|家|jia1|NOUN.COMMON	家|家|jia1|NOUN.COMMON
+tatoeba:400241@9	兒|儿|er2|PART.OTHER	兒|儿|r5|X.AFFIX/SUFFIX
+tatoeba:346834@11	公司|公司|gong1 si1|NOUN.COMMON	公司|公司|gong1 si1|NOUN.COMMON.ORG
+tatoeba:344417@5	出|出|chu1|VERB.MAIN + 生|生|sheng1|VERB.MAIN	出生|出生|chu1 sheng1|VERB.MAIN
+tatoeba:350699@7 tatoeba:862705@3 tatoeba:1670053@1	出去|出去|chu1 qu4|VERB.MAIN/SEP	出去|出去|chu1 qu4|VERB.MAIN
+tatoeba:775426@1	分清|分清|fen1 qing1|VERB.MAIN/SEP	分清|分清|fen1 qing1|VERB.MAIN
+tatoeba:13732018@4	加班|加班|jia1 ban1|VERB.MAIN	加班|加班|jia1 ban1|VERB.MAIN/SEP
+tatoeba:1531436@5	勝出|胜出|sheng4 chu1|VERB.MAIN/SEP	勝出|胜出|sheng4 chu1|VERB.MAIN
+tatoeba:1030352@5	博物館|博物馆|bo2 wu4 guan3|NOUN.COMMON	博物館|博物馆|bo2 wu4 guan3|NOUN.COMMON.ORG
+tatoeba:459354@3	厀|膝|xi1|NOUN.COMMON	膝|膝|xi1|NOUN.COMMON
+tatoeba:851502@3	受夠|受够|shou4 gou4|VERB.MAIN/SEP	受夠|受够|shou4 gou4|VERB.MAIN
+tatoeba:1335313@0	只|只|zhi3|SCONJ.SUB + 要|要|yao4|SCONJ.SUB	只要|只要|zhi3 yao4|SCONJ.SUB
+tatoeba:10526738@1	台|台|tai1|NOUN.CLF.NOM	臺|台|tai2|NOUN.CLF.NOM
+tatoeba:8591265@1	台|台|tai2|NOUN.CLF.NOM	臺|台|tai2|NOUN.CLF.NOM
+tatoeba:6568289@13	吃|吃|chi1|X.MORPH/BOUND + 驚|惊|jing1|X.MORPH/BOUND	吃驚|吃惊|chi1 jing1|VERB.MAIN/SEP
+tatoeba:346834@5	后|后|hou4|NOUN.TIME	後|后|hou4|NOUN.TIME
+tatoeba:7841403@2	咊|和|he2|CCONJ.COORD	和|和|he2|CCONJ.COORD
+tatoeba:3700290@7 tatoeba:5097673@6 tatoeba:8589272@11 tatoeba:10073021@6 tatoeba:10733587@5 tatoeba:844695@7 tatoeba:8933577@5 tatoeba:13523738@10	嗎|吗|ma2|PART.FINAL	嗎|吗|ma5|PART.FINAL
+tatoeba:1020705@5	回來|回来|hui2 lai5|VERB.MAIN/SEP	回來|回来|hui2 lai5|VERB.MAIN
+tatoeba:12969539@4 tatoeba:6070915@1	多少|多少|duo1 shao3|DET.QUANT	多少|多少|duo1 shao5|DET.QUANT
+tatoeba:795212@0 tatoeba:804832@7	大學|大学|da4 xue2|NOUN.COMMON	大學|大学|da4 xue2|NOUN.COMMON.ORG
+tatoeba:13858610@2	失蹤|失踪|shi1 zong1|VERB.MAIN/SEP	失蹤|失踪|shi1 zong1|VERB.MAIN
+tatoeba:1946798@2	女兒|女儿|nu:3 er2|NOUN.COMMON	女兒|女儿|nu:3 er2|NOUN.COMMON.HUMAN
+tatoeba:181028@3 tatoeba:1704359@9 tatoeba:7056740@0	孩子|孩子|hai2 zi5|NOUN.COMMON	孩子|孩子|hai2 zi5|NOUN.COMMON.HUMAN
+tatoeba:1178258@2 tatoeba:679405@5 tatoeba:345930@5 tatoeba:10986101@2 tatoeba:611931@13 tatoeba:13513759@5 tatoeba:6119433@3 tatoeba:6014634@0	學校|学校|xue2 xiao4|NOUN.COMMON	學校|学校|xue2 xiao4|NOUN.COMMON.ORG
+tatoeba:332750@6	小偷|小偷|xiao3 tou1|NOUN.COMMON	小偷|小偷|xiao3 tou1|NOUN.COMMON.HUMAN
+tatoeba:382438@3	嵗|岁|sui4|NOUN.CLF.UNIT	歲|岁|sui4|NOUN.CLF.UNIT
+tatoeba:9007549@5 tatoeba:604486@2	幇|帮|bang1|VERB.MAIN	幫|帮|bang1|VERB.MAIN
+tatoeba:410570@17	弄丟|弄丢|nong4 diu1|VERB.MAIN/SEP	弄丟|弄丢|nong4 diu1|VERB.MAIN
+tatoeba:13575716@5	得|得|de2|AUX.MODAL + 捄|救|jiu4|VERB.MAIN	得救|得救|de2 jiu4|VERB.MAIN
+tatoeba:931064@5 tatoeba:1316081@10 tatoeba:5551175@4 tatoeba:833114@4 tatoeba:389447@6 tatoeba:846452@4	得|得|de2|PART.STRUCT.COMP	得|得|de5|PART.STRUCT.COMP
+tatoeba:13504687@5	得|得|de2|VERB.MAIN + 分|分|fen1|NOUN.COMMON	得分|得分|de2 fen1|VERB.MAIN
+tatoeba:4267331@3	得|得|de2|VERB.RESULT	得|得|de5|PART.STRUCT.COMP
+tatoeba:13877988@1	從|从|cong2|ADP.PREP + 事|事|shi4|VERB.MAIN	從事|从事|cong2 shi4|VERB.MAIN
+tatoeba:10335131@9	怎麼辦|怎么办|zen3 me5 ban4|VERB.MAIN/SEP	怎麼辦|怎么办|zen3 me5 ban4|X.FIXED/PHRASE
+tatoeba:2896970@4	想到|想到|xiang3 dao4|VERB.MAIN/SEP	想到|想到|xiang3 dao4|VERB.MAIN
+tatoeba:346468@3	惷|蠢|chun3|ADJ.QUAL	蠢|蠢|chun3|ADJ.QUAL
+tatoeba:918548@6	感|感|gan3|X.MORPH/BOUND + 興趣|兴趣|xing4 qu4|NOUN.COMMON	感興趣|感兴趣|gan3 xing4 qu4|VERB.MAIN
+tatoeba:771079@2 tatoeba:2031286@5 tatoeba:408477@7	打|打|da2|VERB.MAIN	打|打|da3|VERB.MAIN
+tatoeba:13880523@7 tatoeba:10209275@1	打開|打开|da3 kai1|VERB.MAIN/SEP	打開|打开|da3 kai1|VERB.MAIN
+tatoeba:10492420@2	找到|找到|zhao3 dao4|VERB.MAIN/SEP	找到|找到|zhao3 dao4|VERB.MAIN
+tatoeba:10457903@0 tatoeba:1960274@0	把|把|ba4|ADP.DISPOSAL	把|把|ba3|ADP.DISPOSAL
+tatoeba:796968@7 tatoeba:9987088@1	把|把|ba4|NOUN.CLF.NOM	把|把|ba3|NOUN.CLF.NOM
+tatoeba:777688@0	抓住|抓住|zhua1 zhu4|VERB.MAIN/SEP	抓住|抓住|zhua1 zhu4|VERB.MAIN
+tatoeba:3779054@4	控制|控制|kong4 zhi4|VERB.MAIN/SEP	控制|控制|kong4 zhi4|NOUN.COMMON
+tatoeba:1408020@9	搞混|搞混|gao3 hun4|VERB.MAIN/SEP	搞混|搞混|gao3 hun4|VERB.MAIN
+tatoeba:1515376@5	改天|改天|gai3 tian1|VERB.MAIN/SEP	改天|改天|gai3 tian1|ADV.TIME
+tatoeba:1408089@2 tatoeba:918548@4	故事|故事|gu4 shi4|NOUN.COMMON	故事|故事|gu4 shi5|NOUN.COMMON
+tatoeba:13852522@5	日子|日子|ri4 zi5|NOUN.COMMON	日子|日子|ri4 zi5|NOUN.TIME
+tatoeba:881747@6	時|时|shi2|NOUN.TIME + 候|候|hou4|X.MORPH/BOUND	時候|时候|shi2 hou5|NOUN.TIME
+tatoeba:5551145@1 tatoeba:2383166@8	時候|时候|shi2 hou5|NOUN.COMMON	時候|时候|shi2 hou5|NOUN.TIME
+tatoeba:8777603@0	暴|暴|pu4|ADJ.ATTR + 風|风|feng1|NOUN.COMMON + 雨|雨|yu3|NOUN.COMMON	暴風雨|暴风雨|bao4 feng1 yu3|NOUN.COMMON
+tatoeba:5551175@5	更|更|geng1|ADV.DEGREE	更|更|geng4|ADV.DEGREE
+tatoeba:711631@1	最|最|zui4|ADV.DEGREE + 后|后|hou4|ADJ.ORD	最後|最后|zui4 hou4|ADJ.ORD
+tatoeba:8936667@5	最|最|zui4|ADV.DEGREE + 後|后|hou4|ADJ.ORD	最後|最后|zui4 hou4|ADJ.ORD
+tatoeba:1776696@2	最|最|zui4|ADV.DEGREE + 後|后|hou4|ADJ.QUAL	最後|最后|zui4 hou4|ADJ.ORD
+tatoeba:11321720@11	有|有|you3|AUX.PASS	有|有|you3|VERB.MAIN
+tatoeba:13993460@10 tatoeba:9955919@6 tatoeba:6065394@8 tatoeba:8857222@3 tatoeba:397121@8	朋友|朋友|peng2 you5|NOUN.COMMON	朋友|朋友|peng2 you5|NOUN.COMMON.HUMAN
+tatoeba:1776696@7 tatoeba:8588312@5 tatoeba:4763856@3 tatoeba:421176@4	東西|东西|dong1 xi1|NOUN.COMMON	東西|东西|dong1 xi5|NOUN.COMMON
+tatoeba:1424317@4	染上|染上|ran3 shang4|VERB.MAIN/SEP	染上|染上|ran3 shang4|VERB.MAIN
+tatoeba:10518608@3	桮|杯|bei1|NOUN.CLF.NOM	杯|杯|bei1|NOUN.CLF.NOM
+tatoeba:2037282@4 tatoeba:833114@1 tatoeba:856387@3 tatoeba:1424347@2	比|比|bi1|ADP.PREP	比|比|bi3|ADP.PREP
+tatoeba:13920755@7	求學|求学|qiu2 xue2|VERB.MAIN	求學|求学|qiu2 xue2|VERB.MAIN/SEP
+tatoeba:421176@9	海關|海关|hai3 guan1|NOUN.COMMON	海關|海关|hai3 guan1|NOUN.COMMON.ORG
+tatoeba:2032131@1	游泳|游泳|you2 yong3|VERB.MAIN	游泳|游泳|you2 yong3|VERB.MAIN/SEP
+tatoeba:838343@9	湧泉|涌泉|yong3 quan2|VERB.MAIN/SEP	湧泉|涌泉|yong3 quan2|NOUN.COMMON
+tatoeba:421040@12	溜走|溜走|liu1 zou3|VERB.MAIN/SEP	溜走|溜走|liu1 zou3|VERB.MAIN
+tatoeba:432889@9	滑雪|滑雪|hua2 xue3|VERB.MAIN	滑雪|滑雪|hua2 xue3|VERB.MAIN/SEP
+tatoeba:5856317@0	為|为|wei4|SCONJ.SUB + 了|了|le5|PART.OTHER	為了|为了|wei4 le5|ADP.PREP
+tatoeba:343960@6	爲|为|wei2|VERB.MAIN	為|为|wei2|VERB.MAIN
+tatoeba:5581669@12	爸|爸|ba4|NOUN.COMMON	爸|爸|ba4|NOUN.COMMON.HUMAN
+tatoeba:501720@10 tatoeba:844551@4	生日|生日|sheng1 ri4|NOUN.COMMON	生日|生日|sheng1 ri4|NOUN.TIME
+tatoeba:10752778@4	留下|留下|liu2 xia4|VERB.MAIN/SEP	留下|留下|liu2 xia4|VERB.MAIN
+tatoeba:11075489@5	畢業|毕业|bi4 ye4|VERB.MAIN	畢業|毕业|bi4 ye4|VERB.MAIN/SEP
+tatoeba:796968@4 tatoeba:1924007@5	當成|当成|dang4 cheng2|VERB.MAIN/SEP	當成|当成|dang4 cheng2|VERB.MAIN
+tatoeba:5569382@9 tatoeba:778846@9 tatoeba:13878211@6 tatoeba:9987088@8 tatoeba:1323990@17 tatoeba:422012@7 tatoeba:397160@6 tatoeba:838555@9 tatoeba:410879@16	的|的|de5|PART.STRUCT.COMP	的|的|de5|PART.FINAL
+tatoeba:919865@7	監獄|监狱|jian1 yu4|NOUN.COMMON	監獄|监狱|jian1 yu4|NOUN.COMMON.ORG
+tatoeba:336952@3 tatoeba:881208@7 tatoeba:1721085@6 tatoeba:1441873@3 tatoeba:8739479@1 tatoeba:577483@1 tatoeba:13119393@2 tatoeba:5672781@6 tatoeba:2287978@2 tatoeba:1644386@0 tatoeba:14132059@7 tatoeba:838632@9 tatoeba:13511756@3 tatoeba:10783858@3 tatoeba:5650454@1 tatoeba:10491176@4	看|看|kan1|VERB.MAIN	看|看|kan4|VERB.MAIN
+tatoeba:848317@6	看|看|kan4|VERB.MAIN + 法|法|fa3|NOUN.COMMON	看法|看法|kan4 fa3|NOUN.COMMON
+tatoeba:3063996@0 tatoeba:13881319@1	看上去|看上去|kan4 shang5 qu5|VERB.MAIN/SEP	看上去|看上去|kan4 shang5 qu5|VERB.MAIN
+tatoeba:5541877@5 tatoeba:5382958@1	看到|看到|kan4 dao4|VERB.MAIN/SEP	看到|看到|kan4 dao4|VERB.MAIN
+tatoeba:10280111@1 tatoeba:6151300@5	看見|看见|kan4 jian4|VERB.MAIN/SEP	看見|看见|kan4 jian4|VERB.MAIN
+tatoeba:343960@5	眎|视|shi4|VERB.MAIN	視|视|shi4|VERB.MAIN
+tatoeba:5581651@6 tatoeba:1891733@2 tatoeba:792861@7 tatoeba:7841403@9 tatoeba:9415419@5 tatoeba:9969278@11 tatoeba:3031968@4	着|着|zhe5|AUX.ASPECT.DUR	著|着|zhe5|AUX.ASPECT.DUR
+tatoeba:476594@5	着|着|zhe5|PART.OTHER	著|着|zhe5|PART.OTHER
+tatoeba:8932104@9 tatoeba:14132059@11	睡覺|睡觉|shui4 jiao4|VERB.MAIN	睡覺|睡觉|shui4 jiao4|VERB.MAIN/SEP
+tatoeba:10752778@6	瞭|了|liao4|PART.FINAL	了|了|le5|PART.FINAL
+tatoeba:4739245@1 tatoeba:8570939@1 tatoeba:10326093@4 tatoeba:10524990@0	祇|只|zhi3|ADV.GENERAL	只|只|zhi3|ADV.GENERAL
+tatoeba:408835@17	等等|等等|deng3 deng3|VERB.MAIN/SEP	等等|等等|deng3 deng3|PART.OTHER
+tatoeba:13605089@10	綠|绿|lu4|ADJ.ATTR + 茶|茶|cha2|NOUN.COMMON	綠茶|绿茶|lu:4 cha2|NOUN.COMMON
+tatoeba:464914@4	羣|群|qun2|NOUN.CLF.NOM	群|群|qun2|NOUN.CLF.NOM
+tatoeba:770294@5	聽眾|听众|ting1 zhong4|NOUN.COMMON	聽眾|听众|ting1 zhong4|NOUN.COMMON.HUMAN
+tatoeba:13647111@4	腳|脚|jiao3|NOUN.COMMON + 踏|踏|ta4|VERB.MAIN + 車|车|che1|NOUN.COMMON	腳踏車|脚踏车|jiao3 ta4 che1|NOUN.COMMON
+tatoeba:9970085@2 tatoeba:1416884@2	臉書|脸书|Lian3 shu1|NOUN.COMMON	臉書|脸书|Lian3 shu1|PROPN.NAME.ORG
+tatoeba:9401595@2	與|与|yu2|ADP.PREP	與|与|yu3|ADP.PREP
+tatoeba:13901009@14	與|与|yu2|CCONJ.COORD	與|与|yu3|CCONJ.COORD
+tatoeba:13651272@0	與|与|yu3|SCONJ.SUB + 其|其|qi2|DET.DEM	與其|与其|yu3 qi2|SCONJ.SUB
+tatoeba:3579600@9	舉起|举起|ju3 qi3|VERB.MAIN/SEP	舉起|举起|ju3 qi3|VERB.MAIN
+tatoeba:5672781@7	著|着|zhao2|AUX.ASPECT.DUR	著|着|zhe5|AUX.ASPECT.DUR
+tatoeba:6144698@3 tatoeba:5650454@2	著|着|zhuo2|AUX.ASPECT.DUR	著|着|zhe5|AUX.ASPECT.DUR
+tatoeba:13311084@1	衹|只|zhi3|ADV.GENERAL	只|只|zhi3|ADV.GENERAL
+tatoeba:11341477@1	認錯|认错|ren4 cuo4|VERB.MAIN/SEP	認錯|认错|ren4 cuo4|VERB.MAIN
+tatoeba:1524458@10 tatoeba:3289595@2	説|说|shuo1|VERB.MAIN	說|说|shuo1|VERB.MAIN
+tatoeba:1241270@3 tatoeba:2635790@11	讀|读|dou4|VERB.MAIN	讀|读|du2|VERB.MAIN
+tatoeba:10492420@10	賣掉|卖掉|mai4 diao4|VERB.MAIN/SEP	賣掉|卖掉|mai4 diao4|VERB.MAIN
+tatoeba:13748518@2	贏|赢|ying2|VERB.MAIN + 得|得|de2|VERB.RESULT	贏得|赢得|ying2 de2|VERB.MAIN
+tatoeba:363881@3 tatoeba:13119393@3 tatoeba:403762@11 tatoeba:6016445@7	起來|起来|qi3 lai5|VERB.DIR	起來|起来|qi5 lai5|VERB.DIR
+tatoeba:3031968@3 tatoeba:10276233@2 tatoeba:818163@1	跑|跑|pao2|VERB.MAIN	跑|跑|pao3|VERB.MAIN
+tatoeba:5911649@4	跟著|跟着|gen1 zhe5|VERB.MAIN/SEP	跟著|跟着|gen1 zhe5|VERB.MAIN
+tatoeba:13647111@3	踏|踏|ta1|VERB.MAIN	踏|踏|ta4|VERB.MAIN
+tatoeba:872192@9	逗笑|逗笑|dou4 xiao4|VERB.MAIN/SEP	逗笑|逗笑|dou4 xiao4|VERB.MAIN
+tatoeba:336699@7 tatoeba:6877963@4 tatoeba:5613641@8 tatoeba:829664@0 tatoeba:10457903@1 tatoeba:771079@0 tatoeba:2737460@5 tatoeba:1408089@0 tatoeba:2217159@0 tatoeba:13199856@0 tatoeba:918548@2 tatoeba:8591265@0 tatoeba:1516202@5 tatoeba:13899840@0 tatoeba:3701758@3 tatoeba:13591636@0 tatoeba:10526738@0 tatoeba:6845600@6 tatoeba:7999732@0 tatoeba:502796@0 tatoeba:3158527@6 tatoeba:2031286@0 tatoeba:1636226@5 tatoeba:9007549@1 tatoeba:2138665@0 tatoeba:390976@0 tatoeba:7772063@4 tatoeba:5581669@3 tatoeba:2300114@10 tatoeba:1493987@2	這|这|zhe4|DET.DEM	這|这|zhe4|DET.DEM/BOUND
+tatoeba:8962855@0	這|这|zhe4|DET.DEM	這|这|zhe4|PRON.DEM
+tatoeba:9232871@0	這|这|zhe4|PRON.DEM	這|这|zhe4|DET.DEM/BOUND
+tatoeba:659879@4	這|这|zhe4|PRON.DEM + 兒|儿|r5|PART.OTHER	這兒|这儿|zhe4 r5|PRON.DEM
+tatoeba:1358621@0 tatoeba:336952@0 tatoeba:9958197@0 tatoeba:2254093@0 tatoeba:380682@0	這|这|zhe4|PRON.PERSONAL	這|这|zhe4|PRON.DEM
+tatoeba:795804@5	過|过|guo5|AUX.ASPECT.PERF + 去|去|qu4|VERB.DIR	過去|过去|guo4 qu4|VERB.MAIN
+tatoeba:1365906@7	過來|过来|guo4 lai5|VERB.MAIN/SEP	過來|过来|guo4 lai5|VERB.MAIN
+tatoeba:611931@3	那|那|na3|DET.DEM	那|那|na4|DET.DEM
+tatoeba:819427@0 tatoeba:2040518@0 tatoeba:5670789@0 tatoeba:10326093@3 tatoeba:6826151@5 tatoeba:8656958@0	那|那|na4|DET.DEM	那|那|na4|PRON.DEM
+tatoeba:2635790@14	那|那|na4|DET.DEM + 裏|里|li3|NOUN.LOC	那裏|那里|na4 li5|PRON.DEM
+tatoeba:881747@3	那|那|na4|DET.DEM + 裡|里|li3|NOUN.LOC	那裡|那里|na4 li5|PRON.DEM
+tatoeba:881846@8	那|那|na4|DET.DEM/BOUND + 裡|里|li3|NOUN.LOC	那裡|那里|na4 li5|PRON.DEM
+tatoeba:8781751@2 tatoeba:1148241@4	里|里|li3|ADP.POST	裡|里|li3|ADP.POST
+tatoeba:13993460@4 tatoeba:10457903@8 tatoeba:9961564@8 tatoeba:8936488@6 tatoeba:1314413@5	里|里|li3|NOUN.LOC	裡|里|li3|NOUN.LOC
+tatoeba:1530776@2	開花|开花|kai1 hua1|VERB.MAIN	開花|开花|kai1 hua1|VERB.MAIN/SEP
+tatoeba:13852522@10	難|难|nan2|ADJ.QUAL + 過|过|guo4|VERB.RESULT	難過|难过|nan2 guo4|ADJ.QUAL
