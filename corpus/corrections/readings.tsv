@@ -127,3 +127,63 @@ sentence	pinyin	tag	previous	next
 這座[觀]建於明代。	guan4	NOUN.COMMON.ORG	座/LEX	-
 这座古[观]里有一棵银杏。	guan4	NOUN.COMMON.ORG	-	里/LEX
 清晨，[觀]裡傳來鐘聲。	guan4	NOUN.COMMON.ORG	-	裡/LEX
+我剛[想]起另一個問題。	xiang3	VERB.MAIN	-	起/LEX
+她[想]起来一件往事。	xiang3	VERB.MAIN	-	起来/LEX
+我也想[起]了童年的事。	qi3	VERB.DIR	想/LEX	-
+孩子拿[起]一支铅笔。	qi3	VERB.DIR	拿/LEX	-
+他匆忙站[起]身来。	qi3	VERB.DIR	站/LEX	-
+請伸[出]左手。	chu1	VERB.DIR	伸/LEX	-
+她把手伸[出]窗外。	chu1	VERB.DIR	伸/LEX	-
+司机伸[出]头来看了看。	chu1	VERB.DIR	伸/LEX	-
+她站起身[來]準備離開。	lai2	VERB.DIR	身/LEX	-
+弟弟伸出手[来]要糖。	lai2	VERB.DIR	手/LEX	-
+他慢慢轉過頭[來]。	lai2	VERB.DIR	頭/LEX	-
+小女孩拿起筆[來]畫畫。	lai2	VERB.DIR	筆/LEX	-
+妈妈拿起书[来]念给我听。	lai2	VERB.DIR	书/LEX	-
+我突然想起一件事[来]。	lai2	VERB.DIR	事/LEX	-
+昨天他[来]找我了。	lai2	VERB.MAIN	他/PRON	-
+客人已经[来]了。	lai2	VERB.MAIN	已经/ADV	-
+你明天[来]吗？	lai2	VERB.MAIN	明天/LEX	-
+他们两个很谈得[来]。	lai2	VERB.RESULT	得/LEX	-
+这道菜我吃不[来]。	lai2	VERB.RESULT	不/LEX	-
+小姑娘转[过]头来问我。	guo4	VERB.DIR	转/LEX	头/LEX
+他轉[過]身來向我微笑。	guo4	VERB.DIR	轉/LEX	身/LEX
+孩子翻[过]了那堵墙。	guo4	VERB.DIR	翻/LEX	-
+他还没有去[过]云南。	guo5	AUX.ASPECT.EXP	去/LEX	-
+那场戏我早就看[过]了。	guo5	AUX.ASPECT.EXP	看/LEX	-
+今天店里人太多，大家都忙不[过来]。	guo4 lai2	VERB.RESULT	不/LEX	-
+訂單太多，你處理得[過來]嗎？	guo4 lai2	VERB.RESULT	得/LEX	-
+長椅上坐著的[第一]個人是我哥。	di4 yi1	ADJ.ORD	-	個/LEX
+他是本次比赛的[第二]名。	di4 er4	ADJ.ORD	-	名/LEX
+她把[第二]行抄了兩次。	di4 er4	ADJ.ORD	-	行/LEX
+墙上[第一]行字已经看不清了。	di4 yi1	ADJ.ORD	-	行/LEX
+请把第二[行]念一遍。	hang2	NOUN.CLF.NOM	第二/LEX	-
+請檢查第一[行]的數字。	hang2	NOUN.CLF.NOM	第一/LEX	-
+我們在維多利亞[港]看夜景。	gang3	NOUN.COMMON	維多利亞/LEX	-
+他們乘船遊覽維多利亞[港]。	gang3	NOUN.COMMON	維多利亞/LEX	-
+他站起[身]來讓座。	shen1	NOUN.COMMON	起/LEX	來/LEX
+她转过[身]来向大家挥手。	shen1	NOUN.COMMON	过/LEX	来/LEX
+他低下[头]看了看。	tou2	NOUN.COMMON	下/LEX	-
+那人扭过[头]来笑了笑。	tou2	NOUN.COMMON	过/LEX	来/LEX
+聽到腳步聲，她轉過[頭]。	tou2	NOUN.COMMON	過/LEX	-
+牧場昨天賣出一[頭]牛。	tou2	NOUN.CLF.NOM	一/NUM	牛/LEX
+牧民养了三[头]牛。	tou2	NOUN.CLF.NOM	三/NUM	牛/LEX
+村里有好几头[牛]。	niu2	NOUN.COMMON	头/LEX	-
+田裡只剩兩頭[牛]了。	niu2	NOUN.COMMON	頭/LEX	-
+妹妹伸出[手]来接礼物。	shou3	NOUN.COMMON	出/LEX	来/LEX
+老師舉起[手]，示意大家安靜。	shou3	NOUN.COMMON	起/LEX	-
+她拿起[筆]來簽名。	bi3	NOUN.COMMON	起/LEX	來/LEX
+请借我一支[笔]。	bi3	NOUN.COMMON	支/LEX	-
+他收到了两[笔]钱。	bi3	NOUN.CLF.NOM	两/NUM	钱/LEX
+新規定實施後我很[忙]。	mang2	ADJ.QUAL	很/LEX	-
+我们今天[忙]得连水都没喝。	mang2	ADJ.QUAL	-	得/LEX
+这几件事你一个人忙[得]过来吗？	de5	PART.STRUCT.COMP	忙/LEX	-
+車太多了，你看[得]過來嗎？	de5	PART.STRUCT.COMP	看/LEX	-
+他从桥上走[过来]。	guo4 lai5	VERB.DIR	走/LEX	-
+她一看到我就跑[過來]。	guo4 lai5	VERB.DIR	跑/LEX	-
+奶奶把相册递[过来]。	guo4 lai5	VERB.DIR	递/LEX	-
+他把椅子拿[過來]給我坐。	guo4 lai5	VERB.DIR	拿/LEX	-
+小船轉[過來]了。	guo4 lai5	VERB.DIR	轉/LEX	-
+麻烦把那张纸传[过来]。	guo4 lai5	VERB.DIR	传/LEX	-
+他今晚会[过来]吃饭。	guo4 lai2	VERB.MAIN	会/LEX	-
+你明天[過來]一趟。	guo4 lai2	VERB.MAIN	明天/LEX	-

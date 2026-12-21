@@ -1,0 +1,46 @@
+老人	NOUN,COMMON,HUMAN,WORD,lao3 ren2,老人,老人,*
+慢慢	ADV,GENERAL,*,WORD,man4 man4,慢慢,慢慢,*
+走	VERB,MAIN,*,WORD,zou3,走,走,*
+過來	VERB,DIR,*,WORD,guo4 lai5,過來,过来,*
+了	PART,FINAL,*,WORD,le5,了,了,*
+。	PUNCT,*,*,WORD,*,。,。,*
+EOS
+小狗	NOUN,COMMON,*,WORD,xiao3 gou3,小狗,小狗,*
+朝	ADP,PREP,*,WORD,chao2,朝,朝,*
+我	PRON,PERSONAL,*,WORD,wo3,我,我,*
+跑	VERB,MAIN,*,WORD,pao3,跑,跑,*
+过来	VERB,DIR,*,WORD,guo4 lai5,過來,过来,*
+了	PART,FINAL,*,WORD,le5,了,了,*
+。	PUNCT,*,*,WORD,*,。,。,*
+EOS
+姐姐	NOUN,COMMON,HUMAN,WORD,jie3 jie5,姐姐,姐姐,*
+把	ADP,DISPOSAL,*,WORD,ba3,把,把,*
+筆	NOUN,COMMON,*,WORD,bi3,筆,笔,*
+遞	VERB,MAIN,*,WORD,di4,遞,递,*
+過來	VERB,DIR,*,WORD,guo4 lai5,過來,过来,*
+。	PUNCT,*,*,WORD,*,。,。,*
+EOS
+请	VERB,MAIN,*,WORD,qing3,請,请,*
+把	ADP,DISPOSAL,*,WORD,ba3,把,把,*
+球	NOUN,COMMON,*,WORD,qiu2,球,球,*
+拿	VERB,MAIN,*,WORD,na2,拿,拿,*
+过来	VERB,DIR,*,WORD,guo4 lai5,過來,过来,*
+。	PUNCT,*,*,WORD,*,。,。,*
+EOS
+她	PRON,PERSONAL,*,WORD,ta1,她,她,*
+轉	VERB,MAIN,*,WORD,zhuan3,轉,转,*
+過	VERB,DIR,*,WORD,guo4,過,过,*
+頭	NOUN,COMMON,*,WORD,tou2,頭,头,*
+來	VERB,DIR,*,WORD,lai2,來,来,*
+笑	VERB,MAIN,*,WORD,xiao4,笑,笑,*
+了	AUX,ASPECT,PERF,WORD,le5,了,了,*
+。	PUNCT,*,*,WORD,*,。,。,*
+EOS
+我们	PRON,PERSONAL,*,WORD,wo3 men5,我們,我们,*
+今天	NOUN,TIME,*,WORD,jin1 tian1,今天,今天,*
+都	ADV,GENERAL,*,WORD,dou1,都,都,*
+忙	VERB,MAIN,*,WORD,mang2,忙,忙,*
+不	ADV,NEG,*,WORD,bu4,不,不,*
+过来	VERB,RESULT,*,WORD,guo4 lai2,過來,过来,*
+。	PUNCT,*,*,WORD,*,。,。,*
+EOS

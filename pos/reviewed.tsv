@@ -47,3 +47,16 @@ b8aadb7db0811edf411d903f	3	VERB.MAIN	WORD	collocation	观自然	観察を表す�
 b8aadb7db0811edf411d903f	6	NOUN.COMMON	WORD	example	这种观影响了很多人的行为。	「观点」「观念」を単字で置き換えた不自然な文
 b8aadb7db0811edf411d903f	7	NOUN.COMMON	WORD	example	每个人的观都不尽相同。	独立した名詞なら「观点」「看法」が自然
 8b55bdad732489ccaa0e6b3b	2	NOUN.COMMON	WORD	collocation	观上	場所を示す後置詞が付いただけで、宮門の楼台を示さない
+3931a54776b3efc0e9788835	2	VERB.MAIN	WORD	example	你会写毛笔字来？	文末の「来」が具体的な動詞に代わっていない
+3931a54776b3efc0e9788835	7	SCONJ.SUB	WORD	example	他赶来来跟你道别。	「来」が意図せず二重になっている
+3931a54776b3efc0e9788835	9	VERB.RESULT	WORD	synonym	得	可能を示す構文の一部で、同義語ではない
+50b4b9ace1178a6c5a7152bc	7	ADV.DEGREE	WORD	example	你过多虑了。	「多虑」自体が考えすぎることを表す
+50b4b9ace1178a6c5a7152bc	8	ADV.DEGREE	WORD	example	这件衣服太贵了，过便宜倒还好。	後半で「太便宜」に当たる語を不自然に用いている
+d2a50fdd7ba865cb967a7884	1	ADJ.ORD	WORD	synonym	亚军	競技で二位の人や団体を表す名詞で、序数一般ではない
+d2a50fdd7ba865cb967a7884	3	ADV.GENERAL	WORD	example	他不接受，第二又去找别人了。	次に続くことを示す接続として「第二」を単独で使っている
+d2a50fdd7ba865cb967a7884	3	ADV.GENERAL	WORD	collocation	第二再说	列挙の標識と後続の句を連語としている
+428539bdda723f260232d4bb	3	VERB.RESULT	WORD	zh	跟在动词后表示动作完成并继续	完了と継続を混同している
+428539bdda723f260232d4bb	3	VERB.RESULT	WORD	example	快唱起来吧，别停。	歌い始めを促す用例で、完了の用例ではない
+428539bdda723f260232d4bb	4	VERB.RESULT	WORD	example	他看了看，觉得这活儿起来了。	「看起来」のような知覚からの判断を表す用法になっていない
+428539bdda723f260232d4bb	4	VERB.RESULT	WORD	collocation	听起来了	聞いた印象を述べる述語が欠けている
+8a39afe6aa5ae20931cec785	4	VERB.MAIN	WORD	example	他忙到车站时车已经开了。	急いでたどり着いたことを表す「赶到」の用法との混同

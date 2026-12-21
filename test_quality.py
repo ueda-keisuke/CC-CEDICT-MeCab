@@ -118,6 +118,9 @@ class PublicationTest(unittest.TestCase):
                 ("zh", "原子核在磁场中吸收和释放射频能量而产生信号的物理现象，广泛用于磁", "possible_truncation"),
                 ("zh", " handcart", "non_chinese_paraphrase"),
                 ("zh", "参见另一词条", "incomplete_paraphrase"),
+                ("zh", "山名，藏语意为", "incomplete_paraphrase"),
+                ("zh", "加在名词前表示", "incomplete_paraphrase"),
+                ("zh", "汉字部首之一，用于", "incomplete_paraphrase"),
                 ("example", "他把手推车推到路边手推车。", "repeated_headword"),
                 ("example", "手推车搬货、搬货、搬货、路。", "repetition_loop"),
                 ("example", "他把手推车推到路边，。", "unfinished_example"),
@@ -133,6 +136,9 @@ class PublicationTest(unittest.TestCase):
         row["entry"] = as_entry(("一", "一", "yi1", "one/"))
         row["generated"][0]["detail"].update(zh="数目字，1", example="一个又一个。")
         self.assertEqual(screen(row)["generated"][0]["detail"]["example"], "一个又一个。")
+        for text in ("用手表示", "从事写作", "与人不同", "龟的一种", "手指"):
+            row["generated"][0]["detail"]["zh"] = text
+            self.assertEqual(screen(row)["generated"][0]["detail"]["zh"], text)
 
     def test_sourced_tag_changes_only_the_target_reading_and_keeps_evidence(self):
         from corpus.train import candidates

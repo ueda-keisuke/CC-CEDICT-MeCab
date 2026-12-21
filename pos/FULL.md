@@ -196,7 +196,8 @@ python3 -m pos.receipts work/full/export/answers.jsonl.gz \
 [出力時の検査](quality.py)は新旧どちらの回答に対しても行う。
 構文の断片が残る用例、自分自身を指す同義語、同一の類義語と反義語などを
 見つけたら、該当する欄と理由を `pending_fields` に退避する。
-「相当于」「常与」などで途切れた中国語の語釈も同じ扱いにする。
+「相当于」「常与」「汉字写作」などで途切れた中国語の語釈も同じ扱いにする。
+例えば「加在名词前表示」は保留し、「用手表示」は残す。
 語釈は制約上32字で必ず閉じるため、ちょうど32字のものは文末が途中で
 切れた可能性を示す `possible_truncation` として保留する。完全な語釈も一部含まれる。
 漢字を含まない語釈、繰り返しが続く出力、複数字の見出しを二度以上含む用例や
@@ -245,6 +246,13 @@ MeCab の学習候補から外す。同じ品詞を支持するほかの語釈�
 「觀」の「勧める」は[漢典](https://zdic.net/hans/%E8%A7%80)が「勸」の通用字とする古い用法。
 「飲食觀」「人生觀」の末尾とは区別する。原本の英訳はどちらもそのまま参照できる。
 
+「第一」「第二」は [UD Chinese の序数の扱い](https://universaldependencies.org/zh/pos/ADJ.html)
+を参考に、順番を表す語釈を `ADJ.ORD` とした。列挙に使う副詞の候補は残した。
+「轉過頭來」の[過](https://dict.revised.moe.edu.tw/dictView.jsp?ID=4237&word=%3D%E9%81%8E)
+は方向補語に使えるので、`guo4` に `VERB.DIR` の候補を設けた。
+[來](https://dict.revised.moe.edu.tw/dictView.jsp?ID=3210)は「三年來」「十來個」の
+時間や概数を表す語釈に、いつどこに置くのかを補足した。
+
 ## 全件の回答から学習し、配布用辞書を作る
 
 推論時のコーパスのヒントはそのまま保存する。
@@ -261,7 +269,8 @@ corr=corpus/corrections
 ans=pos/results/paired.jsonl.gz
 t="$src/zh_gsd-ud-train.conllu"
 s="$src/zh_gsdsimp-ud-train.conllu"
-python3 -m corpus.revise work/screen-1200/annotations.jsonl work/revised
+python3 -m corpus.revise work/screen-1200/annotations.jsonl work/revised \
+  --add "$corr/directionals.mecab" --train-views "$t" "$s"
 cmp work/revised/report.json corpus/results/revisions.json
 train=work/revised/annotations.jsonl
 python3 -m corpus.unigram apply "$corr/splits.json" work/prior.csv

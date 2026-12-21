@@ -7,6 +7,7 @@ from corpus.correct import DATA, load
 from corpus.preferences import (BORDER, FORMS, FORM_DEV, classes, context_side, cpp_neighbors,
                                 cue_features, cue_rows, cue_texts, majorities, neighbor_cost, preferences)
 from corpus.prepare import entries, script_tools
+from corpus.revise import examples
 from corpus.teacher import contrasts
 from pos.annotation import HERE
 from pos.source import Source
@@ -19,6 +20,10 @@ class ContextPreferencesTest(unittest.TestCase):
         banned = {family(r["text"]) for r in contrasts()}
         for path in [*DATA.glob("*.txt"), HERE / "short.txt"]:
             banned.update(family("".join(words)) for words in load(path))
+        view = {"zhgsd/train001": [("他", "PRON")]}
+        for row in examples(DATA / "directionals.mecab", source, (view, view)):
+            self.assertNotIn(family(row["text"]), banned, row["text"])
+            banned.add(family(row["text"]))
         available = {(surface, pin) for t, s, pin, _ in source.rows.values() for surface in {t, s}}
         rows = list(cue_rows())
         self.assertTrue(rows)

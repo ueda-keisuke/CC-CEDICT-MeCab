@@ -2,14 +2,15 @@
 import argparse
 import csv
 import json
+import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from pos.annotation import features
 from pos.source import Source
 from .evidence import complete_sentences
-from .prepare import sha256, write_rows
-from .teacher import read_rows
+from .prepare import script_tools, sha256, ud, write_rows
+from .teacher import mecab_line, read_rows
 
 PATCH = Path(__file__).parent / "corrections" / "labels.tsv"
 
@@ -99,10 +100,57 @@ def revise(sentences, changes, source):
     return result, counts
 
 
-def build(annotations, out, patch=PATCH):
+def examples(path, source, views):
+    """Import authored MeCab sentences, checking both spellings and each reading."""
+    if len(views) != 2 or not views[0] or views[0].keys() != views[1].keys() or not all(
+            k.startswith("zhgsd/train") for k in views[0]):
+        raise ValueError("Expected parallel GSD training views")
+    script, family = script_tools(source.rows.values(), views)
+    rows, tokens, text = [], [], ""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line == "EOS":
+            if not tokens or not any("entry" in t for t in tokens):
+                raise ValueError("Empty training example")
+            rows.append(dict(id=f"local:{family(text)}", text=text, script=script(text),
+                             family=family(text), attribution={"file": path.name},
+                             split="train", tokens=tokens, issues=[]))
+            tokens, text = [], ""
+            continue
+        w, fields = line.split("\t")
+        a, b, c, form, pin, trad, simp, _ = fields.split(",")
+        tag = ".".join(v for v in (a, b, c) if v != "*")
+        token = dict(w=w, start=len(text), traditional=trad, simplified=simp, pinyin=pin,
+                     tag=tag, form=form)
+        if tag == "PUNCT":
+            if len(w) != 1 or not unicodedata.category(w).startswith("P") or form != "WORD":
+                raise ValueError(f"Invalid punctuation in {line}")
+        else:
+            key = source.ids.get((trad, simp, pin))
+            if not key or w not in (trad, simp) or (len(w) == 1 and form in {"IDIOM", "PHRASE", "SEP"}):
+                raise ValueError(f"Invalid word or reading in {line}")
+            token["entry"] = key
+        if mecab_line(token) != line:
+            raise ValueError(f"Noncanonical MeCab fields in {line}")
+        tokens.append(token)
+        text += w
+    if tokens or not rows:
+        raise ValueError("Expected complete sentences ending with EOS")
+    return list(complete_sentences(rows, source.rows.values()))
+
+
+def build(annotations, out, patch=PATCH, *, add=None, train_views=None):
     source = Source.bundled()
     rows = list(complete_sentences(read_rows(annotations), source.rows.values()))
     corrected, stats = revise(rows, load(patch), source)
+    if bool(add) != bool(train_views):
+        raise ValueError("Additional sentences require both GSD training views")
+    extra = {}
+    if add:
+        authored = examples(add, source, tuple(map(ud, train_views)))
+        extra = {"examples_sha256": sha256(add), "added_sentences": len(authored),
+                 "added_tokens": sum(len(r["tokens"]) for r in authored),
+                 "train_views": {p.name: sha256(p) for p in train_views}}
+        corrected.extend(authored)
     verified = list(complete_sentences(corrected, source.rows.values()))
     out.mkdir(parents=True, exist_ok=False)
     dest = out / "annotations.jsonl"
@@ -110,7 +158,7 @@ def build(annotations, out, patch=PATCH):
     report = {"input_sha256": sha256(annotations), "patch_sha256": sha256(patch),
               "annotations_sha256": sha256(dest), "sentences": len(verified),
               "tokens_before": sum(len(r["tokens"]) for r in rows),
-              "tokens_after": sum(len(r["tokens"]) for r in verified), **stats}
+              "tokens_after": sum(len(r["tokens"]) for r in verified), **stats, **extra}
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
@@ -120,5 +168,8 @@ if __name__ == "__main__":
     parser.add_argument("annotations", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--patch", type=Path, default=PATCH)
+    parser.add_argument("--add", type=Path, help="additional annotated training sentences in MeCab format")
+    parser.add_argument("--train-views", type=Path, nargs=2, metavar=("GSD", "GSDSIMP"))
     args = parser.parse_args()
-    print(json.dumps(build(args.annotations, args.out, args.patch), indent=2))
+    print(json.dumps(build(args.annotations, args.out, args.patch,
+                           add=args.add, train_views=args.train_views), indent=2))

@@ -114,9 +114,24 @@ UPOS と一致すれば正解。未付与 `*` と未知語 `UNK` は不正解に
 原文や個人名は修正表に入れない。文の出典と帰属はローカルの出力に引き継ぐ。
 Qwen4 への送信履歴を再検証するときは、修正前のヒントを使う。
 
-[変更記録](../results/revisions.json)は258文、309箇所。25箇所で語をまとめ、
+[変更記録](../results/revisions.json)は259文、310箇所。25箇所で語をまとめ、
 総語数は句読点込みで7,914から7,887に変わった。残りは読み80、繁簡の組47、
-品詞92、形態80で、同じ箇所で複数の変更をした場合を含む。
+品詞93、形態80で、同じ箇所で複数の変更をした場合を含む。
+例えば「幫我一個忙」の末尾を、手助けを指す名詞にそろえた。
+
+さらに[新たに作った6文](directionals.mecab)を加え、計1,055文・7,927語にした。
+「過來」の軽声の原本は別の読みに対する参照だけで、方向補語という情報がない。
+「走過來」「跑过来」などで `VERB.DIR` を教え、「忙不过来」の `VERB.RESULT`、
+単独で来ることを表す `VERB.MAIN` と区別した。方向補語を軽声で読むのは
+この辞書での選択で、[UD Chinese](https://universaldependencies.org/zh/dep/compound-dir.html)
+は構文の区別に使った。実際には声調のある発音も使われる。
+
+`--add` に渡すファイルは [MeCab の学習形式](https://taku910.github.io/mecab/learn.html)。
+表層形と素性をタブで区切り、一語一行で書く。文末には独立した行に `EOS` を置く。
+品詞の3欄、形態、ピンイン、繁体、簡体、末尾の `*` を指定する。両表記と声調番号が
+原本に合い、表層形がどちらかに一致する語だけを使う。記号の読みは `*` にする。
+読み違い、素性の順序の誤り、文末の欠落、繁簡だけが違う重複文はエラーになる。
+元の Qwen4 への入力と、追加した6文の由来は分けて記録する。
 
 ## 二字語の学習と、語の組の再学習
 
@@ -128,6 +143,7 @@ Qwen4 への送信履歴を再検証するときは、修正前のヒントを�
 |---|---:|---:|
 | 分割の修正例 | 488 | 488 |
 | Qwen4 が注釈し、検査を通過した文 | 1,049 | 1,173 |
+| 方向補語などを補った文 | 6 | 6 |
 | GSD 学習用、繁体字側のみ | 3,997 | 14,936 |
 
 未知語・数字列・句読点などをまたいで断片をつなげない。出所をまたいで同じ文を
@@ -140,7 +156,7 @@ GSD の境界には「研究／生」「聯合／國」「美／元」など、�
 接辞の扱いに差がある旨の説明がある。そこで単語の学習値は結合を抑える向きにだけ使い、
 対象を二字の漢字語に絞った。固定表現や、修正例・Qwen4 の文で一語として
 採用した表記は除外する。C は1、倍率は0.6。開発用の例で条件を比較した。
-[修正後の学習結果](splits.json)は3,005表記・3,063行に適用する。同じ表記の全候補に同じ差を
+[修正後の学習結果](splits.json)は3,010表記・3,068行に適用する。同じ表記の全候補に同じ差を
 与え、単語コストの変更だけで異読の順序が変わるのを避ける。
 
 二字語の学習だけでは「中／医」「路／口」といった誤分割も増えた。
@@ -256,7 +272,9 @@ GSD 500文では分割 F1 が .84348 から .84342 となった。見出しご�
 ```sh
 src=work/sources
 corr=corpus/corrections
-python3 -m corpus.revise work/screen-1200/annotations.jsonl work/revised
+python3 -m corpus.revise work/screen-1200/annotations.jsonl work/revised \
+  --add "$corr/directionals.mecab" --train-views \
+  "$src/zh_gsd-ud-train.conllu" "$src/zh_gsdsimp-ud-train.conllu"
 cmp work/revised/report.json corpus/results/revisions.json
 python3 -m corpus.unigram train "$src/zh_gsd-ud-train.conllu" \
   work/revised/annotations.jsonl work/word-model
@@ -345,3 +363,8 @@ echo '咄咄逼人' | mecab -r /dev/null -d work/units/dictionary -Owakati
 「不管三七二十一」「管他三七二十一」は一緒に学習すると、どちらも内部の
 「三七二十一」に負けるため、上記の最後の倍率を追加した。前後の表現や構成語を
 変えた13文を加え、計41文で調整した。
+
+見出し105,535件の途中版で「一覽／無遺」「暴露／無遺」に分かれた。
+教育部の[一覽無遺](https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-100565&la=0&webMd=2)と
+[原形畢露の類義語](https://dict.revised.moe.edu.tw/dictView.jsp?ID=165094&la=0&powerMode=0)
+を参照し、二つの慣用表現を加えた。学習は計31語、開発用は計46文。

@@ -30,3 +30,12 @@ e64a024e3e9ba6a96cdfa3c8	3	研究生	研究生	yan2 jiu1 sheng1	在本科之后�
 5f71c7737cb51d9d26201b4e	2	過來	过来	guo4 lai2	放在动词后，表示时间或能力足以完成。如“这么多订单，你忙得过来吗？”	https://zdic.net/hans/%E8%BF%87%E6%9D%A5	VERB.RESULT	WORD
 5f71c7737cb51d9d26201b4e	3	過來	过来	guo4 lai2	常用“动词＋得／不＋过来”表示能否应付。如“消息太多，我一时看不过来。”	https://ccl.pku.edu.cn/ccgd/detail/2166	VERB.RESULT	WORD
 5f71c7737cb51d9d26201b4e	4	過來	过来	guo4 lai2	如“病人这么多，一个人照顾不过来。”否定成分“不”放在动词和“过来”之间。	https://ccl.pku.edu.cn/ccgd/detail/2166	VERB.RESULT	WORD
+55bd1e20bde346beb79f6b31	1	第一	第一	di4 yi1	表示排在最前面，如“第一名”。本词典把序数与表示数量的“一”分开标注。	https://universaldependencies.org/zh/pos/ADJ.html	ADJ.ORD	WORD
+d2a50fdd7ba865cb967a7884	2	第二	第二	di4 er4	表示序列中的第二位，如“他在班上排第二”。单独表示数量时用“二”或“两”。	https://universaldependencies.org/zh/pos/ADJ.html	ADJ.ORD	WORD
+50b4b9ace1178a6c5a7152bc	2	過	过	guo4	可接在动词后表示动作的方向，如“她转过头来”。表示经历的轻声“过”另见 guo5。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=4237&word=%3D%E9%81%8E	VERB.DIR	WORD
+3931a54776b3efc0e9788835	4	來	来	lai2	跟在时间起点后，表示从那时延续到现在，如“自古以来”。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=3210	-	-
+3931a54776b3efc0e9788835	5	來	来	lai2	放在一段时间之后，指直到现在的这段时间，如“三年来，村里变化很大”。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=3210	-	-
+3931a54776b3efc0e9788835	6	來	来	lai2	放在时间词前，指将要到来的时间，如“来年”“来日”。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=3210	-	-
+3931a54776b3efc0e9788835	8	來	来	lai2	在表示数量的词后表示大约，如“门口等着十来个人”。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=3210	-	-
+d130d02d406b56a6b10fb43e	1	世襲之爭	世袭之争	shi4 xi2 zhi1 zheng1	围绕爵位或世职由谁承袭而起的争夺。这里把整个短语看作事件名称。	https://qsyj.ruc.edu.cn/EN/article/downloadArticleFile.do?attachType=PDF&id=2197#page=6	NOUN.COMMON	PHRASE
+d130d02d406b56a6b10fb43e	2	世襲之爭	世袭之争	shi4 xi2 zhi1 zheng1	“世袭”强调代代相传。普通的遗产纠纷不一定涉及世袭。	https://dict.revised.moe.edu.tw/dictView.jsp?ID=128527&la=0&powerMode=0	NOUN.COMMON	PHRASE

@@ -3,7 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from corpus.revise import label, load, revise
+from corpus.revise import examples, label, load, revise
+from corpus.teacher import write_corpus
 from pos.source import Source
 
 
@@ -61,3 +62,25 @@ class ReviewedTeacherTest(unittest.TestCase):
                       {0: (self.original, self.after), 1: (self.original[1:], self.after)}]:
             with self.assertRaises(ValueError):
                 revise([self.row], {"a": edits}, self.source)
+
+    def test_authored_mecab_examples_round_trip_and_validate_both_scripts(self):
+        trad = {"zhgsd/train001": [("見", "VERB")]}
+        simp = {"zhgsd/train001": [("见", "VERB")]}
+        raw = "见\tVERB,MAIN,*,WORD,jian4,見,见,*\n。\tPUNCT,*,*,WORD,*,。,。,*\nEOS\n"
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "extra.mecab"
+            path.write_text(raw, encoding="utf-8")
+            row, = examples(path, self.source, (trad, simp))
+            self.assertEqual((row["text"], row["script"]), ("见。", "hans"))
+            self.assertEqual(row["tokens"][0]["entry"], self.source.ids["見", "见", "jian4"])
+            write_corpus(path.with_suffix(".out"), [row])
+            self.assertEqual(path.with_suffix(".out").read_text(encoding="utf-8"), raw)
+            with self.assertRaises(ValueError):
+                examples(path, self.source, (trad, {"zhgsd/test001": []}))
+            for bad in ("", "EOS\n", raw[:-4], raw + raw.replace("见\t", "見\t"),
+                        raw.replace("見,见", "见,见"), raw.replace("jian4", "jian3"),
+                        raw.replace("MAIN,*", "*,MAIN"), raw.replace("WORD", "IDIOM"),
+                        raw.replace("。", "得"), raw.replace("*,。,。", "*,，,，")):
+                path.write_text(bad, encoding="utf-8")
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    examples(path, self.source, (trad, simp))
