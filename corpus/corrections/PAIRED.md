@@ -162,7 +162,7 @@ GSD の境界には「研究／生」「聯合／國」「美／元」など、�
 「在／家庭」「美國／人口」「寫／字典」にも似た問題があった。
 [対照例76文](links-train.txt)を語の組の学習にだけ加え、合計674例で再学習した。
 学習時の C は5。倍率を1.5から1に下げた。
-[最終的な接続コスト](lexical.tsv)の非ゼロは4,878組。
+この段階で非ゼロの接続コストは4,878組。
 
 | 途中版の比較 | [前後を変えた39例](links-dev.txt) | 短単位40例 | GSD 開発 F1 |
 |---|---:|---:|---:|
@@ -173,6 +173,23 @@ GSD の境界には「研究／生」「聯合／國」「美／元」など、�
 回答を使用。39例は例文の追加や倍率の選択にも使った開発用である。
 「請把頭盔放下」では方向を表す「放／下」、「我們要放下成見」では
 比喩的な「放下」を一語とするなど、本辞書での分け方の選択を含む。
+
+### 語境界で「行」の読みが変わる場合
+
+「一行字」の「一行」を一語にすると、代表団を意味する `yi1 xing2` が選ばれる。
+「一／行／字」と区切れば「行」の読みを数詞に続く `hang2` として
+[文脈の学習](../POLYPHONES.md#前後の品詞も使って同じ表記の候補を選ぶ)で選べる。
+一方、代表団については「市长／一行／来访」とまとまりを残したい。
+「有個會要開」でも、歴史書の「會要」を取り違えないようにした。
+「只有／努力／才／能／成功」と名詞の「音樂／才能」なども含む
+[81例](homographs-train.txt)を加え、755例で再学習した。
+[接続コストの差分](lexical.tsv)は非ゼロ5,414組。
+
+8,021件の回答で学習した途中版で、[調整用の28例](homographs-dev.txt)の
+全文一致は15件から28件へ。従来の674例と短単位等の122例の一致を保ち、
+GSD 開発用500文での分割 F1 は前後とも .84305 だった。
+この28例は失敗を見て例文を追加するためにも使った。
+「下／星期」や、経験を表す「走／过」を短くする等の判断は文脈によっても変わる。
 
 ### 再現方法
 
@@ -190,9 +207,10 @@ python3 -m corpus.unigram train "$src/zh_gsd-ud-train.conllu" \
 cmp work/word-model/splits.json "$corr/splits.json"
 python3 -m corpus.correct train work/word-pairs --add "$corr/short-train.txt" \
   --add work/protected/gsd-pairs.txt --add "$corr/short-contrast.txt" \
-  --add "$corr/lexemes.txt" --add "$corr/links-train.txt" --cost 5 --factor 1 \
+  --add "$corr/lexemes.txt" --add "$corr/links-train.txt" \
+  --add "$corr/homographs-train.txt" --cost 5 --factor 1 \
   --check "$corr/dev.txt" "$corr/short-dev.txt" "$corr/links-dev.txt" \
-  --gsd-dev "$src/zh_gsd-ud-dev.conllu"
+  "$corr/homographs-dev.txt" --gsd-dev "$src/zh_gsd-ud-dev.conllu"
 cmp work/word-pairs/model.tsv "$corr/lexical.tsv"
 python3 -m corpus.unigram apply "$corr/splits.json" work/prior.csv
 ```
