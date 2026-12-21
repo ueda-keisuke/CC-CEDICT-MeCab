@@ -16,6 +16,7 @@ from pos.source import Source
 from word_context import contexts, read
 from .evidence import complete_sentences
 from .prepare import sha256
+from .punctuation import supplement
 from .teacher import read_rows, write_corpus
 
 ROOT = HERE.parent
@@ -42,7 +43,17 @@ def candidates(sentences, records):
     return tags, punctuation
 
 
-def write_seed(path, source, sentences, records, base_csv=None, *, keep_connections=False):
+def symbol_cost(unknown):
+    """Read the prior of the competing SYMBOL node before adding learned terms."""
+    with unknown.open(encoding="utf-8", newline="") as f:
+        rows = [row for row in csv.reader(f) if row and row[0] == "SYMBOL"]
+    if len(rows) != 1 or len(rows[0]) < 4 or not -32768 <= int(rows[0][3]) <= 32767:
+        raise ValueError("Expected one SYMBOL prior in unk.def")
+    return int(rows[0][3])
+
+
+def write_seed(path, source, sentences, records, base_csv=None, *, keep_connections=False,
+               punctuation_cost=-400):
     tags, punctuation = candidates(sentences, records)
     counts = Counter()
     seen = set()
@@ -76,7 +87,7 @@ def write_seed(path, source, sentences, records, base_csv=None, *, keep_connecti
         if len(seen) != sum(1 + (t != s) for t, s, *_ in source.rows.values()):
             raise ValueError("Incomplete base CSV")
         for w in sorted(punctuation):
-            writer.writerow([w, 0, 0, -400, *features("PUNCT", "WORD"), "*", w, w, "*"])
+            writer.writerow([w, 0, 0, punctuation_cost, *features("PUNCT", "WORD"), "*", w, w, "*"])
         counts["punctuation"] = len(punctuation)
     shutil.copyfile(ROOT / "char.def", path / "char.def")
     if keep_connections:
@@ -136,23 +147,29 @@ def validate_generation(seed, learned):
                 nonzero_word_costs=nonzero_costs)
 
 
-def train(source, annotations, records, out, cost, base_csv=None):
+def train(source, annotations, records, out, cost, base_csv=None, *,
+          balance_punctuation=False, punctuation_train=None):
     sentences = list(complete_sentences(read_rows(annotations), source.rows.values()))
-    return fit(source, sentences, records, out, cost, base_csv)
+    return fit(source, sentences, records, out, cost, base_csv,
+               balance_punctuation=balance_punctuation, punctuation_train=punctuation_train)
 
 
-def fit(source, sentences, records, out, cost, base_csv=None):
+def fit(source, sentences, records, out, cost, base_csv=None, *,
+        balance_punctuation=False, punctuation_train=None):
     """Fit already checked sentences. Only parallel.py intentionally repeats families."""
     if not math.isfinite(cost) or cost <= 0:
         raise ValueError("Cost must be finite and positive")
     if not sentences:
         raise ValueError("No complete training sentences")
+    fragments, metadata = supplement(punctuation_train)
+    training = [*sentences, *fragments]
     out.mkdir(parents=True, exist_ok=False)
     seed, learned = out / "seed", out / "learned"
     seed.mkdir()
     learned.mkdir()
-    write_corpus(out / "train.txt", sentences)
-    counts = write_seed(seed, source, sentences, records, base_csv)
+    write_corpus(out / "train.txt", training)
+    prior = symbol_cost(ROOT / "unk.def") if balance_punctuation else -400
+    counts = write_seed(seed, source, training, records, base_csv, punctuation_cost=prior)
     compile_dictionary(out, "seed")
     log = run(out, "train", ["mecab-cost-train", "-d", "seed", "-p", "1", "-c", str(cost),
                              "train.txt", "model"])
@@ -162,7 +179,8 @@ def fit(source, sentences, records, out, cost, base_csv=None):
     shutil.copyfile(seed / "pos-id.def", learned / "pos-id.def")
     stats = validate_generation(seed, learned)
     compile_dictionary(out, "learned")
-    return {**stats, "cost": cost, "sentences": len(sentences),
+    return {**stats, **metadata, "cost": cost, "sentences": len(sentences),
+            "punctuation_cost": prior,
             "tokens": sum(len(r["tokens"]) for r in sentences), "csv": counts,
             "train_sha256": sha256(out / "train.txt"),
             "base_csv_sha256": sha256(base_csv or ROOT / "cedict.csv")}
@@ -173,6 +191,9 @@ if __name__ == "__main__":
     p.add_argument("annotations", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--cost", type=float, default=1.0)
+    p.add_argument("--balance-punctuation", action="store_true",
+                   help="give observed punctuation the same prior as unknown SYMBOL nodes")
+    p.add_argument("--punctuation-train", type=Path, nargs="+", help="GSD train view(s) for punctuation")
     p.add_argument("--base-csv", type=Path, help="untagged dictionary with alternative reading costs")
     p.add_argument("--answers", type=Path, help="also include validated lexical candidates (JSONL or JSONL.gz)")
     p.add_argument("--scope", choices=("pilot", "available", "all"), default="pilot",
@@ -183,7 +204,8 @@ if __name__ == "__main__":
     if args.answers:
         from pos.expand import scoped_answers
         records = scoped_answers(args.answers, source, args.scope)
-    stats = train(source, args.annotations, records, args.out, args.cost, args.base_csv)
+    stats = train(source, args.annotations, records, args.out, args.cost, args.base_csv,
+                  balance_punctuation=args.balance_punctuation, punctuation_train=args.punctuation_train)
     if args.answers:
         stats["pilot_sha256" if args.scope == "pilot" else "answers_sha256"] = sha256(args.answers)
     (args.out / "report.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")

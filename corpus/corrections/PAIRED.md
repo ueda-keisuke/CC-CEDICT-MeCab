@@ -64,3 +64,30 @@ echo '字典中的词语' | mecab -r /dev/null -d work/protected/refined/after -
 `work/protected/gsd-pairs.txt` と学習ログは手元にだけ生成する。
 UD Chinese GSD の資料と CC-CEDICT を加工した辞書データの配布条件は
 [CC BY-SA 4.0](../../LICENSE)。[コーパスの出典](../README.md#1-原文と利用条件)を参照。
+
+## 句読点が未知語になる場合
+
+`char.def` の SYMBOL は辞書に登録した文字にも未知語候補を作る。初期の品詞実験では
+学習に出た句読点の事前コストが −400、未知語候補が −3200 だったため、
+ほとんどが未知語になっていた。`corpus.train` と `corpus.calibrate` で
+`--balance-punctuation` を指定すると、学習を始める前に句読点にも
+`unk.def` から読んだ SYMBOL の値を与え、選択を学習値に委ねる。
+
+さらに `--punctuation-train` に [GSD](https://universaldependencies.org/treebanks/zh_gsd/index.html)
+と [GSDSimp](https://universaldependencies.org/treebanks/zh_gsdsimp/index.html) の
+学習用 CoNLL-U を指定できる。[抽出処理](../punctuation.py) は並行する文の ID と
+語数を検査し、句読点かどうかの注釈が異なる位置を除く。各表記内で2回以上観測した
+非 ASCII の句読点の隣接例と、そこに現れなかった単独の句読点を用いる。
+繁簡で重なる断片は1回だけ使う。r2.19 の場合、`」，` と `”，` のような違いを
+保持し、計41例・72記号・23字種。これらは Qwen4 が注釈した1,049文とは別に記録する。
+辞書の検証と梱包を行う `corpus.bundle` にも同じ2ファイルを指定する。
+
+```sh
+python3 -m corpus.tags work/full/combined \
+  work/phase1/sources/zh_gsd-ud-dev.conllu work/phase1/sources/zh_gsdsimp-ud-dev.conllu
+```
+
+[評価処理](../tags.py) は MeCab の第一候補を使う。同一区間かつ大分類の品詞が
+UPOS と一致すれば正解。未付与 `*` と未知語 `UNK` は不正解に含める。
+分割 F1 と品詞込みの F1 は語数で集計する。句読点だけで改善した量が分かるよう、
+正解が PUNCT 以外の語の区間再現率・品詞込み再現率も別に示す。

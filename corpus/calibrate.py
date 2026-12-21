@@ -56,7 +56,8 @@ def measure(path, gold, cpp):
     return metrics
 
 
-def study(directory, annotations, answers, out, *, scope="pilot"):
+def study(directory, annotations, answers, out, *, scope="pilot", balance_punctuation=False,
+          punctuation_train=None):
     source = Source.bundled()
     records = scoped_answers(answers, source, scope)
     rows = list(complete_sentences(read_rows(annotations), source.rows.values()))
@@ -75,7 +76,9 @@ def study(directory, annotations, answers, out, *, scope="pilot"):
     for cost in COSTS:
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             trial = Path(tmp) / "trial"
-            training[str(cost)] = fit(source, rows, records, trial, cost)
+            training[str(cost)] = fit(source, rows, records, trial, cost,
+                                      balance_punctuation=balance_punctuation,
+                                      punctuation_train=punctuation_train)
             if not scores:
                 scores["seed"] = measure(trial / "seed", gold, cpp)
                 if not eligible(scores["seed"], scores["seed"]):
@@ -113,8 +116,12 @@ if __name__ == "__main__":
     parser.add_argument("answers", type=Path, help="validated lexical answers (JSONL or JSONL.gz)")
     parser.add_argument("out", type=Path)
     parser.add_argument("--scope", choices=("pilot", "available", "all"), default="pilot")
+    parser.add_argument("--balance-punctuation", action="store_true",
+                        help="give observed punctuation the same prior as unknown SYMBOL nodes")
+    parser.add_argument("--punctuation-train", type=Path, nargs="+", help="GSD train view(s) for punctuation")
     args = parser.parse_args()
-    report = study(args.directory, args.annotations, args.answers, args.out, scope=args.scope)
+    report = study(args.directory, args.annotations, args.answers, args.out, scope=args.scope,
+                   balance_punctuation=args.balance_punctuation, punctuation_train=args.punctuation_train)
     for name, row in report["scores"].items():
         print(name, row["short"]["exact"], row["dev"]["f1"], row["cpp"]["accuracy"], row["contrast"]["all"])
     print("selected", report["selected"])

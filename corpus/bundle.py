@@ -13,6 +13,7 @@ from pos.full import from_export
 from pos.source import Source
 from .evidence import complete_sentences
 from .prepare import sha256
+from .punctuation import supplement
 from .teacher import read_rows
 from .train import ROOT, candidates, compile_dictionary
 
@@ -132,16 +133,18 @@ def bundle(directory, out, report):
     return sha256(out)
 
 
-def package(directory, annotations, answers, out):
+def package(directory, annotations, answers, out, *, punctuation_train=None):
     source = Source.bundled()
     records = complete_answers(source, answers)
     sentences = list(complete_sentences(read_rows(annotations), source.rows.values()))
     if not sentences:
         raise ValueError("No screened sentences")
+    fragments, metadata = supplement(punctuation_train)
     report = {"source_sha256": sha256(ROOT / "cedict_ts.u8"),
               "answers_sha256": sha256(answers), "annotations_sha256": sha256(annotations),
               "sentences": len(sentences), "tokens": sum(len(r["tokens"]) for r in sentences),
-              "lexicon": summarize(records), **verify_csv(directory, source, records, sentences)}
+              "lexicon": summarize(records), **metadata,
+              **verify_csv(directory, source, records, [*sentences, *fragments])}
     checksum = bundle(directory, out, report)
     return {**report, "archive_sha256": checksum}
 
@@ -152,6 +155,8 @@ if __name__ == "__main__":
     parser.add_argument("annotations", type=Path, help="screened training annotations")
     parser.add_argument("answers", type=Path, help="full paired answers (JSONL.gz)")
     parser.add_argument("out", type=Path, help="new source zip")
+    parser.add_argument("--punctuation-train", type=Path, nargs="+", help="same GSD view(s) as in the fit")
     args = parser.parse_args()
-    print(json.dumps(package(args.dictionary, args.annotations, args.answers, args.out),
+    print(json.dumps(package(args.dictionary, args.annotations, args.answers, args.out,
+                             punctuation_train=args.punctuation_train),
                      ensure_ascii=False, indent=2))
