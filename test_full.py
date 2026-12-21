@@ -193,13 +193,32 @@ class PairedTest(unittest.TestCase):
         for field, value in [("pinyin", "Xi1 an4 Qu1"), ("traditional", "西岸區"), ("simplified", "西岸区")]:
             with patch.dict(records[district]["entry"], {field: value}):
                 self.assertIsNone(paired.supported_reference(ref, records))
-        for decision in [{"kind": "SEE", "proposal": ""}, {"kind": "SHORT", "proposal": "NOUN.COMMON"}]:
-            with patch.dict(ref["editorial"]["1"], decision):
+        with patch.dict(ref["editorial"]["1"], {"kind": "SEE", "proposal": ""}):
+            self.assertEqual(paired.supported_reference(ref, records)["basis"], "place_gloss")
+            with patch.dict(records[city]["entry"]["parts"], {"2": "a personal name"}):
                 self.assertIsNone(paired.supported_reference(ref, records))
+        with patch.dict(ref["editorial"]["1"], {"proposal": "NOUN.COMMON"}):
+            self.assertIsNone(paired.supported_reference(ref, records))
         ref["editorial"]["2"].update(kind="SHORT", proposal=place)
         self.assertEqual(paired.supported_reference(ref, records)["parts"], [1, 2])
         records[district]["pos"]["analyses"][0]["tag"] = "NOUN.COMMON"
         self.assertIsNone(paired.supported_reference(ref, records))
+
+    def test_place_without_a_proposal_requires_a_named_source_and_exact_suffix(self):
+        src = Source([("海南", "海南", "Hai3 nan2", "see 海南島|海南岛[Hai3 nan2 Dao3]/"),
+                      ("海南島", "海南岛", "Hai3 nan2 Dao3", "Hainan Island, south of Guangdong/")])
+        head, island = src.rows
+        ref = paired.decode(src, head, {"check": {"1": ["SEE", ""]}, "review": [], "details": []})
+        target = paired.decode(src, island, one("PROPN.NAME.PLACE"))
+        result = paired.supported_reference(ref, {island: target})
+        self.assertEqual((result["part"], result["basis"]), (1, "place_gloss"))
+        for gloss in ["Hainandao Island", "an island", "Hainan Province", "Hainan islander"]:
+            with patch.dict(target["entry"]["parts"], {"1": gloss}):
+                self.assertIsNone(paired.supported_reference(ref, {island: target}))
+        with patch.dict(target["entry"], {"pinyin": "Hai3 nan2 Dao4"}):
+            self.assertIsNone(paired.supported_reference(ref, {island: target}))
+        with patch.dict(ref["entry"], {"pinyin": "hai3 nan2"}):
+            self.assertFalse(paired.named_in_gloss(ref["entry"], target["entry"]))
 
     def test_shared_variant_can_use_a_unique_tag_but_cannot_override_a_disagreement(self):
         src = Source([("發布", "发布", "fa1 bu4", "to announce/"),

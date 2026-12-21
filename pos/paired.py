@@ -1,5 +1,6 @@
 """One Mandarin reading and its two source spellings per independent Qwen request."""
 
+import re
 import unicodedata
 from functools import lru_cache
 from itertools import combinations
@@ -23,6 +24,10 @@ PLACE_ENDINGS = {("縣", "县", "Xian4"), ("區", "区", "Qu1"),
                  ("市", "市", "Shi4"), ("省", "省", "Sheng3")}
 AUTONOMOUS = (("縣", "县", "Xian4", "county"), ("區", "区", "Qu1", "region"),
               ("州", "州", "Zhou1", "prefecture"))
+PLACE_KINDS = {"縣": "county", "區": "district|region", "市": "city|municipality",
+               "省": "province", "州": "prefecture", "島": "island", "河": "river", "江": "river"}
+OTHER_ENDINGS = (("島", "岛", "Dao3"), ("河", "河", "He2"), ("江", "江", "Jiang1"),
+                 ("礦區", "矿区", "Kuang4 qu1"), ("管理區", "管理区", "Guan3 li3 Qu1"))
 
 
 def prompt():
@@ -203,12 +208,29 @@ def audit(entry, raw):
     return decisions
 
 
+def named_in_gloss(a, b):
+    """Check the romanized name and the kind of place in every original gloss."""
+    kind = PLACE_KINDS.get(b["traditional"][-1])
+    if (not kind or not a["pinyin"][0].isupper()
+            or not 2 <= len(a["traditional"]) == len(a["simplified"]) == len(a["pinyin"].split())):
+        return False
+    name = re.sub("[1-5 ]", "", a["pinyin"]).lower()
+    for gloss in b["parts"].values():
+        start = re.match(r"([A-Z][A-Za-z'’\-]*)\b", gloss)
+        if (not start or re.sub("['’-]", "", start[1]).lower() != name
+                or not re.search(rf"\b(?:{kind})\b", gloss, re.I)):
+            return False
+    return bool(b["parts"])
+
+
 def short_place(a, b):
     """Require the same shortening in both scripts and in the numbered reading."""
     t, s, p = a["traditional"], a["simplified"], a["pinyin"]
     tt, ss, pp = b["traditional"], b["simplified"], b["pinyin"]
     if any((t + x, s + y, p + " " + z) == (tt, ss, pp) for x, y, z in PLACE_ENDINGS):
         return True
+    if any((t + x, s + y, p + " " + z) == (tt, ss, pp) for x, y, z in OTHER_ENDINGS):
+        return named_in_gloss(a, b)
     for x, y, z, kind in AUTONOMOUS:
         if not (tt.endswith("自治" + x) and ss.endswith("自治" + y)
                 and pp.endswith(" Zi4 zhi4 " + z.lower())
@@ -259,9 +281,9 @@ def direct_target(record, records, n):
 def place_references(record, records):
     """西安 can mean a city or a district. Share only the agreed lexical class."""
     checks = record["editorial"]
-    if (set(record["pos"]["review"]) != {"REFERENCE"} or checks.keys() != record["redirects"].keys()
-            or not any(c["kind"] == "SHORT" for c in checks.values())):
+    if set(record["pos"]["review"]) != {"REFERENCE"} or checks.keys() != record["redirects"].keys():
         return None
+    proposed = any(c["kind"] == "SHORT" for c in checks.values())
     targets = []
     for n, decision in checks.items():
         if ((decision["kind"], decision["proposal"]) not in (("SHORT", "PROPN.NAME.PLACE"), ("SEE", ""))
@@ -270,12 +292,14 @@ def place_references(record, records):
         target = direct_target(record, records, n)
         if not target or not short_place(record["entry"], target["entry"]):
             return None
+        if not proposed and not named_in_gloss(record["entry"], target["entry"]):
+            return None
         item, = target["pos"]["analyses"]
         if (item["tag"], item["form"]) != ("PROPN.NAME.PLACE", "WORD"):
             return None
         targets.append(target["id"])
     return {"parts": list(map(int, checks)), "targets": targets, "tag": "PROPN.NAME.PLACE",
-            "form": "WORD", "basis": "place_references"}
+            "form": "WORD", "basis": "place_references" if proposed else "place_gloss"}
 
 
 def supported_reference(record, records):
@@ -320,10 +344,17 @@ def supported_reference(record, records):
             else:
                 return None
     elif decision["kind"] == "SEE":
-        if (relation != "see" or "substitution_index" not in record or len(a["traditional"]) < 4
-                or item["form"] != "IDIOM" or not any("(idiom)" in g for g in b["parts"].values())):
+        if relation != "see":
             return None
-        basis = "idiom_reference"
+        if (item["tag"] == "PROPN.NAME.PLACE" and item["form"] == "WORD"
+                and set(record["pos"]["review"]) == {"REFERENCE"}
+                and short_place(a, b) and named_in_gloss(a, b)):
+            basis = "place_gloss"
+        elif ("substitution_index" in record and len(a["traditional"]) >= 4
+              and item["form"] == "IDIOM" and any("(idiom)" in g for g in b["parts"].values())):
+            basis = "idiom_reference"
+        else:
+            return None
     elif decision["kind"] == "SHORT":
         if (relation != "see" or decision["proposal"] != "PROPN.NAME.PLACE"
                 or not short_place(a, b)):
