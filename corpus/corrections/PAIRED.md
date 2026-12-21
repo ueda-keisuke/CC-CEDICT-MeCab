@@ -145,7 +145,7 @@ GSD の境界には「研究／生」「聯合／國」「美／元」など、�
 
 二字語の学習だけでは「中／医」「路／口」といった誤分割も増えた。
 [124例](lexemes.txt)を追加して語の組を計598例で再学習した。
-[得られた接続コスト](lexical.tsv)は非ゼロ4,294組。
+この段階では非ゼロ4,294組だった。
 次の例は学習と調整に使った種類の文で、独立した評価に含めない。
 
 ```text
@@ -154,6 +154,25 @@ GSD の境界には「研究／生」「聯合／國」「美／元」など、�
 这块土地由两人共有  → 这 块 土地 由 两 人 共有
 中國人民銀行        → 中國 人民 銀行
 ```
+
+### 前後の語を変えても境界を保つ
+
+「馬來西亞」単独では正しくても「從馬來西亞」は「從／馬／來／西亞」になった。
+「從／馬／上」で学んだ接続コストが、次の語の先頭の「馬」でも強く働くため。
+「在／家庭」「美國／人口」「寫／字典」にも似た問題があった。
+[対照例76文](links-train.txt)を語の組の学習にだけ加え、合計674例で再学習した。
+学習時の C は5。倍率を1.5から1に下げた。
+[最終的な接続コスト](lexical.tsv)の非ゼロは4,878組。
+
+| 途中版の比較 | [前後を変えた39例](links-dev.txt) | 短単位40例 | GSD 開発 F1 |
+|---|---:|---:|---:|
+| 598例、倍率1.5 | 15 | 40 | .84199 |
+| 674例、倍率1 | 39 | 40 | .84326 |
+
+どちらも品詞学習は見出し5,443件時点、次節の短単位の追加学習は8,021件時点の
+回答を使用。39例は例文の追加や倍率の選択にも使った開発用である。
+「請把頭盔放下」では方向を表す「放／下」、「我們要放下成見」では
+比喩的な「放下」を一語とするなど、本辞書での分け方の選択を含む。
 
 ### 再現方法
 
@@ -171,7 +190,8 @@ python3 -m corpus.unigram train "$src/zh_gsd-ud-train.conllu" \
 cmp work/word-model/splits.json "$corr/splits.json"
 python3 -m corpus.correct train work/word-pairs --add "$corr/short-train.txt" \
   --add work/protected/gsd-pairs.txt --add "$corr/short-contrast.txt" \
-  --add "$corr/lexemes.txt" --check "$corr/dev.txt" "$corr/short-dev.txt" \
+  --add "$corr/lexemes.txt" --add "$corr/links-train.txt" --cost 5 --factor 1 \
+  --check "$corr/dev.txt" "$corr/short-dev.txt" "$corr/links-dev.txt" \
   --gsd-dev "$src/zh_gsd-ud-dev.conllu"
 cmp work/word-pairs/model.tsv "$corr/lexical.tsv"
 python3 -m corpus.unigram apply "$corr/splits.json" work/prior.csv
