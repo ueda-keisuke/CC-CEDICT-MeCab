@@ -229,3 +229,13 @@ sentence	pinyin	tag	previous	next
 下午[一]下雨，山路就不好走了。	yi1	ADV.TIME	-	下雨/LEX
 只要[一]到寒假，他就回家。	yi1	ADV.TIME	只要/LEX	-
 只要[一]聽到門鈴，狗就跑去門口。	yi1	ADV.TIME	只要/LEX	-
+調查顯示年輕人的飲食[觀]正在改變。	guan1	NOUN.COMMON	飲食/LEX	-
+他讲了自己的人生[观]。	guan1	NOUN.COMMON	人生/LEX	-
+讀書改變了我的世界[觀]。	guan1	NOUN.COMMON	世界/LEX	-
+她的价值[观]受到家庭影响。	guan1	NOUN.COMMON	价值/LEX	-
+他要[一]张明天的票。	yi1	NUM.CARD	要/LEX	张/LEX
+我要[一]碗热汤。	yi1	NUM.CARD	要/LEX	碗/LEX
+她只要[一]杯果汁。	yi1	NUM.CARD	要/LEX	杯/LEX
+麻煩給我[一]份菜單。	yi1	NUM.CARD	-	份/LEX
+請在車站買兩[張]車票。	zhang1	NOUN.CLF.NOM	兩/NUM	車票/LEX
+我只买了一[张]票。	zhang1	NOUN.CLF.NOM	一/NUM	票/LEX

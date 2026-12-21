@@ -121,6 +121,19 @@ class Corrections(unittest.TestCase):
             self.assertLess(costs[BOS, groups["把"]], 0)
             self.assertEqual([a for a, b in costs if b == EOS], [groups["把門"]])
 
+    @unittest.skipUnless(all(shutil.which(t) for t in TOOLS), "needs MeCab training tools")
+    def test_learn_cost_for_a_competing_final_merge_only_when_both_uses_are_attested(self):
+        groups = spellings([("十", "十"), ("分", "分"), ("十分", "十分"), ("好", "好"), ("得", "得")])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "scores"
+            split, merged = ["得", "十", "分"], ["十分", "好"]
+            for rows in ([split], [merged], [merged, ["十", "分", "好"]]):
+                with self.assertRaisesRegex(ValueError, "No training sentence"):
+                    train(path, rows, groups, final_words=["十分"])
+            costs = train(path, [split, merged], groups, final_words=["十分"])
+            self.assertGreater(costs[groups["十分"], EOS], 0)
+            self.assertNotIn((groups["分"], EOS), costs)
+
     @unittest.skipUnless(all(shutil.which(t) for t in TOOLS[:2]), "needs the MeCab compiler")
     def test_terminal_cost_reaches_only_eos_or_final_punctuation(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -17,7 +17,7 @@ from word_context import contexts, read
 from .aligned import align
 from .evidence import complete_sentences
 from .prepare import sha256
-from .punctuation import supplement
+from .punctuation import prefer_known_marks, supplement
 from .teacher import read_rows, write_corpus
 
 ROOT = HERE.parent
@@ -31,6 +31,9 @@ def candidates(sentences, records):
         for t in row["tokens"]:
             if t["tag"] == "PUNCT":
                 punctuation.add(t["w"])
+                if row.get("source") == "gsd-train-punctuation" and t["w"] in ("！", "？"):
+                    # Also register the narrow spelling, without duplicating the teacher.
+                    punctuation.add({"！": "!", "？": "?"}[t["w"]])
             else:
                 tags[t["entry"]].add(features(t["tag"], t["form"]))
     for key, record in records.items():
@@ -182,6 +185,8 @@ def fit(source, sentences, records, out, cost, base_csv=None, *,
     prior = symbol_cost(ROOT / "unk.def") if balance_punctuation else -400
     counts = write_seed(seed, source, training, records, base_csv,
                         punctuation_cost=prior, tag_numbers=tag_numbers)
+    if balance_punctuation and fragments:
+        prefer_known_marks(seed / "char.def")
     compile_dictionary(out, "seed")
     log = run(out, "train", ["mecab-cost-train", "-d", "seed", "-p", "1", "-c", str(cost),
                              "train.txt", "model"])

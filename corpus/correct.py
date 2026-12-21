@@ -132,10 +132,16 @@ def learn(path, phrases, groups, cost, *, unigram=False):
 
 def train(path, phrases, groups, cost=1.0, *, initial_words=(), final_words=()):
     # Many corrections are fragments. Only transfer explicitly requested
-    # sentence boundaries that actually occur in the training labels.
+    # boundaries. A word used inside a sentence can also be a competing
+    # merge in final position, e.g. 十分 (very) versus 十 分 (ten points).
     def attested(words, index):
         wanted = {groups.get(w) for w in words}
-        if wanted and not wanted.issubset({groups[row[index]] for row in phrases}):
+        observed = {groups[row[index]] for row in phrases}
+        if index == -1 and wanted - observed:
+            used = {groups[w] for row in phrases for w in row[:-1]}
+            merges = {groups.get(row[-2] + row[-1]) for row in phrases if len(row) >= 2}
+            observed.update(used & merges)
+        if not wanted.issubset(observed):
             raise ValueError("No training sentence with the requested word at this boundary")
         return wanted
 
@@ -366,7 +372,8 @@ if __name__ == "__main__":
                      help="add corrections, replacing earlier labels of the same sentence family")
     fit.add_argument("--check", type=Path, nargs="+", default=[])
     fit.add_argument("--gsd-dev", type=Path)
-    fit.add_argument("--final-words", nargs="+", default=[], help="retain learned costs before sentence end")
+    fit.add_argument("--final-words", nargs="+", default=[],
+                     help="retain learned final costs for observed endings or competing two-token merges")
     fit.add_argument("--initial-words", nargs="+", default=[], help="retain learned costs at sentence start")
     fit.add_argument("--cost", type=float, default=5.0)
     fit.add_argument("--factor", type=float, default=1.5)

@@ -1,7 +1,8 @@
 # 短単位を優先する辞書
 
-配布する `cedict.csv` の単語コスト。MeCab の最小コスト経路で短い語を優先する。
-標準辞書ではこれに[分割の修正例で学習した接続コスト](../corpus/corrections/README.md)を加える。
+MeCab の最小コスト経路で短い語を優先するための基本方針。
+リポジトリ直下の比較用 `cedict.csv` では、これに[224文で学習した接続コスト](../corpus/corrections/README.md)を加える。
+[Qwen4 版](FULL.md)では、さらに[対照例と繁簡の両方で確認した分割案](../corpus/corrections/PAIRED.md)を使って学習する。
 元の長い候補も残してあるので、検索・語釈の参照には `mecab -a` を使える。
 [王らの短単位基準](https://www.anlp.jp/proceedings/annual_meeting/2010/pdf_dir/A1-1.pdf)
 と[英語版の議論](https://aclanthology.org/www.mt-archive.info/LREC-2010-Wang.pdf)を参考にした。

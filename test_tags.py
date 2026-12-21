@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from corpus.punctuation import patterns, supplement
+from corpus.punctuation import patterns, prefer_known_marks, supplement
 from corpus.tags import measure, predict, tag_options
 from corpus.teacher import write_corpus
 from corpus.train import candidates, symbol_cost
@@ -67,6 +67,19 @@ class TagEvaluationTest(unittest.TestCase):
 
 
 class PunctuationTrainingTest(unittest.TestCase):
+    def test_known_marks_precede_grouped_unknowns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "char.def"
+            data = "DEFAULT 0 1 0\nSYMBOL  1 1 0\nNUMERIC 1 1 0\n0x0021 SYMBOL\n"
+            path.write_text(data, encoding="utf-8")
+            prefer_known_marks(path)
+            self.assertEqual(path.read_text(encoding="utf-8"), data.replace("SYMBOL  1", "SYMBOL  0"))
+            with self.assertRaisesRegex(ValueError, "SYMBOL"):
+                prefer_known_marks(path)
+        row = {"tokens": [{"w": w, "tag": "PUNCT"} for w in "！？。"]}
+        self.assertEqual(candidates([row], {})[1], set("！？。"))
+        self.assertEqual(candidates([dict(row, source="gsd-train-punctuation")], {})[1], set("！？。!?"))
+
     def test_adjacent_pairs_deduplicated_only_in_train(self):
         row = [(p, "PUNCT") for p in "」，；，！"]
         row.extend([("，", "X"), ("。", "PUNCT"), (",", "PUNCT"), ("……", "PUNCT")])

@@ -7,6 +7,16 @@ from collections import Counter
 from .prepare import sha256, ud
 
 
+def prefer_known_marks(path):
+    """Skip the grouped unknown candidate when the seed has a SYMBOL match."""
+    data = path.read_text(encoding="utf-8")
+    updated, count = re.subn(r"^(SYMBOL[ \t]+)1(?=[ \t]+1[ \t]+0\b)", r"\g<1>0",
+                             data, flags=re.MULTILINE)
+    if count != 1:
+        raise ValueError("Expected one SYMBOL 1 1 0 category")
+    path.write_text(updated, encoding="utf-8")
+
+
 def patterns(sentences):
     """Keep non-ASCII punctuation seen twice, including observed two-mark runs."""
     counts = Counter()
