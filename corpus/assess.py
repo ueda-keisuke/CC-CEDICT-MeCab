@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -34,12 +35,21 @@ def unpack(archive, destination):
     with zipfile.ZipFile(archive) as data:
         if len(set(data.namelist())) != len(data.namelist()):
             raise ValueError("Duplicate members in dictionary archive")
-        manifest = json.loads(data.read("manifest.json"), object_pairs_hook=unique_fields)
+        # The Git snapshot is flat. Release ZIPs keep the sources under one versioned directory.
+        names = [n for n in data.namelist() if n.rsplit("/", 1)[-1] == "manifest.json"]
+        if len(names) != 1:
+            raise ValueError("Expected one dictionary manifest")
+        prefix = names[0].removesuffix("manifest.json")
+        if prefix and not re.fullmatch(r"cc-cedict-mecab-[0-9]+\.[0-9]+\.[0-9]+-source/", prefix):
+            raise ValueError("Expected a dictionary source archive")
+        manifest = json.loads(data.read(names[0]), object_pairs_hook=unique_fields)
+        if prefix and prefix != f"cc-cedict-mecab-{manifest.get('version')}-source/":
+            raise ValueError("Dictionary version differs from the archive directory")
         if manifest["source_sha256"] != sha256(ROOT / "cedict_ts.u8"):
             raise ValueError("Archive belongs to a different dictionary snapshot")
         for name in SOURCES:
             path = destination / name
-            with data.open(name) as f, path.open("xb") as g:
+            with data.open(prefix + name) as f, path.open("xb") as g:
                 shutil.copyfileobj(f, g)
             if sha256(path) != manifest["source_files"][name]:
                 raise ValueError(f"Source file changed in archive: {name}")

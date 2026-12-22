@@ -31,7 +31,8 @@ Unzip into an empty directory. From there run
     mecab-dict-index -d . -o . -f utf-8 -t utf-8
     echo '我在北京大學學習中文。' | mecab -r /dev/null -d . -Owakati
 
-Source dictionary © CC-CEDICT contributors, published by MDBG.
+"""
+ATTRIBUTION = """Source dictionary © CC-CEDICT contributors, published by MDBG.
 https://www.mdbg.net/chinese/dictionary?page=cc-cedict
 Based on CEDICT © 1997, 1998 Paul Andrew Denisowski.
 Adapted for MeCab with both spellings, candidate tags, short units and learned costs.
@@ -177,7 +178,7 @@ def bundle(directory, out, report):
             if sha256(dest / name) != sha256(directory / name):
                 raise ValueError(f"Dictionary does not rebuild cleanly: {name}")
         (dest / "LICENSE").write_bytes((ROOT / "LICENSE").read_bytes())
-        notice = NOTICE + (CPP_NOTICE if report.get("training", {}).get("cpp_observed") else "")
+        notice = NOTICE + ATTRIBUTION + (CPP_NOTICE if report.get("training", {}).get("cpp_observed") else "")
         (dest / "NOTICE.txt").write_text(notice, encoding="utf-8")
         (dest / "manifest.json").write_text(
             json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")

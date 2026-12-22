@@ -7,12 +7,14 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from corpus.assess import unpack
-from corpus.bundle import ROOT, SOURCES, check_inputs
+from corpus.bundle import ATTRIBUTION, CPP_NOTICE, NOTICE, ROOT, SOURCES, check_inputs
 from corpus.polyphones import blocks, nodes
 from corpus.preferences import CUES, FORMS
 from corpus.prepare import sha256
+from corpus.release import build, metadata, verify_runtime, version, write_asset
 from corpus.train import compile_dictionary
 from pos.annotation import INVENTORY, features
 from pos.expand import observations, raw_answers
@@ -28,6 +30,61 @@ REPORTS = ROOT / "corpus/results"
 
 def report(path):
     return json.loads(path.read_bytes(), object_pairs_hook=unique_fields)
+
+
+class ReleaseAssetTest(unittest.TestCase):
+    def test_version_for_filenames_and_tags(self):
+        self.assertEqual((ROOT / "VERSION").read_bytes(), (version() + "\n").encode("ascii"))
+        with tempfile.TemporaryDirectory() as tmp, patch("corpus.release.ROOT", Path(tmp)):
+            path = Path(tmp) / "VERSION"
+            for bad in ("v1.0.0", "0.01.0", "1.2", "../2.1.1", "1.2.3\n2.3.4"):
+                path.write_text(bad, encoding="ascii")
+                with self.assertRaises(ValueError):
+                    version()
+            path.write_text("12.0.3\n", encoding="ascii")
+            self.assertEqual(version(), "12.0.3")
+            with self.assertRaises(FileExistsError):
+                build(Path(tmp))
+
+    def test_source_package_has_stable_paths_and_verifiable_contents(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            other = root / "elsewhere"
+            other.mkdir()
+            payload = dict.fromkeys(SOURCES, b"sample")
+            sha = hashlib.sha256(b"sample").hexdigest()
+            manifest = {"source_sha256": sha256(ROOT / "cedict_ts.u8"),
+                        "source_files": dict.fromkeys(SOURCES, sha), "archive_sha256": sha}
+            args = ("source", "2.1.3", "2026-12-21T04:22:23Z", manifest, payload)
+            archive = write_asset(root, *args)
+            self.assertEqual(archive.read_bytes(), write_asset(other, *args).read_bytes())
+            self.assertEqual(archive.name, "cc-cedict-mecab-2.1.3-source.zip")
+            dest = root / "source"
+            dest.mkdir()
+            info = unpack(archive, dest)
+            self.assertEqual(info["version"], "2.1.3")
+            self.assertEqual(info["input_archive_sha256"], sha)
+            self.assertNotIn("archive_sha256", info)
+            self.assertEqual(set(info["files"]), {*SOURCES, "VERSION", "LICENSE",
+                                                  "UNICODE-LICENSE.txt", "NOTICE.txt"})
+            prefix = archive.stem + "/"
+            with zipfile.ZipFile(archive) as z:
+                self.assertEqual(z.read(prefix + "VERSION"), b"2.1.3\n")
+                self.assertIn(b"/releases/tag/v2.1.3", z.read(prefix + "NOTICE.txt"))
+                self.assertCountEqual(z.namelist(), [prefix + f for f in (*info["files"], "manifest.json")])
+                for name, digest in info["files"].items():
+                    self.assertEqual(digest, hashlib.sha256(z.read(prefix + name)).hexdigest())
+            self.assertCountEqual((p.name for p in dest.iterdir()), SOURCES)
+
+    def test_reject_wrong_asset_type_or_mismatched_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for prefix in ("cc-cedict-mecab-1.0.0-utf8/", "cc-cedict-mecab-2.0.0-source/", "../"):
+                with zipfile.ZipFile(root / "wrong.zip", "w") as z:
+                    z.writestr(prefix + "manifest.json", '{"version":"1.0.0"}')
+                with self.assertRaises(ValueError):
+                    unpack(root / "wrong.zip", root)
+            self.assertEqual(list(root.iterdir()), [root / "wrong.zip"])
 
 
 class PublishedDictionaryTest(unittest.TestCase):
@@ -148,11 +205,13 @@ class PublishedDictionaryTest(unittest.TestCase):
         digest = sha256(archive)
         self.assertEqual(bundle.pop("archive_sha256"), digest)
         self.assertEqual(report(evaluation)["inputs"]["archive_sha256"], digest)
+        self.assertEqual(metadata(archive)[-1], report(evaluation)["binary_bytes"]["qwen4"])
         self.assertEqual(report(REPORTS / "benchmark.json")["evaluation_sha256"], sha256(evaluation))
         with zipfile.ZipFile(archive) as z:
             self.assertCountEqual(z.namelist(), [*SOURCES, "LICENSE", "NOTICE.txt", "manifest.json"])
             self.assertEqual(json.loads(z.read("manifest.json"), object_pairs_hook=unique_fields), bundle)
             self.assertEqual(z.read("LICENSE"), (ROOT / "LICENSE").read_bytes())
+            self.assertEqual(z.read("NOTICE.txt").decode("utf-8"), NOTICE + ATTRIBUTION + CPP_NOTICE)
             for name in SOURCES:
                 h = hashlib.sha256()
                 with z.open(name) as f:
@@ -180,8 +239,9 @@ class PublishedDictionaryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "qwen"
             path.mkdir()
-            unpack(BASE / "qwen4.zip", path)
+            manifest = unpack(BASE / "qwen4.zip", path)
             compile_dictionary(path.parent, path.name)
+            verify_runtime(path, manifest["csv"]["rows"])
             expected = [s.split() for s in sentences]
             self.assertEqual(analyze(path, expected), expected)
             for mark, analysis in zip(marks, blocks(path, [(p,) for p in marks]), strict=True):
