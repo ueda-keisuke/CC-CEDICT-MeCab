@@ -261,7 +261,7 @@ class PilotTest(unittest.TestCase):
         self.assertEqual({r[4] for r in rows if r[0] == "孙吴"}, {"*"})
         four = defaultdict(set)
         for row in rows:
-            four[row[0], *row[4:8]].add(row[8])
+            four[(row[0], *row[4:8])].add(row[8])
         self.assertEqual(four["觀", "NOUN", "COMMON", "*", "WORD"], {"guan1", "guan4"})
 
     def test_preview_model_answers_without_label_fallback(self):

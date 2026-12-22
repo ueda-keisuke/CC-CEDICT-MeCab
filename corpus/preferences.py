@@ -112,7 +112,7 @@ def preferences(observations, options, *, marked):
                 raise ValueError(f"No matching dictionary candidate for {word}: {label}")
             continue
         if len(options[word]) > 1:
-            counts[word][label, *neighbors] += 1
+            counts[word][(label, *neighbors)] += 1
     costs = defaultdict(lambda: [{}, {}])
     for word, events in counts.items():
         seen = {label for label, _, _ in events}

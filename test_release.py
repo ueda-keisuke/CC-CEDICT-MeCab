@@ -17,7 +17,7 @@ from corpus.prepare import sha256
 from corpus.release import build, metadata, verify_runtime, version, write_asset
 from corpus.train import compile_dictionary
 from pos.annotation import INVENTORY, features
-from pos.expand import observations, raw_answers
+from pos.expand import export, observations, raw_answers
 from pos.full import from_export
 from pos.pilot import unique_fields
 from pos.quality import reviewed, screen
@@ -33,6 +33,19 @@ def report(path):
 
 
 class ReleaseAssetTest(unittest.TestCase):
+    def test_repeatable_review_report_counts_each_reason_once_per_entry(self):
+        kinds = ["short_units", "repeated_headword", "self_synonym", "short_units", "gsd_pos"]
+        entry = {"traditional": "行", "pinyin": "hang2"}
+        row = {"id": "a", "entry": entry, "pos": {"review": [], "analyses": [{}]},
+               "checks": [{"kind": kind} for kind in kinds], "generated": []}
+        rows = [row, {**row, "id": "b", "checks": [{"kind": "gsd_pos"}]}]
+        with tempfile.TemporaryDirectory() as tmp, patch("pos.expand.join", return_value=rows):
+            export(Path(tmp), {}, {}, {})
+            queue = report(Path(tmp) / "report.json")["review_queue"]
+            self.assertEqual(list(queue.items()), [("entries", 2), ("short_units", 1),
+                                                   ("repeated_headword", 1), ("self_synonym", 1),
+                                                   ("gsd_pos", 2)])
+
     def test_version_for_filenames_and_tags(self):
         self.assertEqual((ROOT / "VERSION").read_bytes(), (version() + "\n").encode("ascii"))
         with tempfile.TemporaryDirectory() as tmp, patch("corpus.release.ROOT", Path(tmp)):

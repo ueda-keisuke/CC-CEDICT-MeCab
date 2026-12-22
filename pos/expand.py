@@ -287,7 +287,8 @@ def export(out, records, evidence, result):
             signals = row["checks"]
             if signals or row["pos"]["review"]:
                 flagged["entries"] += 1
-                flagged.update(set(i["kind"] for i in signals))
+                # Count a reason once per entry, preserving first-seen order in report.json.
+                flagged.update(dict.fromkeys((i["kind"] for i in signals), 1))
                 item = {"id": row["id"], "word": row["entry"]["traditional"],
                         "pinyin": row["entry"]["pinyin"], "review": row["pos"]["review"],
                         "checks": signals}
