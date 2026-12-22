@@ -2,7 +2,15 @@
 
 [繁體中文](#hant) · [简体中文](#hans) · [日本語](#ja) · [English](#en)
 
-[MeCab 詞典 / 词典 / 辞書 / Dictionary ZIP](pos/results/qwen4.zip) · [Qwen4 JSONL.gz](pos/results/paired.jsonl.gz) · [Build](#build) · [Results](#experiments)
+[**v1.0.0**](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/releases/tag/v1.0.0) · [安裝 / 安装 / 導入 / Install](#install) · [更新記錄 / 更新记录 / 変更履歴 / Changelog](CHANGELOG.md) · [評測 / 评测 / 評価 / Results](#experiments)
+
+| v1.0.0 · 2026-12-22 UTC | 繁體中文 | 简体中文 | 日本語 | English |
+|---|---|---|---|---|
+| [**UTF-8 ZIP · 17.62 MiB**](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/releases/download/v1.0.0/cc-cedict-mecab-1.0.0-utf8.zip) | 已編譯詞典 | 已编译词典 | コンパイル済み辞書 | Ready for MeCab |
+| [Source ZIP · 58.76 MiB](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/releases/download/v1.0.0/cc-cedict-mecab-1.0.0-source.zip) | 詞典原始檔 | 词典源文件 | 辞書ソース | Rebuild locally |
+| [JSONL ZIP · 20.98 MiB](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/releases/download/v1.0.0/cc-cedict-mecab-1.0.0-annotations.zip) | 研究用自動標註 | 研究用自动标注 | 研究用の自動注釈 | Experimental annotations |
+
+[SHA256SUMS](releases/v1.0.0/SHA256SUMS) · MeCab 0.996 · UTF-8 · CC-CEDICT 2026-12-21 · [CC BY-SA 4.0](LICENSE)
 
 ```text
 我在北京大學學習中文。 → 我 在 北京 大學 學習 中文 。
@@ -15,10 +23,10 @@
 <a id="hant"></a>
 ## 繁體中文
 
-[編譯](#build) · [使用範例](#examples) · [查詞](#lookup) · [修正斷詞](#corrections) · [更新](#update) · [評測](#experiments)
+[安裝](#install) · [使用範例](#examples) · [查詞](#lookup) · [修正斷詞](#corrections) · [更新](#update) · [評測](#experiments)
 
 這套 MeCab 現代漢語詞典支援繁體字和簡體字。可斷詞、標註詞性、顯示帶聲調數字的拼音與英語釋義，
-並依上下文逐詞轉換繁簡字形。編譯[詞典 ZIP](pos/results/qwen4.zip) 後，只需 MeCab 和詞典目錄即可離線使用。
+並依上下文逐詞轉換繁簡字形。解壓縮[已編譯詞典](#install)後，只需 MeCab 和詞典目錄即可離線使用。
 
 - 以 [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) 2026-12-21 版為基礎。
   先標註語料，再將每筆詞條的繁簡字形、讀音和各項釋義一起送給 Qwen4。125,610 筆都有回覆。
@@ -31,10 +39,10 @@
 <a id="hans"></a>
 ## 简体中文
 
-[编译](#build) · [使用示例](#examples) · [查词](#lookup) · [修正分词](#corrections) · [更新](#update) · [评测](#experiments)
+[安装](#install) · [使用示例](#examples) · [查词](#lookup) · [修正分词](#corrections) · [更新](#update) · [评测](#experiments)
 
 这套 MeCab 现代汉语词典支持简体字和繁体字。可以分词、标注词性、显示带声调数字的拼音和英语释义，
-并根据上下文逐词转换简繁字形。编译[词典 ZIP](pos/results/qwen4.zip) 后，只需 MeCab 和词典目录即可离线使用。
+并根据上下文逐词转换简繁字形。解压[已编译词典](#install)后，只需 MeCab 和词典目录即可离线使用。
 
 - 基于 [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) 2026-12-21 版。
   先标注语料，再将每个词条的繁简字形、读音和各项释义一起交给 Qwen4。125,610 个词条都有回复。
@@ -47,10 +55,10 @@
 <a id="ja"></a>
 ## 日本語
 
-[ビルド](#build) · [使用例](#examples) · [語彙検索](#lookup) · [分割の修正](#corrections) · [更新](#update) · [評価](#experiments)
+[導入](#install) · [使用例](#examples) · [語彙検索](#lookup) · [分割の修正](#corrections) · [更新](#update) · [評価](#experiments)
 
 繁体字と簡体字に対応した現代中国語の MeCab 辞書です。分かち書き、品詞、声調番号付きピンイン、英訳の表示、
-単語ごとの繁簡変換ができます。[辞書 ZIP](pos/results/qwen4.zip) をビルドすれば、MeCab と辞書だけでオフラインで使えます。
+単語ごとの繁簡変換ができます。[コンパイル済み辞書](#install)を展開すれば、MeCab と辞書だけでオフラインで使えます。
 
 - [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) の2026年12月21日版を使用。
   先にコーパスを注釈し、原本1件ごとに繁体字・簡体字・読み・各語釈をまとめて Qwen4 に渡しました。
@@ -64,11 +72,11 @@
 <a id="en"></a>
 ## English
 
-[Build](#build) · [Examples](#examples) · [Lookup](#lookup) · [Correct segmentation](#corrections) · [Update](#update) · [Evaluation](#experiments)
+[Install](#install) · [Examples](#examples) · [Lookup](#lookup) · [Correct segmentation](#corrections) · [Update](#update) · [Evaluation](#experiments)
 
 A MeCab dictionary for modern Mandarin. It segments traditional and simplified Chinese, assigns parts of speech,
 returns pinyin with tone numbers and English definitions, and converts between scripts word by word.
-Once you compile the [dictionary ZIP](pos/results/qwen4.zip), you can use it offline with MeCab alone.
+Unzip the [compiled dictionary](#install) and use it offline with MeCab alone.
 
 - We annotated corpus sentences first, then processed the 2026-12-21
   [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) release with Qwen4. Each request covered
@@ -81,8 +89,8 @@ Once you compile the [dictionary ZIP](pos/results/qwen4.zip), you can use it off
   classifiers are available through the separate lookup tool. The annotations have not had a full human review.
   Readings, tags and script choices can be wrong in context.
 
-<a id="build"></a>
-## 編譯 · 编译 · ビルド · Build
+<a id="install"></a>
+## 安裝 · 安装 · 導入 · Install
 
 [MeCab 0.996](https://taku910.github.io/mecab/) · UTF-8 · [Homebrew](https://formulae.brew.sh/formula/mecab) / [Debian](https://packages.debian.org/trixie/mecab-utils)
 
@@ -94,27 +102,43 @@ export PATH="$(brew --prefix mecab)/libexec/mecab:$PATH"
 
 ```sh
 # Debian
-sudo apt install mecab mecab-utils unzip git
+sudo apt install mecab mecab-utils unzip curl git
 export PATH="/usr/lib/mecab:$PATH"
 ```
 
+### A · 已編譯詞典 · 已编译词典 · コンパイル済み辞書 · Compiled dictionary
+
+- 解壓縮後可直接使用。已在 macOS arm64 測試。其他環境若無法載入，請用下方的原始檔編譯。
+- 解压后可直接使用。已在 macOS arm64 测试。其他环境若无法加载，请用下方的源文件编译。
+- 展開後すぐに使えます。macOS arm64 で動作確認済みです。読み込めない環境では下のソースからビルドしてください。
+- Unzip and run with MeCab. Tested on macOS arm64. The data is little-endian. If your build cannot load it, use the source ZIP below.
+
 ```sh
-git clone --depth 1 https://github.com/ueda-keisuke/CC-CEDICT-MeCab.git
-cd CC-CEDICT-MeCab
+url=https://github.com/ueda-keisuke/CC-CEDICT-MeCab/releases/download/v1.0.0
+dic=cc-cedict-mecab-1.0.0-utf8
+curl -fLO "$url/$dic.zip" && unzip -q "$dic.zip"
+cat "$dic/VERSION"
+# 1.0.0
+echo '我在北京大学学习中文。' | mecab -r /dev/null -d "$dic" -Owakati
+# 我 在 北京 大学 学习 中文 。
 ```
 
-[Qwen4 ZIP](pos/results/qwen4.zip) · 58.76 MiB · 232,166 CSV rows · [SHA-256](corpus/results/bundle.json)
+[`VERSION`](VERSION) = 1.0.0 · [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) = 2026-12-21 · `mecab -D` = 102 (檔案格式 / 文件格式 / 辞書ファイル形式 / binary format)
 
-- 在專案根目錄執行。將 ZIP 解壓縮到空目錄，並在該目錄編譯。請整套使用同一版的檔案。
-- 在项目根目录执行。将 ZIP 解压到空目录，在该目录编译。请使用同一版本的整套文件。
-- リポジトリ直下で実行します。ZIP は空のディレクトリに展開し、同じ版のファイル一式でビルドしてください。
-- Run from the repository root. Extract the ZIP into an empty directory. Keep its CSV, connection matrix and configuration together.
+<a id="build"></a>
+### B · 自行編譯 · 自行编译 · 手元でビルド · Build from source
+
+- 僅在需要自行編譯時執行。已包含訓練好的成本。請整套使用同一版本的檔案。
+- 仅在需要自行编译时运行。已包含训练好的代价。请使用同一版本的整套文件。
+- 自分でビルドする場合だけ実行します。学習済みのコストを含みます。同じ版のファイル一式を使ってください。
+- Optional local build. The source ZIP includes learned costs. Keep its 232,166-row CSV, connection matrix and configuration together.
 
 ```sh
-mkdir -p work
-unzip -q pos/results/qwen4.zip -d work/qwen4
-mecab-dict-index -d work/qwen4 -o work/qwen4 -f utf-8 -t utf-8
-echo '我在北京大学学习中文。' | mecab -r /dev/null -d work/qwen4 -Owakati
+url=https://github.com/ueda-keisuke/CC-CEDICT-MeCab/releases/download/v1.0.0
+dic=cc-cedict-mecab-1.0.0-source
+curl -fLO "$url/$dic.zip" && unzip -q "$dic.zip"
+mecab-dict-index -d "$dic" -o "$dic" -f utf-8 -t utf-8
+echo '我在北京大学学习中文。' | mecab -r /dev/null -d "$dic" -Owakati
 # 我 在 北京 大学 学习 中文 。
 ```
 
@@ -122,22 +146,22 @@ echo '我在北京大学学习中文。' | mecab -r /dev/null -d work/qwen4 -Owa
 ## 使用範例 · 使用示例 · 使用例 · Examples
 
 ```sh
-echo '我吃了一碗面。' | mecab -r /dev/null -d work/qwen4 -Otraditional
+echo '我吃了一碗面。' | mecab -r /dev/null -d "$dic" -Otraditional
 # 我 吃 了 一 碗 麵 。
 
-echo '他們只好抱團取暖。' | mecab -r /dev/null -d work/qwen4 -Osimplified
+echo '他們只好抱團取暖。' | mecab -r /dev/null -d "$dic" -Osimplified
 # 他们 只好 抱团取暖 。
 
-echo '飲食觀' | mecab -r /dev/null -d work/qwen4
+echo '飲食觀' | mecab -r /dev/null -d "$dic"
 # 飲食 → NOUN.COMMON · yin3 shi2
 # 觀   → NOUN.COMMON · guan1
 
 printf '%s\n' '她写了三行字。' '今天去也行。' | \
-  mecab -r /dev/null -d work/qwen4 -O '' -F '%m[%f[4]] ' -U '%m ' -E '\n'
+  mecab -r /dev/null -d "$dic" -O '' -F '%m[%f[4]] ' -U '%m ' -E '\n'
 # 她[ta1] 写[xie3] 了[le5] 三[san1] 行[hang2] 字[zi4] 。[]
 # 今天[jin1 tian1] 去[qu4] 也[ye3] 行[xing2] 。[]
 
-echo '行' | mecab -r /dev/null -d work/qwen4 -a
+echo '行' | mecab -r /dev/null -d "$dic" -a
 # xing2 / heng2 / hang2
 ```
 
@@ -152,10 +176,41 @@ echo '行' | mecab -r /dev/null -d work/qwen4 -a
 英訳にカンマを含むため、ファイルには CSV パーサーを使ってください。 / Parse the file with a CSV reader.
 The default MeCab display can contain unescaped commas.
 
+<details>
+<summary>Python · mecab-python3 1.0.12 · fugashi 1.5.2</summary>
+
+```python
+import MeCab
+
+args = "-r /dev/null -d ./cc-cedict-mecab-1.0.0-utf8"
+print(MeCab.Tagger(args + " -Owakati").parse("我在北京大学学习中文。").strip())
+# 我 在 北京 大学 学习 中文 。
+```
+
+```python
+import fugashi
+
+tagger = fugashi.GenericTagger("-r /dev/null -d ./cc-cedict-mecab-1.0.0-utf8")
+print([(w.surface, w.feature[4]) for w in tagger("飲食觀")])
+# [('飲食', 'yin3 shi2'), ('觀', 'guan1')]
+```
+
+</details>
+
 <a id="lookup"></a>
 ## 查詞 · 查词 · 語彙検索 · Lookup
 
 Python 3.10+ · 標準函式庫 / 标准库 / 標準ライブラリ / standard library
+
+- [研究用 JSONL](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/releases/download/v1.0.0/cc-cedict-mecab-1.0.0-annotations.zip) 可直接解壓縮。以下查詞、訓練與更新指令請在專案根目錄執行。
+- 研究用 JSONL 可以直接解压。以下查词、训练和更新命令请在项目根目录执行。
+- 研究用 JSONL は展開してそのまま読めます。以下の検索・追加学習・更新コマンドはリポジトリ直下で実行します。
+- Unzip the research archive to read `entries.jsonl` directly. For the lookup, training and update commands below, use the repository root.
+
+```sh
+git clone --depth 1 --branch v1.0.0 https://github.com/ueda-keisuke/CC-CEDICT-MeCab.git
+cd CC-CEDICT-MeCab
+```
 
 ```sh
 python3 -m pos.lookup 手推車 手推车
@@ -254,7 +309,7 @@ cp dicrc work/base/
 
 [測定方法 / Methods](corpus/EVALUATION.md) · [Test results](corpus/results/evaluation.json) · [Benchmarks](corpus/results/benchmark.json)
 
-| UD Chinese r2.19 | 句 / 文 / Sentences | [2020](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/tree/61e2794c475313adf241b739fcde8acb4520c1ea) F1 | [Baseline](#base) F1 | [Qwen4](#build) F1 | Qwen4 joint F1 (UPOS) |
+| UD Chinese r2.19 | 句 / 文 / Sentences | [2020](https://github.com/ueda-keisuke/CC-CEDICT-MeCab/tree/61e2794c475313adf241b739fcde8acb4520c1ea) F1 | [Baseline](#base) F1 | [Qwen4](#install) F1 | Qwen4 joint F1 (UPOS) |
 |---|---:|---:|---:|---:|---:|
 | [GSD](https://universaldependencies.org/treebanks/zh_gsd/index.html) 繁 | 496 | 77.85% | 81.57% | **84.43%** | 69.37% |
 | [GSDSimp](https://universaldependencies.org/treebanks/zh_gsdsimp/index.html) 简 | 496 | 77.98% | 81.63% | **84.58%** | 69.51% |

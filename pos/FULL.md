@@ -47,9 +47,19 @@ Qwen4 が付けた修正前の6,727語の観測を、原本11,645件にまとめ
 
 ### MeCab で使う
 
-[学習済みの辞書ソース](results/qwen4.zip)を UTF-8 でコンパイルする。
-Python と Qwen4 は解析時に不要。[導入手順](../README.md#build)と
-[評価結果](../corpus/EVALUATION.md)を参照。
+[配布版の導入手順](../README.md#install)と[評価結果](../corpus/EVALUATION.md)を参照。
+解析時に Python と Qwen4 は不要。リポジトリに同梱した
+[学習済みの辞書ソース](results/qwen4.zip)から直接ビルドする場合は、
+リポジトリ直下で新しいディレクトリに展開する。
+
+```sh
+mkdir -p work
+dic=work/qwen4-local
+unzip -q pos/results/qwen4.zip -d "$dic"
+mecab-dict-index -d "$dic" -o "$dic" -f utf-8 -t utf-8
+echo '我在北京大學學習中文。' | mecab -r /dev/null -d "$dic" -Owakati
+# 我 在 北京 大學 學習 中文 。
+```
 
 | [辞書の照合結果](../corpus/results/bundle.json) | 件数 |
 |---|---:|
