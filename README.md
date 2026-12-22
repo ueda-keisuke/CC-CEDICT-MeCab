@@ -177,7 +177,7 @@ python3 -m pos.expand restore pos/results/paired.jsonl.gz work/enriched --scope 
   --evidence pos/results/evidence.jsonl
 wc -l work/enriched/entries.jsonl work/enriched/review.jsonl
 # 125610 work/enriched/entries.jsonl
-#  35486 work/enriched/review.jsonl
+#  35505 work/enriched/review.jsonl
 ```
 
 - 請使用新的輸出目錄。⚑ 和 `review.jsonl` 標示需核對的項目，包含斷詞分歧和編註。這些筆數無法直接換算成錯誤率。

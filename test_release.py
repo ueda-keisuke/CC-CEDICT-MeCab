@@ -16,7 +16,9 @@ from corpus.prepare import sha256
 from corpus.train import compile_dictionary
 from pos.annotation import INVENTORY, features
 from pos.expand import observations, raw_answers
+from pos.full import from_export
 from pos.pilot import unique_fields
+from pos.quality import reviewed, screen
 from pos.segments import analyze
 from pos.source import Source
 
@@ -29,6 +31,28 @@ def report(path):
 
 
 class PublishedDictionaryTest(unittest.TestCase):
+    def test_reviewed_proposals_are_withheld_in_the_released_answers(self):
+        source = Source.bundled()
+        decisions = reviewed()
+        checked = set()
+        for key, answer in raw_answers(BASE / "paired.jsonl.gz"):
+            if key not in decisions:
+                continue
+            row = screen({**from_export(source, key, answer), "checks": []})
+            actual = {}
+            for item in row["generated"]:
+                for field, held in item.get("pending_fields", {}).items():
+                    if held["reason"] == "reviewed_field":
+                        self.assertEqual(item["detail"][field], "")
+                        actual[item["part"], item["tag"], item["form"], field, held["value"]] = held["note"]
+            for item in row.get("pending_uses", []):
+                if "reason" in item:
+                    actual[item["part"], item["tag"], item["form"], "analysis",
+                           item["detail"]["zh"]] = item["reason"]
+            self.assertEqual(actual, decisions[key], source.rows[key][:3])
+            checked.add(key)
+        self.assertEqual(checked, decisions.keys())
+
     def test_published_observations_are_only_per_entry_counts(self):
         path = BASE / "evidence.jsonl"
         self.assertEqual(sha256(path), report(BASE / "full.json")["evidence_sha256"])
